@@ -3,6 +3,7 @@ import { ApiRequestError } from '../api/client';
 import { systemApi } from '../api/system';
 import type { EbaySetupView, IntegrationStatus } from '../api/types';
 import { EbaySetupCard } from '../components/EbaySetupCard';
+import { BackupCard } from '../components/BackupCard';
 import { ListSkeleton } from '../components/Skeleton';
 import { einrichtungOpenCount, setupRows, type SetupState } from '../lib/setup-status';
 import { Card, Icon, Notice, PageHeader } from '../ui';
@@ -92,6 +93,8 @@ export function EinrichtungPage() {
         />
       )}
 
+      <BackupCard />
+
       {rows.length > 0 && (
         <ul className="space-y-3" aria-label="Integrationen">
           {rows.map((row) => (
@@ -132,7 +135,7 @@ export function EinrichtungPage() {
       )}
 
       <p className="text-label font-normal text-ink-faint">
-        Gemini, die Preissuche und die drei eBay-App-Werte trägst du in Coolify ein, nicht ins Git. Das Verkäuferkonto und die Richtlinien verbindest du oben. Danach die App neu starten, wenn du eine Variable geändert hast.
+        Gemini, die Preissuche und die drei eBay-App-Werte trägst du in Coolify ein, nicht ins Git. Das Verkäuferkonto und die Richtlinien verbindest du oben. Die Sicherung läuft nachts von allein. Danach die App neu starten, wenn du eine Variable geändert hast.
       </p>
     </div>
   );

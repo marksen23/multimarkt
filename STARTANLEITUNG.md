@@ -102,7 +102,7 @@ git pull
 | Fotos | `%USERPROFILE%\.resale-os-secrets\uploads` |
 | Konfiguration und App-Passwort | `%USERPROFILE%\.resale-os-secrets\.env` |
 
-Die Daten bleiben bei Neustarts erhalten. **Sicherung:** In der App unter **Mehr → Sicherung** lädst du eine Exportdatei herunter. Mach das regelmäßig.
+Die Daten bleiben bei Neustarts erhalten. **Lesbare Abschrift:** Mehr → Sicherung. **Nacht-Sicherung** (Datenbank und Fotos): Seite Einrichtung, Knopf „Jetzt sichern“. Dafür muss `pg_dump` in Version 16 auf dem Rechner liegen, sonst steht der Fehler auf der Seite und die App läuft weiter. Im Coolify-Image ist das Werkzeug schon drin. Einzelheiten im README, Abschnitt Sicherung.
 
 Gemini-Schlüssel nachtragen oder ändern: In der `.env`-Datei die Zeile `GEMINI_API_KEY=…` anpassen und die App neu starten (Strg + C, dann `.\start.ps1`).
 

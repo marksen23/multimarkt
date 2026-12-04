@@ -2,13 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import {
   assertStorageKey,
   StorageProvider,
   StoredFile,
   UploadInput,
 } from '../../domain/storage/storage-provider.interface';
+import { createS3Client } from './s3-client';
 
 const MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg',
@@ -31,27 +32,18 @@ const MIME_EXTENSIONS: Record<string, string> = {
 @Injectable()
 export class S3StorageProvider implements StorageProvider {
   private readonly logger = new Logger(S3StorageProvider.name);
-  private readonly client: S3Client;
+  private readonly client: ReturnType<typeof createS3Client>;
   private readonly bucket: string;
   private readonly publicUrlBase: string;
 
   constructor(config: ConfigService) {
-    const region = config.get<string>('S3_REGION') ?? 'auto';
-    const endpoint = config.get<string>('S3_ENDPOINT');
     this.bucket = config.get<string>('S3_BUCKET')!;
     this.publicUrlBase = (config.get<string>('S3_PUBLIC_URL_BASE') ?? '').replace(/\/$/, '');
-
-    this.client = new S3Client({
-      region,
-      endpoint,
-      // R2/andere S3-kompatible Endpoints brauchen Path-Style statt
-      // Virtual-Hosted-Style-URLs — bei echtem AWS S3 (kein `endpoint`
-      // gesetzt) bleibt das Standardverhalten unverändert.
-      forcePathStyle: !!endpoint,
-      credentials: {
-        accessKeyId: config.get<string>('S3_ACCESS_KEY_ID')!,
-        secretAccessKey: config.get<string>('S3_SECRET_ACCESS_KEY')!,
-      },
+    this.client = createS3Client({
+      region: config.get<string>('S3_REGION') ?? 'auto',
+      endpoint: config.get<string>('S3_ENDPOINT'),
+      accessKeyId: config.get<string>('S3_ACCESS_KEY_ID')!,
+      secretAccessKey: config.get<string>('S3_SECRET_ACCESS_KEY')!,
     });
   }
 

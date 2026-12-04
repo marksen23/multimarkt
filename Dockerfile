@@ -42,10 +42,24 @@ RUN --mount=type=bind,source=backend/package.json,target=package.json \
 FROM ${NODE_IMAGE} AS runtime
 WORKDIR /app
 
+# Debian bookworm ships the PostgreSQL 15 client. pg_dump 15 refuses a
+# Postgres 16 server, so the 16 client comes from PGDG.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl gnupg \
+ && install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-client-16 \
+ && apt-get purge -y --auto-remove curl gnupg \
+ && rm -rf /var/lib/apt/lists/* \
+ && pg_dump --version | grep -q ' 16\.' \
+ && pg_restore --version | grep -q ' 16\.'
+
 RUN addgroup --system --gid 1001 appgroup \
  && adduser --system --uid 1001 --ingroup appgroup --home /home/appuser --no-create-home appuser \
- && mkdir -p /home/appuser /app/backend/uploads \
- && chown 1001:1001 /home/appuser /app/backend /app/backend/uploads
+ && mkdir -p /home/appuser /app/backend/uploads /data/backups \
+ && chown 1001:1001 /home/appuser /app/backend /app/backend/uploads /data/backups
 
 COPY --link --from=backend-deps --chown=1001:1001 /src/backend/node_modules /app/backend/node_modules
 COPY --link --from=backend-build --chown=1001:1001 /src/backend/dist /app/backend/dist
@@ -56,11 +70,12 @@ COPY --link --chown=1001:1001 backend/src /app/backend/src
 COPY --link --from=frontend-build --chown=1001:1001 /src/frontend/dist /app/frontend/dist
 COPY --link --chmod=755 docker/entrypoint.sh /entrypoint.sh
 
-RUN chown 1001:1001 /app/backend /app/backend/uploads
+RUN chown 1001:1001 /app/backend /app/backend/uploads /data/backups
 
 ENV NODE_ENV=production \
     PORT=3000 \
     UPLOAD_DIR=uploads \
+    BACKUP_DIR=/data/backups \
     HOME=/home/appuser \
     npm_config_cache=/tmp/npm-cache
 
