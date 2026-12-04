@@ -6,7 +6,7 @@
 #   Migrationen    Postgres 16, migration:run zweimal, Anzahl = Dateien
 #   Start          Postgres 16 + Redis 7, node dist/main, /healthz und /ready
 #   Docker-Image   Coolify-Dockerfile bauen und den Container starten
-#   Sicherung      pg_dump 16, Backup und Restore in eine leere Datenbank
+#   Sicherung      pg_dump 16 (PGDG, falls die Ubuntu-Version keinen Client 16 hat), Backup und Restore
 #
 # Keine echten API-Schlüssel. Leere Anbieter-Variablen lassen Gemini, eBay
 # und S3 aus. Es werden keine Beispielpreise oder Anzeigen erfunden.
@@ -324,13 +324,11 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
+      # ubuntu-latest kann eine Version ohne postgresql-client-16 sein
+      # (26.04 "resolute"). Das Skript nimmt dann PGDG, sonst noble-pgdg,
+      # sonst die Werkzeuge aus postgres:16-alpine.
       - name: Postgres-Client 16
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client-16
-          pg_dump --version
-          pg_dump --version | grep -q ' 16\.'
-          pg_restore --version | grep -q ' 16\.'
+        run: bash scripts/ci-install-pg-client.sh
 
       - name: Abhängigkeiten installieren
         working-directory: backend
