@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ApiRequestError } from '../api/client';
 import { exportApi, type MonthlySummary } from '../api/export';
 import { ListSkeleton } from '../components/Skeleton';
@@ -156,8 +157,12 @@ export function SicherungPage() {
             <SectionLabel>Sicherung</SectionLabel>
             <Card className="p-4 space-y-3">
               <p className="text-body text-ink-muted">
-                Die Datei enthält Artikel, Einkäufe, Verkäufe und die Fotoliste. Die Fotos
-                selbst bleiben im Speicher; die Liste nennt Verweis und Dateiname.
+                Die Nacht-Sicherung mit Wiederherstellung steht unter{' '}
+                <Link to="/einrichtung" className="text-accent">
+                  Einrichtung
+                </Link>
+                . Diese Datei ist die lesbare Abschrift: Artikel, Einkäufe, Verkäufe und die Fotoliste.
+                Die Fotos selbst bleiben im Speicher.
               </p>
               {downloadError && <Notice tone="danger">{downloadError}</Notice>}
               {downloadedName && (

@@ -37,7 +37,7 @@ Coolify erzeugt die Werte zu den `SERVICE_*`-Namen beim Laden der Compose-Datei.
 
 `PUBLIC_BASE_URL` übernimmt die von Coolify erzeugte URL. Für Foto-Links, die ein externer Dienst abruft, muss diese URL von außen erreichbar sein.
 
-Leer lassen, solange Beispielwerte reichen: `GEMINI_API_KEY`, `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `EBAY_RU_NAME`, `EBAY_REFRESH_TOKEN`, `EBAY_FULFILLMENT_POLICY_ID`, `EBAY_PAYMENT_POLICY_ID`, `EBAY_RETURN_POLICY_ID`, `EBAY_MERCHANT_LOCATION_KEY`, `EBAY_PICKUP_FULFILLMENT_POLICY_ID`, `EBAY_ENVIRONMENT`, `EBAY_TOKEN_SECRET`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL_BASE`. Ein echter Wert wird nur im Coolify-UI eingetragen. Der Platzhalter `unused-mock-provider-active` lässt die Quelle ebenfalls aus. Welche Namen der Code liest, steht in `backend/.env.example`.
+Leer lassen, solange Beispielwerte reichen: `GEMINI_API_KEY`, `EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`, `EBAY_RU_NAME`, `EBAY_REFRESH_TOKEN`, `EBAY_FULFILLMENT_POLICY_ID`, `EBAY_PAYMENT_POLICY_ID`, `EBAY_RETURN_POLICY_ID`, `EBAY_MERCHANT_LOCATION_KEY`, `EBAY_PICKUP_FULFILLMENT_POLICY_ID`, `EBAY_ENVIRONMENT`, `EBAY_TOKEN_SECRET`, `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL_BASE`, `BACKUP_S3_BUCKET`, `BACKUP_S3_REGION`, `BACKUP_S3_ENDPOINT`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY`, `BACKUP_S3_PREFIX`. Ein echter Wert wird nur im Coolify-UI eingetragen. Der Platzhalter `unused-mock-provider-active` lässt die Quelle ebenfalls aus. Welche Namen der Code liest, steht in `backend/.env.example`.
 
 Ohne diese Schlüssel erfindet die App keine Fotomerksmale, keine Preise und keine Anzeigen. Oben in der Oberfläche steht dann, was fehlt. Stattdessen gibt es Links auf die Suche bei Kleinanzeigen, eBay, Vinted und Facebook. Die App ruft diese Seiten nicht ab.
 
@@ -71,7 +71,47 @@ Das Ankaufportal (momox und vergleichbare Portale) hat keine angebundene Schnitt
 
 ## Daten
 
-Benannte Volumes: `db-data` (Postgres), `redis-data` (AOF), `uploads` (liegt auf `UPLOAD_DIR`, im Container `/app/backend/uploads`). Ohne `S3_BUCKET` bleiben Fotos in diesem Volume. Redis läuft mit `maxmemory-policy noeviction`, weil BullMQ das braucht, und ohne eigenes Passwort, weil der Port nicht am Host hängt.
+Benannte Volumes: `db-data` (Postgres), `redis-data` (AOF), `uploads` (liegt auf `UPLOAD_DIR`, im Container `/app/backend/uploads`), `backups` (liegt auf `BACKUP_DIR`, im Container `/data/backups`). Ohne `S3_BUCKET` bleiben Fotos im Volume `uploads`. Die Nacht-Sicherung schreibt Dump und Foto-Archiv nach `/data/backups`. Redis läuft mit `maxmemory-policy noeviction`, weil BullMQ das braucht, und ohne eigenes Passwort, weil der Port nicht am Host hängt.
+
+Das Volume `backups` liegt in Docker. Ein Redeploy löscht es nicht. Es liegt aber nicht als Ordner auf der Platte, den du einfach kopierst. Dafür die Zeile in `docker-compose.coolify.yml` tauschen:
+
+```yaml
+volumes:
+  - /pfad/auf/dem/server/resaleos-backups:/data/backups
+```
+
+Den Ordner vorher anlegen und dem Benutzer im Container geben. Der Prozess läuft als UID 1001:
+
+```bash
+sudo mkdir -p /pfad/auf/dem/server/resaleos-backups
+sudo chown 1001:1001 /pfad/auf/dem/server/resaleos-backups
+```
+
+Ohne diesen Ordner, oder wenn er root gehört, schlägt die Sicherung fehl. Auf der Seite Einrichtung steht dann der Fehler. Die App läuft weiter.
+
+Zeitplan und Aufbewahrung, alles optional, weil die Defaults schon passen:
+
+| Variable | Default |
+| --- | --- |
+| `BACKUP_ENABLED` | an. `false` schaltet nur die Nacht aus, nicht den Knopf. |
+| `BACKUP_CRON` | `0 3 * * *` |
+| `BACKUP_TIMEZONE` | `Europe/Berlin` |
+| `BACKUP_DIR` | `/data/backups` (in der Compose-Datei gesetzt) |
+| `BACKUP_RETAIN_DAILY` | `7` |
+| `BACKUP_RETAIN_WEEKLY` | `4` |
+
+`BACKUP_S3_*` ist ein zweites Ziel, zum Beispiel Cloudflare R2. Ohne `BACKUP_S3_BUCKET` gibt es nur den Ordner. Das ist nicht derselbe Bucket wie `S3_BUCKET` für die Fotos. Liegen die Fotos schon in `S3_BUCKET`, enthält die Sicherung die Liste der Schlüssel und nicht die Dateien noch einmal.
+
+Wiederherstellen, im App-Container, nur in eine leere Datenbank. Die App vorher anhalten, sonst schreibt sie währenddessen.
+
+```bash
+# leere Datenbank auf dem Postgres des Stacks anlegen, dann:
+DATABASE_URL=postgres://USER:PASSWORD@postgres:5432/resale_os_leer \
+UPLOAD_DIR=/app/backend/uploads \
+npm run backup:restore -- /data/backups/resaleos-YYYYMMDDTHHMMSSZ.tar.gz
+```
+
+Danach die alte Datenbank beiseitelegen und die wiederhergestellte auf den Namen schalten, den `DATABASE_URL` der App benutzt, oder die URL auf die neue Datenbank zeigen. Fotos aus einem lokalen Archiv landen in `UPLOAD_DIR` und überschreiben Dateien mit demselben Namen. Fotos aus S3 bleiben im Foto-Bucket. Der wiederhergestellte Stand verweist auf dieselben Schlüssel. `pg_dump` und `pg_restore` im Image sind Version 16, passend zu `postgres:16`.
 
 ## Prüfungen
 

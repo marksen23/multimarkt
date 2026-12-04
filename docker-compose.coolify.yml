@@ -65,8 +65,27 @@ services:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
       S3_PUBLIC_URL_BASE: ${S3_PUBLIC_URL_BASE:-}
+      # Nightly Postgres dump plus photo archive. Default 03:00 Europe/Berlin.
+      # BACKUP_DIR is the container path. Mount a host folder on it so the
+      # files survive outside Docker (see docs/DEPLOY-COOLIFY.md).
+      BACKUP_ENABLED: ${BACKUP_ENABLED:-true}
+      BACKUP_CRON: "${BACKUP_CRON:-0 3 * * *}"
+      BACKUP_TIMEZONE: ${BACKUP_TIMEZONE:-Europe/Berlin}
+      BACKUP_DIR: /data/backups
+      BACKUP_RETAIN_DAILY: ${BACKUP_RETAIN_DAILY:-7}
+      BACKUP_RETAIN_WEEKLY: ${BACKUP_RETAIN_WEEKLY:-4}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
+      BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      BACKUP_S3_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      BACKUP_S3_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      BACKUP_S3_PREFIX: ${BACKUP_S3_PREFIX:-resaleos-backups/}
     volumes:
       - uploads:/app/backend/uploads
+      # Named volume survives a redeploy. For a folder on the server disk,
+      # replace the next line with a host path (see docs/DEPLOY-COOLIFY.md):
+      # - /pfad/auf/dem/server/resaleos-backups:/data/backups
+      - backups:/data/backups
     depends_on:
       postgres:
         condition: service_healthy
@@ -118,3 +137,4 @@ volumes:
   db-data:
   redis-data:
   uploads:
+  backups:

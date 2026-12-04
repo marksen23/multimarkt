@@ -1,11 +1,12 @@
 # CI für Pull Requests und für Pushes auf main.
 #
-# Fünf getrennte Checks, damit ein roter Haken schon sagt, wo es klemmt:
+# Sechs getrennte Checks, damit ein roter Haken schon sagt, wo es klemmt:
 #   Backend        Lint, Typprüfung, Unit-Tests, Produktions-Compile
 #   Frontend       Lint, Vitest, tsc und Vite-Build
 #   Migrationen    Postgres 16, migration:run zweimal, Anzahl = Dateien
 #   Start          Postgres 16 + Redis 7, node dist/main, /healthz und /ready
 #   Docker-Image   Coolify-Dockerfile bauen und den Container starten
+#   Sicherung      pg_dump 16 (PGDG, falls die Ubuntu-Version keinen Client 16 hat), Backup und Restore
 #
 # Keine echten API-Schlüssel. Leere Anbieter-Variablen lassen Gemini, eBay
 # und S3 aus. Es werden keine Beispielpreise oder Anzeigen erfunden.
@@ -289,3 +290,49 @@ jobs:
 
       - name: Image starten, /healthz und /ready prüfen
         run: bash scripts/ci-docker-smoke.sh multimarkt:ci
+
+  sicherung:
+    name: Sicherung
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: postgres://resale:resale@127.0.0.1:5432/resale_os
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: resale
+          POSTGRES_PASSWORD: resale
+          POSTGRES_DB: resale_os
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U resale -d resale_os"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js 20.20.2
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20.20.2
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # ubuntu-latest kann eine Version ohne postgresql-client-16 sein
+      # (26.04 "resolute"). Das Skript nimmt dann PGDG, sonst noble-pgdg,
+      # sonst die Werkzeuge aus postgres:16-alpine.
+      - name: Postgres-Client 16
+        run: bash scripts/ci-install-pg-client.sh
+
+      - name: Abhängigkeiten installieren
+        working-directory: backend
+        run: npm ci
+
+      - name: Sichern und in eine leere Datenbank zurückspielen
+        run: bash scripts/ci-backup-roundtrip.sh

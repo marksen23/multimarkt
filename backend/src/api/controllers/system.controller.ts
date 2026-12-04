@@ -1,5 +1,6 @@
-import { Controller, Get, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, HttpCode, Post, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { BackupService, type BackupStatusView } from '../../application/backup/backup.service';
 import { EbaySetupService } from '../../application/ebay/ebay-setup.service';
 import { integrationStatus, type IntegrationStatus } from '../../application/system/integration-status';
 import { ActorContextGuard } from '../auth/actor-context.guard';
@@ -16,6 +17,7 @@ export class SystemController {
   constructor(
     private readonly config: ConfigService,
     private readonly ebay: EbaySetupService,
+    private readonly backups: BackupService,
   ) {}
 
   @Get('integrations')
@@ -33,5 +35,16 @@ export class SystemController {
       ebayEnvironment: sell.environment,
       s3Bucket: this.config.get<string>('S3_BUCKET'),
     });
+  }
+
+  @Get('backup')
+  backup(): Promise<BackupStatusView> {
+    return this.backups.status();
+  }
+
+  @Post('backup')
+  @HttpCode(202)
+  startBackup(): Promise<{ message: string }> {
+    return this.backups.enqueueManual();
   }
 }

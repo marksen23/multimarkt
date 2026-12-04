@@ -76,4 +76,34 @@ Der kostenlose Render-Postgres-Plan läuft 30 Tage und verlängert sich nicht. D
 
 ### Sicherung
 
-Die Sicherung ist dieser Export. In der App liegt sie unter **Sicherung** (`/sicherung`): eine Datei mit Artikeln, Einkäufen, Verkäufen und der Fotoliste, plus die Zahlen des Monats. Dieselbe Datei kommt über `GET /api/export/download`. Ein wöchentlicher Download ist der Schutz, solange die Datenbank kein Dauerlager ist.
+Unter **Sicherung** (`/sicherung`) liegt die lesbare Abschrift: Artikel, Einkäufe, Verkäufe, die Fotoliste und die Zahlen des Monats. Dieselbe Datei kommt über `GET /api/export/download`. Das ist kein Wiederherstellen der Datenbank.
+
+Die Nacht-Sicherung ist etwas anderes. Sie schreibt einen Postgres-Dump (pg_dump, Format custom, Client 16) und die Fotos. Ohne `S3_BUCKET` kommen die Fotodateien mit in das Archiv. Mit `S3_BUCKET` steht im Archiv nur die Liste der Schlüssel, die Bytes bleiben im Foto-Bucket. Auf der Seite **Einrichtung** siehst du Zeit, Größe, Ziel und Status, und du kannst **Jetzt sichern** tippen. Ein Fehler bleibt in der Zeile stehen. Die App stürzt davon nicht ab.
+
+Standard ist jede Nacht um 03:00 Uhr Europe/Berlin, an, solange `BACKUP_ENABLED` nicht `false`, `0`, `off` oder `no` ist. Ziel ist der Ordner `BACKUP_DIR` (im Container `/data/backups`). Ein S3-Ziel ist optional und unabhängig vom Foto-Bucket. Es bleiben die letzten 7 Tage und die neueste Kopie aus 4 Wochen.
+
+| Variable | Bedeutung |
+| --- | --- |
+| `BACKUP_ENABLED` | leer oder `true`: Zeitplan an. `false`, `0`, `off`, `no`: nur noch der Knopf. |
+| `BACKUP_CRON` | fünf Felder, Default `0 3 * * *` |
+| `BACKUP_TIMEZONE` | Default `Europe/Berlin` |
+| `BACKUP_DIR` | Ordner. Leer: keine lokale Kopie. Fehlt die Variable: `/data/backups` |
+| `BACKUP_RETAIN_DAILY` | Default `7` |
+| `BACKUP_RETAIN_WEEKLY` | Default `4` |
+| `BACKUP_S3_BUCKET` | optional, zusätzliches Ziel (R2 und andere S3-APIs) |
+| `BACKUP_S3_REGION` | Default `auto` |
+| `BACKUP_S3_ENDPOINT` | zum Beispiel die R2-Adresse. Leer bei AWS. |
+| `BACKUP_S3_ACCESS_KEY_ID` | nur nötig, wenn der Bucket gesetzt ist |
+| `BACKUP_S3_SECRET_ACCESS_KEY` | nur nötig, wenn der Bucket gesetzt ist |
+| `BACKUP_S3_PREFIX` | Default `resaleos-backups/` |
+
+Wiederherstellen geht nur in eine **leere** Datenbank. Die App dafür anhalten, damit nichts parallel schreibt. `pg_restore` muss Version 16 sein. Im Coolify-Image ist es dabei. Auf dem eigenen Rechner ohne Docker musst du den Postgres-16-Client selbst haben.
+
+```bash
+cd backend
+DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/resale_leer \
+UPLOAD_DIR=/pfad/zu/leerem/upload-ordner \
+npm run backup:restore -- /pfad/zur/resaleos-YYYYMMDDTHHMMSSZ.tar.gz
+```
+
+`npm run backup:create` schreibt sofort eine Sicherung nach `BACKUP_DIR`, ohne auf 03:00 zu warten. Die Schritte für Coolify, inklusive des Ordners auf der Server-Platte, stehen in [docs/DEPLOY-COOLIFY.md](docs/DEPLOY-COOLIFY.md).

@@ -17,6 +17,12 @@ npm-debug.log*
 # local file uploads (LocalDiskStorageProvider dev/demo storage)
 /uploads
 
+# local backup archives (npm run backup:create)
+/backups
+/ci-backups
+/ci-uploads
+/ci-uploads-restored
+
 # IDE
 .vscode/*
 !.vscode/extensions.json

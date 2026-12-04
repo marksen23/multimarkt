@@ -5,6 +5,7 @@ import { QueueModule } from './infrastructure/queue/bullmq.module';
 import { SaleConflictWorkerModule } from './application/sale-conflict/sale-conflict-worker.module';
 import { MarkdownWorkerModule } from './application/markdown/markdown-worker.module';
 import { PhotoEnhancementWorkerModule } from './application/photo-enhancement/photo-enhancement-worker.module';
+import { BackupWorkerModule } from './application/backup/backup-worker.module';
 
 /**
  * Root-Modul für den Render "Background Worker" Service (BullMQ-Consumer).
@@ -21,6 +22,7 @@ import { PhotoEnhancementWorkerModule } from './application/photo-enhancement/ph
     SaleConflictWorkerModule,
     MarkdownWorkerModule,
     PhotoEnhancementWorkerModule,
+    BackupWorkerModule,
   ],
 })
 export class WorkerModule {}
