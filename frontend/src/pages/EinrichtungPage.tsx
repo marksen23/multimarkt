@@ -4,6 +4,7 @@ import { systemApi } from '../api/system';
 import type { EbaySetupView, IntegrationStatus } from '../api/types';
 import { EbaySetupCard } from '../components/EbaySetupCard';
 import { BackupCard } from '../components/BackupCard';
+import { OpsStatusCard } from '../components/OpsStatusCard';
 import { ListSkeleton } from '../components/Skeleton';
 import { einrichtungOpenCount, setupRows, type SetupState } from '../lib/setup-status';
 import { Card, Icon, Notice, PageHeader } from '../ui';
@@ -77,6 +78,8 @@ export function EinrichtungPage() {
               : 'Lädt…'
         }
       />
+
+      <OpsStatusCard />
 
       {error && <Notice tone="danger">{error}</Notice>}
       {status === null && !error && <ListSkeleton count={3} />}

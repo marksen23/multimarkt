@@ -1,3 +1,4 @@
+import { ebayAccessTokenClock } from './ebay-access-token-clock';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import {
   ebayErrorId,
@@ -192,8 +193,12 @@ export class EbaySellClient implements EbaySellTransport {
       throw new EbaySellException('eBay hat kein Zugangstoken geliefert.');
     }
     const next = { accessToken, expiresAt: Date.now() + expiresIn * 1000 };
-    if (cache === 'user') this.userToken = next;
-    else this.appToken = next;
+    if (cache === 'user') {
+      this.userToken = next;
+      if (expiresIn > 0) ebayAccessTokenClock.note(next.expiresAt);
+    } else {
+      this.appToken = next;
+    }
     return accessToken;
   }
 

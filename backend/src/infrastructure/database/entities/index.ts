@@ -18,3 +18,4 @@ export * from './deletion-audit-log.entity';
 export * from './item-price-research.entity';
 export * from './item-photo.entity';
 export * from './backup-run.entity';
+export * from './job-run.entity';

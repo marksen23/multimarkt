@@ -5,7 +5,7 @@ import { BACKUP_QUEUE } from '../../infrastructure/queue/queue-names';
 import { readBackupSettings } from './backup-settings';
 
 export const BACKUP_RUN_JOB = 'run';
-const BACKUP_SCHEDULER_ID = 'nightly-backup';
+export const BACKUP_SCHEDULER_ID = 'nightly-backup';
 
 /**
  * Nächtlicher Takt, derselbe Weg wie die Preissenkung: ein BullMQ-Scheduler,

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { JobRunsModule } from '../ops-status/job-runs.module';
 import { SaleIngestionModule } from './sale-ingestion.module';
 import { SaleConflictEvaluationProcessor } from './sale-conflict-evaluation.processor';
 import { SaleConflictSweepService } from './sale-conflict-sweep.service';
@@ -11,7 +12,7 @@ import { SaleConflictSweepService } from './sale-conflict-sweep.service';
  * bezahlten Plan mit echtem, getrenntem Worker-Prozess.
  */
 @Module({
-  imports: [SaleIngestionModule],
+  imports: [SaleIngestionModule, JobRunsModule],
   providers: [SaleConflictEvaluationProcessor, SaleConflictSweepService],
 })
 export class SaleConflictWorkerModule {}

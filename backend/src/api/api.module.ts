@@ -31,6 +31,7 @@ import { WorklistModule } from '../application/worklist/worklist.module';
 import { MarkdownModule } from '../application/markdown/markdown.module';
 import { EbaySetupModule } from '../application/ebay/ebay-setup.module';
 import { BackupModule } from '../application/backup/backup.module';
+import { OpsStatusModule } from '../application/ops-status/ops-status.module';
 import { AccountController } from './controllers/account.controller';
 import { ExportController } from './controllers/export.controller';
 import { AnkaufController } from './controllers/ankauf.controller';
@@ -81,6 +82,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     MarkdownModule,
     EbaySetupModule,
     BackupModule,
+    OpsStatusModule,
   ],
   controllers: [
     ItemsController,

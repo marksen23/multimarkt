@@ -2,13 +2,15 @@ import { Controller, Get, HttpCode, Post, UseGuards, UseInterceptors } from '@ne
 import { ConfigService } from '@nestjs/config';
 import { BackupService, type BackupStatusView } from '../../application/backup/backup.service';
 import { EbaySetupService } from '../../application/ebay/ebay-setup.service';
+import { OpsStatusService } from '../../application/ops-status/ops-status.service';
+import { type OpsStatusView } from '../../application/ops-status/ops-status.logic';
 import { integrationStatus, type IntegrationStatus } from '../../application/system/integration-status';
 import { ActorContextGuard } from '../auth/actor-context.guard';
 import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.interceptor';
 
 /**
- * Sagt der Oberfläche, welche Integrationen wirklich scharf sind.
- * Enthält keine Schlüssel, nur ob ein echter Wert gesetzt ist.
+ * Sagt der Oberfläche, welche Integrationen wirklich scharf sind,
+ * und wie es dem Betrieb geht. Enthält keine Schlüssel.
  */
 @Controller('system')
 @UseGuards(ActorContextGuard)
@@ -18,6 +20,7 @@ export class SystemController {
     private readonly config: ConfigService,
     private readonly ebay: EbaySetupService,
     private readonly backups: BackupService,
+    private readonly ops: OpsStatusService,
   ) {}
 
   @Get('integrations')
@@ -35,6 +38,11 @@ export class SystemController {
       ebayEnvironment: sell.environment,
       s3Bucket: this.config.get<string>('S3_BUCKET'),
     });
+  }
+
+  @Get('status')
+  status(): Promise<OpsStatusView> {
+    return this.ops.status();
   }
 
   @Get('backup')
