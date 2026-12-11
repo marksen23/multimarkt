@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { clearAccessToken } from '../components/TokenGate';
+import { useOpsAlert } from '../lib/ops-alert-context';
+import { alertLabel } from '../lib/ops-status';
 import { Card, Icon, PageHeader, type IconName } from '../ui';
 
 const LINKS: { to: string; icon: IconName; title: string; text: string }[] = [
@@ -14,6 +16,7 @@ const LINKS: { to: string; icon: IconName; title: string; text: string }[] = [
 
 export function MehrPage() {
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const alert = useOpsAlert();
 
   return (
     <div className="max-w-2xl mx-auto px-4 pt-6 pb-8 space-y-4">
@@ -26,7 +29,18 @@ export function MehrPage() {
               <Icon name={l.icon} />
             </span>
             <div className="flex-1 min-w-0">
-              <p className="text-body font-semibold text-ink">{l.title}</p>
+              <p className="text-body font-semibold text-ink">
+                {l.title}
+                {l.to === '/einrichtung' && alert.level !== 'ok' && (
+                  <span
+                    className={`ml-2 inline-flex items-center h-5 px-1.5 rounded-full text-micro normal-case tracking-normal font-semibold ${
+                      alert.level === 'error' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning'
+                    }`}
+                  >
+                    {alertLabel(alert.count, alert.level)}
+                  </span>
+                )}
+              </p>
               <p className="text-label font-normal text-ink-faint">{l.text}</p>
             </div>
             <Icon name="chevronRight" className="text-ink-faint" />

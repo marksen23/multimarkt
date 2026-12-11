@@ -13,6 +13,7 @@ import {
   readLocations,
   readPolicyList,
 } from './ebay-setup.logic';
+import { ebayAccessTokenClock } from './ebay-access-token-clock';
 import { EMPTY_EBAY_CATALOG, POLICIES_NOT_OPTED_IN_HINT, type EbayCatalog } from './ebay-setup.types';
 
 export interface EbayAppCredentials {
@@ -77,6 +78,7 @@ export class EbaySetupClient {
       scope: EBAY_OAUTH_SCOPES.join(' '),
     });
     const token = await this.requestToken(env, body, false);
+    ebayAccessTokenClock.noteExpiresIn(token.expiresIn);
     return token.accessToken;
   }
 

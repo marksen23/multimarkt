@@ -107,3 +107,25 @@ npm run backup:restore -- /pfad/zur/resaleos-YYYYMMDDTHHMMSSZ.tar.gz
 ```
 
 `npm run backup:create` schreibt sofort eine Sicherung nach `BACKUP_DIR`, ohne auf 03:00 zu warten. Die Schritte für Coolify, inklusive des Ordners auf der Server-Platte, stehen in [docs/DEPLOY-COOLIFY.md](docs/DEPLOY-COOLIFY.md).
+
+### Betriebsstatus
+
+Oben auf **Einrichtung** steht, ob die App gesund ist. Dieselbe Auskunft liefert `GET /api/system/status`, mit demselben Zugang wie die anderen System-Routen. Die Antwort enthält die Zahlen und eine Liste `warnings`. Jeder Eintrag hat `info`, `warn` oder `error`. Ein einzelner kaputter Check wirft den Endpunkt nicht um. In der Navigation und über dem Seiteninhalt liegt ein Hinweis, sobald mindestens eine Warnung oder ein Fehler in der Liste steht. `info` zählt dort nicht mit.
+
+Geplante Jobs sind die nächtliche Sicherung, die stündliche Preissenkung und der Verkaufsabgleich (Standard alle fünf Minuten). Für jeden steht da, wann er zuletzt erfolgreich war, wann er zuletzt fehlgeschlagen ist, der Fehlertext und der nächste geplante Lauf. Die Sicherung liest die Tabelle `backup_runs`. Die anderen Läufe schreibt die Migration `AddJobRuns` nach `job_runs`. Foto-Verbesserung und einzelne Verkaufsauswertungen haben keinen Zeitplan und fehlen hier. Einen eigenen eBay-Abgleich auf Zeit gibt es nicht.
+
+Eine Warnung oder ein Fehler kommt, wenn der letzte Lauf fehlgeschlagen ist, wenn der letzte Erfolg älter ist als erlaubt, oder wenn der Zeitplan in Redis fehlt, obwohl er an sein soll. Erlaubt ist das Intervall mal `(1 + STATUS_JOB_GRACE_RATIO)`. Der Zuschlag ist standardmäßig `0,25`, also 25 Prozent. Bei der Sicherung gilt höchstens `STATUS_BACKUP_MAX_AGE_HOURS` (Standard 26), solange der Cron-Abstand höchstens einen Tag ist. Ist der Abstand länger, gilt der Abstand plus die Stunden, die der Standard über 24 Stunden liegt. Bei 26 sind das zwei Stunden. Ein wöchentlicher Cron bleibt damit still, eine verpasste Nacht nicht.
+
+eBay zeigt, ob ein Konto verbunden ist, wie lange das Refresh-Token noch gilt, und wie lange ein Zugangstoken im Speicher noch gilt. Das Zugangstoken holt die App bei Bedarf und es gilt dann üblicherweise zwei Stunden. Eine Warnung kommt, wenn das Refresh-Token innerhalb von `STATUS_EBAY_REFRESH_WARN_DAYS` (Standard 14) abläuft, schon abgelaufen ist, oder eBay den Zugang abgelehnt hat. Der Text sagt, dass du in der Einrichtung neu verbinden musst. Ein Token nur aus `EBAY_REFRESH_TOKEN` hat kein gespeichertes Ablaufdatum.
+
+Speicher: freier Platz von `BACKUP_DIR` (fehlt die Variable, gilt `/data/backups`) und vom Foto-Ordner `UPLOAD_DIR`. Unter `STATUS_DISK_WARN_BYTES` (Standard 5 GiB, `5368709120`) eine Warnung, unter `STATUS_DISK_ERROR_BYTES` (Standard 1 GiB, `1073741824`) ein Fehler. Liegen Fotos oder die Sicherung nur in einem Bucket, prüft die App den Platz dort nicht. Fehlt der Ordner, gibt es eine Warnung. Dieselbe Karte sagt auch, ob Datenbank und Redis antworten. `APP_VERSION`, `GIT_COMMIT`, `SOURCE_COMMIT` oder `COOLIFY_COMMIT` erscheinen nur, wenn die Umgebung sie setzt.
+
+Keine dieser Variablen ist Pflicht. Ein leerer oder ungültiger Wert lässt den Standard stehen. Liegt die Fehler-Schwelle nicht unter der Warn-Schwelle, nimmt die App die Hälfte der Warn-Schwelle.
+
+| Variable | Standard | Bedeutung |
+| --- | --- | --- |
+| `STATUS_DISK_WARN_BYTES` | `5368709120` | Warnung, sobald weniger frei ist |
+| `STATUS_DISK_ERROR_BYTES` | `1073741824` | Fehler, sobald weniger frei ist |
+| `STATUS_BACKUP_MAX_AGE_HOURS` | `26` | Ab diesem Alter ist eine tägliche Sicherung überfällig |
+| `STATUS_EBAY_REFRESH_WARN_DAYS` | `14` | Refresh-Token läuft bald ab |
+| `STATUS_JOB_GRACE_RATIO` | `0.25` | Zuschlag auf das Intervall eines wiederkehrenden Jobs |

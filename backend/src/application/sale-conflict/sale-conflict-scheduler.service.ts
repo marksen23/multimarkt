@@ -13,7 +13,7 @@ export interface SaleEvaluationJobData {
 
 /** Job-Name für den periodischen Selbstheilungs-Sweep (siehe SaleConflictSweepService). */
 export const SALE_CONFLICT_SWEEP_JOB_NAME = 'sweep';
-const SALE_CONFLICT_SWEEP_SCHEDULER_ID = 'sale-conflict-sweep-recurring';
+export const SALE_CONFLICT_SWEEP_SCHEDULER_ID = 'sale-conflict-sweep-recurring';
 
 /**
  * Plant die verzögerte Auswertung eines Items/Bundles nach einem

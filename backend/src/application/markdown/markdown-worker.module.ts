@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { JobRunsModule } from '../ops-status/job-runs.module';
 import { MarkdownProcessor } from './markdown.processor';
 import { MarkdownModule } from './markdown.module';
 
@@ -7,7 +8,7 @@ import { MarkdownModule } from './markdown.module';
  * auch im optionalen Worker-Prozess registriert.
  */
 @Module({
-  imports: [MarkdownModule],
+  imports: [MarkdownModule, JobRunsModule],
   providers: [MarkdownProcessor],
 })
 export class MarkdownWorkerModule {}

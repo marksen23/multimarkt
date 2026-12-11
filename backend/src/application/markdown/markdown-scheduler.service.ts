@@ -5,7 +5,7 @@ import { Queue } from 'bullmq';
 import { PRICE_MARKDOWN_QUEUE } from '../../infrastructure/queue/queue-names';
 
 export const PRICE_MARKDOWN_TICK_JOB = 'tick';
-const PRICE_MARKDOWN_SCHEDULER_ID = 'price-markdown-tick';
+export const PRICE_MARKDOWN_SCHEDULER_ID = 'price-markdown-tick';
 const DEFAULT_TICK_MS = 60 * 60 * 1000;
 
 /**

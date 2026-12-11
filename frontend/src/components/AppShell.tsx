@@ -2,6 +2,9 @@ import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { clearAccessToken } from './TokenGate';
 import { useItems } from '../contexts/ItemsContext';
+import { OpsAlertProvider } from './OpsAlertProvider';
+import { useOpsAlert, type OpsAlert } from '../lib/ops-alert-context';
+import { alertLabel, type AlertLevel } from '../lib/ops-status';
 import { IntegrationBanner } from './IntegrationBanner';
 import { Icon, type IconName } from '../ui';
 
@@ -37,7 +40,17 @@ const BOTTOM_RIGHT: NavItem[] = [
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <OpsAlertProvider>
+      <Shell>{children}</Shell>
+    </OpsAlertProvider>
+  );
+}
+
+function Shell({ children }: { children: ReactNode }) {
   const { pendingCount } = useItems();
+  const alert = useOpsAlert();
+  const { pathname } = useLocation();
   const [confirmLogout, setConfirmLogout] = useState(false);
 
   const handleLogout = () => {
@@ -89,6 +102,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <Icon name={item.icon} strokeWidth={isActive ? 2.2 : 1.8} />
                       <span className="flex-1">{item.label}</span>
                       {item.badge && pendingCount > 0 && <CountBadge count={pendingCount} />}
+                      {item.to === '/einrichtung' && alert.level !== 'ok' && (
+                        <AlertBadge count={alert.count} level={alert.level} />
+                      )}
                     </>
                   )}
                 </NavLink>
@@ -112,7 +128,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex-1 min-w-0">
-        <div className="max-w-2xl mx-auto px-4 pt-4">
+        <div className="max-w-2xl mx-auto px-4 pt-4 space-y-3">
+          {alert.level !== 'ok' && pathname !== '/einrichtung' && (
+            <Link
+              to="/einrichtung"
+              className={`flex items-center gap-2 rounded-control px-3 py-2 text-label ${
+                alert.level === 'error' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning'
+              }`}
+            >
+              <Icon name="alert" size={15} />
+              {alertLabel(alert.count, alert.level)}
+            </Link>
+          )}
           <IntegrationBanner />
         </div>
         <main aria-label="Hauptinhalt" className="pb-[calc(76px+env(safe-area-inset-bottom,0px))] sm:pb-0">{children}</main>
@@ -124,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="flex items-stretch h-[60px]">
           {BOTTOM_LEFT.map((item) => (
-            <BottomTab key={item.to} item={item} pendingCount={pendingCount} />
+            <BottomTab key={item.to} item={item} pendingCount={pendingCount} alert={alert} />
           ))}
           <Link to="/new" aria-label="Artikel erfassen" className="flex-1 flex justify-center">
             <span className="flex items-center justify-center w-14 h-14 rounded-full bg-accent text-accent-ink shadow-float -translate-y-4 ring-4 ring-bg active:scale-95 transition-transform">
@@ -132,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
           {BOTTOM_RIGHT.map((item) => (
-            <BottomTab key={item.to} item={item} pendingCount={pendingCount} />
+            <BottomTab key={item.to} item={item} pendingCount={pendingCount} alert={alert} />
           ))}
         </div>
         <div className="h-[env(safe-area-inset-bottom,0px)]" />
@@ -141,7 +168,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function BottomTab({ item, pendingCount }: { item: NavItem; pendingCount: number }) {
+function BottomTab({ item, pendingCount, alert }: { item: NavItem; pendingCount: number; alert: OpsAlert }) {
   const { pathname } = useLocation();
   const extraActive = item.alsoActive?.some((p) => pathname.startsWith(p)) ?? false;
   return (
@@ -164,11 +191,28 @@ function BottomTab({ item, pendingCount }: { item: NavItem; pendingCount: number
                 <CountBadge count={pendingCount} />
               </span>
             )}
+            {item.to === '/mehr' && alert.level !== 'ok' && (
+              <span className="absolute -top-1.5 -right-2.5">
+                <AlertBadge count={alert.count} level={alert.level} />
+              </span>
+            )}
           </span>
           {item.label}
         </>
       )}
     </NavLink>
+  );
+}
+
+function AlertBadge({ count, level }: { count: number; level: Exclude<AlertLevel, 'ok'> }) {
+  const tone = level === 'error' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning';
+  return (
+    <span
+      className={`tabular-nums text-micro tracking-normal min-w-5 h-5 px-1 flex items-center justify-center rounded-full ring-2 ring-surface ${tone}`}
+      aria-label={alertLabel(count, level)}
+    >
+      {count > 9 ? '9+' : count}
+    </span>
   );
 }
 
