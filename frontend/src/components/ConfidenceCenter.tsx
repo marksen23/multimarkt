@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ItemDetail } from '../api/types';
-import { ActionBar, Button, Card, inputClass } from '../ui';
+import { ActionBar, Button, Card, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
 const CONDITION_OPTIONS = ['Neu', 'Wie neu', 'Gut', 'Gebraucht', 'Defekt'];
 
@@ -29,6 +29,7 @@ export function ConfidenceCenter({
   saving,
 }: Props) {
   const [selectedCondition, setSelectedCondition] = useState<string | null>(detail.item.condition);
+  const conditionGroup = useSegmentIndicator<HTMLDivElement>(selectedCondition);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
   const [savingKey, setSavingKey] = useState<string | null>(null);
@@ -89,12 +90,18 @@ export function ConfidenceCenter({
           </h2>
 
           <div
-            className={`p-4 rounded-card border-2 transition-all ${
+            className={`p-4 rounded-card border-2 ${
               isConditionConfirmed ? 'bg-surface border-accent/30' : 'bg-danger/5 border-danger/30'
             }`}
           >
             <label className="block text-body font-bold text-ink mb-2">Wie ist der Zustand?</label>
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2" role="tablist" aria-label="Zustand auswählen">
+            <div ref={conditionGroup} className="relative grid grid-cols-3 sm:grid-cols-5 gap-2" role="tablist" aria-label="Zustand auswählen">
+              {/* Bestätigt = Akzent, gewählt aber noch nicht gespeichert = Danger (wie bisher). */}
+              <SegmentIndicator
+                className={
+                  selectedCondition === detail.item.condition ? 'border-accent bg-accent' : 'border-danger bg-danger'
+                }
+              />
               {CONDITION_OPTIONS.map((cond) => {
                 const isSelected = selectedCondition === cond;
                 const isConfirmed = isSelected && cond === detail.item.condition;
@@ -105,15 +112,15 @@ export function ConfidenceCenter({
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setSelectedCondition(cond)}
-                    className={`py-2 px-1 text-label rounded-control border font-bold transition ${
+                    className={`tw-seg py-2 px-1 text-label rounded-control border font-bold ${
                       isConfirmed
-                        ? 'bg-accent border-accent text-accent-ink shadow-card'
+                        ? 'border-transparent text-accent-ink'
                         : isSelected
-                          ? 'bg-danger border-danger text-white shadow-card'
+                          ? 'border-transparent text-white'
                           : 'bg-surface border-line text-ink-muted hover:bg-surface-hover'
                     }`}
                   >
-                    {cond}
+                    <span className="tw-seg-label inline-block">{cond}</span>
                   </button>
                 );
               })}

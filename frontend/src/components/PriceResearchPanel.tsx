@@ -131,7 +131,7 @@ export function PriceResearchPanel({
             type="button"
             onClick={refresh}
             disabled={refreshing}
-            className="inline-flex items-center gap-1 text-label text-ink-faint hover:text-accent disabled:opacity-60 transition-colors shrink-0"
+            className="inline-flex items-center gap-1 text-label text-ink-faint hover:text-accent disabled:opacity-60 shrink-0"
           >
             {refreshing ? <Spinner /> : <Icon name="refresh" size={13} />}
             Neu abrufen
@@ -341,7 +341,7 @@ function SourceCard({
                   href={listing.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-accent transition-colors underline underline-offset-2"
+                  className="hover:text-accent underline underline-offset-2"
                 >
                   {listing.title}
                 </a>

@@ -7,7 +7,12 @@ interface ToastEntry {
   id: number;
   message: string;
   kind: ToastKind;
+  /** Wird gerade ausgeblendet; nach LEAVE_MS entfernt. */
+  leaving?: boolean;
 }
+
+/** Ausblenddauer; entspricht --dur-fade in index.css. */
+const LEAVE_MS = 140;
 
 interface ToastContextValue {
   show: (message: string, kind?: ToastKind) => void;
@@ -22,9 +27,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const timers = useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
 
   const dismiss = useCallback((id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
     const t = timers.current.get(id);
     if (t) { clearTimeout(t); timers.current.delete(id); }
+    // Erst ausblenden (sofort sichtbar), dann aus dem Stapel nehmen.
+    setToasts((prev) => prev.map((x) => (x.id === id ? { ...x, leaving: true } : x)));
+    setTimeout(() => setToasts((prev) => prev.filter((x) => x.id !== id)), LEAVE_MS);
   }, []);
 
   const show = useCallback((message: string, kind: ToastKind = 'success') => {
@@ -44,7 +51,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className="pointer-events-auto max-w-full sm:max-w-sm flex items-center gap-2.5 pl-2.5 pr-2 py-2 rounded-card bg-surface border border-line text-body font-semibold text-ink shadow-float animate-fade-in"
+            data-state={toast.leaving ? 'closed' : 'open'}
+            className="tw-surface tw-from-bottom tw-enter-rise origin-bottom-right pointer-events-auto max-w-full sm:max-w-sm flex items-center gap-2.5 pl-2.5 pr-2 py-2 rounded-card bg-surface border border-line text-body font-semibold text-ink shadow-float"
           >
             <span
               className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
@@ -65,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
-              className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-ink-faint hover:bg-surface-hover hover:text-ink transition-colors"
+              className="tw-press tw-flat w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-ink-faint hover:text-ink"
               aria-label="Schließen"
             >
               <Icon name="x" size={15} />

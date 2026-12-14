@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { ApiRequestError } from '../api/client';
 import { itemsApi } from '../api/items';
 import type { ItemDetail } from '../api/types';
 import { RESALE_CATEGORIES, categoryGaps, factLabel } from '../category/taxonomy';
-import { ActionBar, Button, Card, Field, Icon, Notice, inputClass } from '../ui';
+import { ActionBar, Button, Card, Field, Icon, Notice, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
 const CONDITION_OPTIONS = ['Neu', 'Wie neu', 'Gut', 'Gebraucht', 'Defekt'];
 
@@ -125,6 +125,7 @@ export function SmartReviewPanel({
   const [selectedCondition, setSelectedCondition] = useState<string | null>(
     detail.item.condition ?? aiConditionMapped,
   );
+  const conditionGroup = useSegmentIndicator<HTMLDivElement>(selectedCondition);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
   const [savingKey, setSavingKey] = useState<string | null>(null);
@@ -250,20 +251,16 @@ export function SmartReviewPanel({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Fortschritt"
-          className="mt-3 h-1.5 bg-line rounded-full overflow-hidden"
+          className="tw-progress mt-3 h-1.5 bg-line rounded-full"
+          style={{ '--tw-progress': totalQuestions > 0 ? answeredQuestions / totalQuestions : 0 } as CSSProperties}
         >
-          <div
-            className="h-full bg-accent rounded-full transition-all duration-300"
-            style={{
-              width: `${totalQuestions > 0 ? Math.round((answeredQuestions / totalQuestions) * 100) : 0}%`,
-            }}
-          />
+          <div className="h-full bg-accent rounded-full" />
         </div>
       </header>
 
       <div className="p-4 space-y-4">
         <div
-          className={`p-4 rounded-card border-2 transition-all ${
+          className={`p-4 rounded-card border-2 ${
             isConditionConfirmed
               ? 'bg-surface border-accent/30'
               : aiConditionMapped
@@ -288,7 +285,8 @@ export function SmartReviewPanel({
               </span>
             )}
           </div>
-          <div className="grid grid-cols-3 gap-2" role="tablist" aria-label="Zustand auswählen">
+          <div ref={conditionGroup} className="relative grid grid-cols-3 gap-2" role="tablist" aria-label="Zustand auswählen">
+            <SegmentIndicator className="border-accent bg-accent" />
             {CONDITION_OPTIONS.map((cond) => (
               <button
                 key={cond}
@@ -296,15 +294,15 @@ export function SmartReviewPanel({
                 role="tab"
                 aria-selected={selectedCondition === cond}
                 onClick={() => setSelectedCondition(cond)}
-                className={`py-2.5 px-1 text-body rounded-control border font-bold transition-all outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                className={`tw-seg py-2.5 px-1 text-body rounded-control border font-bold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   selectedCondition === cond
-                    ? 'bg-accent border-accent text-accent-ink shadow-card'
+                    ? 'border-transparent text-accent-ink'
                     : cond === aiConditionMapped && !isConditionConfirmed
                       ? 'bg-accent-soft border-accent/30 text-accent'
                       : 'bg-surface border-line text-ink-muted hover:bg-surface-hover'
                 }`}
               >
-                {cond}
+                <span className="tw-seg-label inline-block">{cond}</span>
               </button>
             ))}
           </div>
@@ -679,7 +677,7 @@ function PhotosAndReanalyze({
   return (
     <>
       <div className="space-y-2">
-        <label className="flex items-center justify-center gap-2 w-full py-2 border border-dashed border-line rounded-control text-label text-ink-muted hover:bg-surface-hover cursor-pointer transition-colors">
+        <label className="flex items-center justify-center gap-2 w-full py-2 border border-dashed border-line rounded-control text-label text-ink-muted hover:bg-surface-hover cursor-pointer">
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/heic"
@@ -703,7 +701,7 @@ function PhotosAndReanalyze({
               type="button"
               onClick={() => onNewPhotos(() => [])}
               aria-label="Auswahl verwerfen"
-              className="text-ink-faint hover:text-danger transition-colors"
+              className="text-ink-faint hover:text-danger"
             >
               <Icon name="x" size={15} />
             </button>

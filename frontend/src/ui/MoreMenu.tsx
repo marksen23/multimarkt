@@ -16,11 +16,19 @@ export function MoreMenu({ items, label = 'Weitere Aktionen' }: { items: MoreMen
 
   useEffect(() => {
     if (!open) return;
+    // Das Menü bleibt gemountet (für die Schließ-Animation); Fokus deshalb beim
+    // Öffnen setzen statt per autoFocus beim Mount.
+    ref.current?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')?.focus();
     const onDown = (e: PointerEvent) => {
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setOpen(false); return; }
+      if (e.key === 'Escape') {
+        setOpen(false);
+        // Das Menü wird inert; Fokus zurück an den Auslöser statt ins Leere.
+        ref.current?.querySelector<HTMLElement>('button[aria-haspopup]')?.focus();
+        return;
+      }
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
       e.preventDefault();
       const menu = ref.current?.querySelector('[role="menu"]');
@@ -53,29 +61,31 @@ export function MoreMenu({ items, label = 'Weitere Aktionen' }: { items: MoreMen
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label}
-        className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:bg-surface-hover hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="tw-press tw-flat w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Icon name="more" size={20} strokeWidth={2.4} />
       </button>
-      {open && (
-        <div
+      {/* Wächst aus der Trigger-Ecke (origin top right); geschlossen per visibility
+          aus Tab-Reihenfolge und Accessibility-Tree. */}
+      <div
           role="menu"
-          className="absolute right-0 top-11 z-30 min-w-52 bg-surface border border-line rounded-card shadow-float p-1.5 animate-fade-in"
+          data-state={open ? 'open' : 'closed'}
+          inert={!open}
+          aria-hidden={!open || undefined}
+          className="tw-surface tw-from-top origin-top-right absolute right-0 top-11 z-30 min-w-52 bg-surface border border-line rounded-card shadow-float p-1.5"
         >
-          {items.map((item, index) => (
+          {items.map((item) => (
             <button
               key={item.label}
               type="button"
               role="menuitem"
-              // eslint-disable-next-line jsx-a11y/no-autofocus
-              autoFocus={index === 0}
               disabled={item.disabled}
               onClick={() => {
                 setOpen(false);
                 item.onSelect();
               }}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-control text-body text-left disabled:opacity-50 ${
-                item.danger ? 'text-danger hover:bg-danger-soft' : 'text-ink hover:bg-surface-hover'
+              className={`tw-press tw-flat tw-wide w-full flex items-center gap-3 px-3 py-2.5 rounded-control text-body text-left disabled:opacity-50 ${
+                item.danger ? 'text-danger [--tw-hover-fill:var(--color-danger-soft)]' : 'text-ink'
               }`}
             >
               <Icon name={item.icon} size={17} />
@@ -83,7 +93,6 @@ export function MoreMenu({ items, label = 'Weitere Aktionen' }: { items: MoreMen
             </button>
           ))}
         </div>
-      )}
     </div>
   );
 }

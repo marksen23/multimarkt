@@ -7,3 +7,4 @@ export { Sheet } from './Sheet';
 export { Field, inputClass } from './Field';
 export { MoreMenu, type MoreMenuItem } from './MoreMenu';
 export { statusInfo, PHASE_BORDER, type Phase } from './phase';
+export { SegmentIndicator, useSegmentIndicator } from './SegmentIndicator';

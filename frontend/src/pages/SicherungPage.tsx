@@ -98,7 +98,7 @@ export function SicherungPage() {
                 type="button"
                 onClick={() => { setError(null); setSelected(shiftMonth(summary.month, -1)); }}
                 aria-label="Vorheriger Monat"
-                className="w-9 h-9 flex items-center justify-center rounded-control text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors"
+                className="w-9 h-9 flex items-center justify-center rounded-control text-ink-muted hover:bg-surface-hover hover:text-ink"
               >
                 <Icon name="chevronLeft" size={20} />
               </button>
@@ -108,7 +108,7 @@ export function SicherungPage() {
                 onClick={() => { setError(null); setSelected(shiftMonth(summary.month, 1)); }}
                 disabled={atCurrentMonth}
                 aria-label="Nächster Monat"
-                className="w-9 h-9 flex items-center justify-center rounded-control text-ink-muted hover:bg-surface-hover hover:text-ink transition-colors disabled:opacity-30 disabled:pointer-events-none"
+                className="w-9 h-9 flex items-center justify-center rounded-control text-ink-muted hover:bg-surface-hover hover:text-ink disabled:opacity-30 disabled:pointer-events-none"
               >
                 <Icon name="chevronRight" size={20} />
               </button>

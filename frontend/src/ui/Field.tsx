@@ -1,7 +1,7 @@
 import { useId, type ReactElement, cloneElement } from 'react';
 
 export const inputClass =
-  'w-full px-3 py-2.5 bg-surface border border-line rounded-control text-body text-ink placeholder:text-ink-faint outline-none transition focus:border-accent focus:ring-2 focus:ring-accent-soft disabled:opacity-60';
+  'w-full px-3 py-2.5 bg-surface border border-line rounded-control text-body text-ink placeholder:text-ink-faint outline-none focus:border-accent focus:ring-2 focus:ring-accent-soft disabled:opacity-60';
 
 export function Field({
   label,

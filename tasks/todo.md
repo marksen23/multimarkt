@@ -1,3 +1,32 @@
+# Interaktion — „Tactile Weightlessness“
+
+Status: **Umgesetzt** auf Branch `claude/tactile-weightlessness` (lokal, nicht gepusht)
+
+## Ziel
+Jede Bedienung reagiert beim Drücken (nicht beim Loslassen), federt ohne Nachwippen zurück, animiert nur `transform`/`opacity`, ohne Layout-Shift. Marke, Typo, Props unverändert.
+
+## Umgesetzt
+- [x] `index.css`: Interaktions-Tokens (`--dur-*`, `--ease-press/release`, `--ease-spring-tactile/surface` als `linear()` aus simulierten Federn, `--press-scale` …), Farben `hairline`/`overlay-hover` (hell + beide Dunkel-Blöcke), Schicht `.tw-press`, `.tw-surface`, `.tw-indicator`, `.tw-seg`, `.tw-progress`, Touch-Hygiene global per `:where()`.
+- [x] `Button`: Druck 0.96 in 60 ms, Hover-Lift −1 px nur bei feinem Zeiger, Hover-Farbe als Opacity-Ebene, Hairline statt Schatten, 1px-Border in allen Varianten; `loading` ohne Breitenänderung und ohne Grau-Sprung.
+- [x] `MoreMenu`: bleibt gemountet, wächst aus der Trigger-Ecke; geschlossen `inert`; Escape gibt Fokus an den Auslöser zurück.
+- [x] `Sheet`: Ein-/Ausblenden statt hartem Mount/Unmount (Exit 140 ms).
+- [x] `Toast`: Aufsteigen beim Erscheinen, Ausblenden beim Schließen.
+- [x] `AppShell`: Aktiv-Hintergrund der Seitenleiste gleitet beim Routenwechsel; Druck-Feedback für Nav, CTA, FAB.
+- [x] `useSegmentIndicator` + `SegmentIndicator`: gleitender Aktiv-Hintergrund für 6 gleich breite Segment-Gruppen (Zustand ×2, Plattform, Farbschema, Preissenkung, Portal).
+- [x] 3 Fortschrittsbalken von `width` auf `translateX` umgestellt.
+- [x] Alle `transition-colors`/`transition`/`transition-all` entfernt (Farbwechsel sofort).
+
+## Bewusst nicht umgesetzt
+- Filter-Pills mit unterschiedlicher Breite (Bestand, Bundles, Ankauf, Verkäufe): kein gleitender Indikator — die Größe müsste mitanimiert werden (`width` bzw. verzerrendes `scaleX`). Sofortiger Farbwechsel + Touch-Hygiene.
+- Rohe `<button>` in Seiten ohne `Button`-Primitive haben Touch-Hygiene, aber kein Druck-Feedback.
+- Dunkel-Modus: Weiß auf `--color-danger` (#fca5a5) ≈ 1,9:1 — vorbestehend, braucht eigenes Token.
+
+## Review
+- `npm run build` grün, `npm test` 39/39, `oxlint` 11 Warnungen (unverändert gegenüber `main`).
+- Laufzeit in Chromium gemessen (temporäre Harness-Seite + AppShell mit gemockter API): Druck-Skalierung 0.96, Hover −1 px; Busy-Button 103×44 vor/nach, Farbe unverändert; Menü nach 40 ms Opacity 0.75, Fokus auf erstem Eintrag; Sheet nach Schließen ausgehängt, `body.overflow` zurückgesetzt; Segment- und Nav-Indikator gleiten und enden exakt auf dem Ziel (`offsetLeft/Top`).
+
+---
+
 # Corporate Design & Workflow — Plan
 
 Status: **Umgesetzt** (freigegeben: P1–P6, neue Navigation, Grün + Logo bleiben) (Branch `claude/admiring-ride-3je6me`)

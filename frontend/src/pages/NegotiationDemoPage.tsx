@@ -39,7 +39,7 @@ export function NegotiationDemoPage() {
             <li key={entry.item.id}>
               <Link
                 to={`/items/${entry.item.id}/verhandlung`}
-                className="block bg-surface border border-line rounded-control shadow-card p-3 hover:bg-surface-hover transition-colors"
+                className="block bg-surface border border-line rounded-control shadow-card p-3 hover:bg-surface-hover"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-body font-bold text-ink line-clamp-1">

@@ -8,7 +8,7 @@ import {
 } from '../api/negotiation';
 import { ApiRequestError } from '../api/client';
 import { formatEur } from '../margin/sale-closeout';
-import { Button, Card, Notice, PageHeader, SectionLabel, inputClass } from '../ui';
+import { Button, Card, Notice, PageHeader, SectionLabel, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
 const PLATFORMS: { id: NegotiationPlatform; label: string }[] = [
   { id: 'KLEINANZEIGEN', label: 'Kleinanzeigen' },
@@ -33,6 +33,7 @@ export function NegotiationAssistant({
   minPrice: number;
 }) {
   const [platform, setPlatform] = useState<NegotiationPlatform>('KLEINANZEIGEN');
+  const platformGroup = useSegmentIndicator<HTMLDivElement>(platform);
   const [message, setMessage] = useState('');
   const [result, setResult] = useState<NegotiationSuggestion | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +68,8 @@ export function NegotiationAssistant({
 
       <div className="space-y-2">
         <span className="block text-micro uppercase text-ink-faint">Einfügen bei</span>
-        <div className="flex gap-2" role="tablist" aria-label="Plattform">
+        <div ref={platformGroup} className="relative flex gap-2" role="tablist" aria-label="Plattform">
+          <SegmentIndicator className="border-accent bg-accent-soft" />
           {PLATFORMS.map((entry) => (
             <button
               key={entry.id}
@@ -75,13 +77,13 @@ export function NegotiationAssistant({
               role="tab"
               aria-selected={platform === entry.id}
               onClick={() => setPlatform(entry.id)}
-              className={`flex-1 h-9 px-2 rounded-control text-label border transition-colors ${
+              className={`tw-seg flex-1 h-9 px-2 rounded-control text-label border ${
                 platform === entry.id
-                  ? 'border-accent bg-accent-soft text-accent'
+                  ? 'border-transparent text-accent'
                   : 'border-line bg-surface text-ink-muted hover:bg-surface-hover'
               }`}
             >
-              {entry.label}
+              <span className="tw-seg-label inline-block">{entry.label}</span>
             </button>
           ))}
         </div>

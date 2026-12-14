@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { ItemPhoto } from '../api/types';
 import {
   isPhotoShot,
@@ -71,17 +71,15 @@ export function PhotoGallery({
             Die fertige Version geht an eBay und in die Kleinanzeigen-ZIP. Solange sie noch läuft, wird das Original genommen.
           </p>
           <div
-            className="h-1.5 rounded-full bg-line overflow-hidden"
+            className="tw-progress h-1.5 rounded-full bg-line"
+            style={{ '--tw-progress': progress.total === 0 ? 0 : progress.done / progress.total } as CSSProperties}
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={progress.total}
             aria-valuenow={progress.done}
             aria-label="Foto-Verbesserung"
           >
-            <div
-              className="h-full bg-accent transition-[width]"
-              style={{ width: `${progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100)}%` }}
-            />
+            <div className="h-full bg-accent" />
           </div>
         </div>
       )}
@@ -113,7 +111,7 @@ export function PhotoGallery({
           <button
             type="button"
             onClick={() => setLightbox(i)}
-            className="relative aspect-square w-full rounded-control overflow-hidden border border-line hover:opacity-90 transition focus:outline-none focus:ring-2 focus:ring-accent-soft"
+            className="tw-press tw-flat tw-wide relative aspect-square w-full rounded-control overflow-hidden border border-line hover:opacity-90 [--tw-hover-fill:transparent] focus:outline-none focus:ring-2 focus:ring-accent-soft"
             aria-label={`Foto ${i + 1} vergrößern`}
           >
             <img src={shownPhotoUrl(photo)} alt="" className="w-full h-full object-cover" />
@@ -207,7 +205,7 @@ export function PhotoGallery({
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="shrink-0 px-3 py-2 rounded-control border border-line text-label font-semibold text-ink-muted hover:border-accent hover:text-accent disabled:opacity-60 transition-colors"
+            className="shrink-0 px-3 py-2 rounded-control border border-line text-label font-semibold text-ink-muted hover:border-accent hover:text-accent disabled:opacity-60"
           >
             Foto hinzufügen
           </button>
@@ -282,7 +280,7 @@ function PhotoLightbox({
         type="button"
         onClick={onClose}
         autoFocus
-        className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition"
+        className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
         aria-label="Schließen"
       >
         <Icon name="x" size={20} />
@@ -300,7 +298,7 @@ function PhotoLightbox({
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onChange(index - 1); }}
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition"
+          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
           aria-label="Vorheriges Foto"
         >
           <Icon name="chevronLeft" size={22} />
@@ -312,7 +310,7 @@ function PhotoLightbox({
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onChange(index + 1); }}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition"
+          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
           aria-label="Nächstes Foto"
         >
           <Icon name="chevronRight" size={22} />
@@ -330,7 +328,7 @@ function PhotoLightbox({
               key={p.id}
               type="button"
               onClick={() => onChange(i)}
-              className={`w-10 h-10 rounded-control overflow-hidden border-2 transition flex-shrink-0 ${
+              className={`tw-press tw-flat w-10 h-10 rounded-control overflow-hidden border-2 flex-shrink-0 [--tw-hover-fill:transparent] ${
                 i === index ? 'border-white' : 'border-white/20 opacity-60 hover:opacity-80'
               }`}
               aria-label={`Foto ${i + 1}`}

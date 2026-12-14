@@ -286,7 +286,7 @@ export function AnkaufPage() {
                   type="button"
                   aria-pressed={activeSearchId === item.id}
                   onClick={() => void openSaved(item)}
-                  className={`shrink-0 text-left px-3 py-2 rounded-control border text-label font-normal transition-colors ${
+                  className={`shrink-0 text-left px-3 py-2 rounded-control border text-label font-normal ${
                     activeSearchId === item.id
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink-muted border-line hover:border-accent hover:text-accent'
@@ -357,7 +357,7 @@ export function AnkaufPage() {
                   role="tab"
                   aria-selected={activeCondition === key}
                   onClick={() => setActiveCondition(key)}
-                  className={`shrink-0 h-8 px-3 rounded-full text-label border transition-colors ${
+                  className={`shrink-0 h-8 px-3 rounded-full text-label border ${
                     activeCondition === key
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink-muted border-line hover:border-accent hover:text-accent'
@@ -487,7 +487,7 @@ function ListingCard({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${listing.title} auf ${platformLabel} ansehen`}
-            className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover transition-colors shrink-0"
+            className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover shrink-0"
           >
             Anzeige
             <Icon name="external" size={13} />

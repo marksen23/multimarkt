@@ -24,7 +24,7 @@ import type {
 } from '../api/types';
 import { shippingPortalsAllowed, toLogisticsProfile } from '../logistics/profile';
 import { useToast } from './Toast';
-import { ActionBar, Button, Card, Field, Icon, Notice, PhaseBadge, SectionLabel, Sheet, Spinner, inputClass } from '../ui';
+import { ActionBar, Button, Card, Field, Icon, Notice, PhaseBadge, SectionLabel, SegmentIndicator, Sheet, Spinner, inputClass, useSegmentIndicator } from '../ui';
 import { ListingPreview } from './ListingPreview';
 
 const SHIPPING_PORTALS = new Set<SecondhandMarketplace>(['EBAY', 'VINTED']);
@@ -191,6 +191,7 @@ export function Angebotspaket({
   const [listingPrice, setListingPrice] = useState('');
   const [listingBusy, setListingBusy] = useState(false);
   const [portal, setPortal] = useState<'KLEINANZEIGEN' | 'OTHER'>('KLEINANZEIGEN');
+  const portalGroup = useSegmentIndicator<HTMLDivElement>(portal);
   const [pickupOnlyNote, setPickupOnlyNote] = useState(false);
   const [fix, setFix] = useState<{ projectionId: string; missing: string[] } | null>(null);
   const [fixValues, setFixValues] = useState<Record<string, string>>({});
@@ -835,7 +836,8 @@ export function Angebotspaket({
         ) : (
         <div className="space-y-4">
           <p className="text-body text-ink-muted">Wo ist die Anzeige online, und zu welchem Preis?</p>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Portal">
+          <div ref={portalGroup} className="relative grid grid-cols-2 gap-2" role="radiogroup" aria-label="Portal">
+            <SegmentIndicator className="border-accent bg-accent-soft" />
             {(
               [
                 ['KLEINANZEIGEN', 'Kleinanzeigen'],
@@ -848,11 +850,11 @@ export function Angebotspaket({
                 role="radio"
                 aria-checked={portal === value}
                 onClick={() => setPortal(value)}
-                className={`h-11 rounded-control border text-body font-semibold transition-colors ${
-                  portal === value ? 'border-accent bg-accent-soft text-accent' : 'border-line text-ink-muted hover:bg-surface-hover'
+                className={`tw-seg h-11 rounded-control border text-body font-semibold ${
+                  portal === value ? 'border-transparent text-accent' : 'border-line text-ink-muted hover:bg-surface-hover'
                 }`}
               >
-                {label}
+                <span className="tw-seg-label inline-block">{label}</span>
               </button>
             ))}
           </div>
@@ -1374,7 +1376,7 @@ function CopyButton({ state, onClick }: { state: CopyState; onClick: () => void 
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1 text-label transition-colors ${
+      className={`inline-flex items-center gap-1 text-label ${
         state === 'copied' ? 'text-accent' : state === 'error' ? 'text-danger' : 'text-ink-muted hover:text-accent'
       }`}
     >

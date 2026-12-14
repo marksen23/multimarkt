@@ -157,7 +157,7 @@ export function PhotoCapture({
           <button
             type="button"
             onClick={() => cameraInputRef.current?.click()}
-            className="w-full p-6 rounded-card border-2 border-dashed border-line text-ink-muted hover:border-accent hover:bg-accent-soft/40 hover:text-accent transition-colors flex flex-col items-center gap-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="w-full p-6 rounded-card border-2 border-dashed border-line text-ink-muted hover:border-accent hover:bg-accent-soft/40 hover:text-accent flex flex-col items-center gap-1 outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Icon name="camera" size={26} />
             <span className="text-body font-semibold">Fotos aufnehmen</span>

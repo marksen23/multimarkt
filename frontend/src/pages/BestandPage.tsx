@@ -160,7 +160,7 @@ export function BestandPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setChannel(key)}
-                  className={`shrink-0 h-8 px-3 rounded-full text-label border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`shrink-0 h-8 px-3 rounded-full text-label border outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink-muted border-line hover:text-ink hover:border-ink-faint'
@@ -182,7 +182,7 @@ export function BestandPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFilter(key)}
-                    className={`shrink-0 h-8 px-3 rounded-full text-label border transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    className={`shrink-0 h-8 px-3 rounded-full text-label border outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                       active
                         ? 'bg-ink text-bg border-ink'
                         : 'bg-surface text-ink-muted border-line hover:text-ink hover:border-ink-faint'
