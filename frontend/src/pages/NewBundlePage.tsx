@@ -79,7 +79,7 @@ export function NewBundlePage() {
                       : new Set(readyItems.map(({ item }) => item.id)),
                   )
                 }
-                className="text-label text-accent hover:text-accent-hover transition-colors"
+                className="text-label text-accent hover:text-accent-hover"
               >
                 {selected.size === readyItems.length ? 'Keine' : 'Alle'}
               </button>
@@ -103,7 +103,7 @@ export function NewBundlePage() {
           {readyItems?.map(({ item }) => (
             <label
               key={item.id}
-              className={`flex items-center gap-3 bg-surface border rounded-control px-3 py-2.5 text-body text-ink cursor-pointer transition ${
+              className={`flex items-center gap-3 bg-surface border rounded-control px-3 py-2.5 text-body text-ink cursor-pointer tw-press tw-flat tw-wide [--tw-hover-fill:transparent] ${
                 selected.has(item.id)
                   ? 'border-accent/60 bg-accent-soft/30'
                   : 'border-line hover:border-accent/40'

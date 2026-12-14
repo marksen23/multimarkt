@@ -4,7 +4,7 @@ import { ApiRequestError } from '../api/client';
 import { useToast } from './Toast';
 import { MarkdownTaskList } from './MarkdownTaskList';
 import { formatEuro } from '../lib/format';
-import { Button, Field, Notice, inputClass } from '../ui';
+import { Button, Field, Notice, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
 function dueLabel(nextDueAt: string | null, daysOnline: number | null): string {
   const online = daysOnline != null ? ` Seit ${daysOnline} Tagen online.` : '';
@@ -114,6 +114,7 @@ function PlanForm({
   }) => Promise<void>;
 }) {
   const [status, setStatus] = useState(plan.status);
+  const statusGroup = useSegmentIndicator<HTMLDivElement>(status);
   const [percent, setPercent] = useState(String(plan.percent ?? plan.effective.percent));
   const [intervalDays, setIntervalDays] = useState(String(plan.intervalDays ?? plan.effective.intervalDays));
   const [floor, setFloor] = useState(plan.floorPrice != null ? String(plan.floorPrice) : '');
@@ -128,7 +129,8 @@ function PlanForm({
 
   return (
     <div className="space-y-3">
-      <div className="flex gap-2" role="tablist" aria-label="Preissenkung für diesen Artikel">
+      <div ref={statusGroup} className="relative flex gap-2" role="tablist" aria-label="Preissenkung für diesen Artikel">
+        <SegmentIndicator className="border-accent bg-accent" />
         {STATUS.map((entry) => (
           <button
             key={entry.id}
@@ -136,13 +138,13 @@ function PlanForm({
             role="tab"
             aria-selected={status === entry.id}
             onClick={() => setStatus(entry.id)}
-            className={`flex-1 h-9 rounded-control text-label border transition-colors ${
+            className={`tw-seg flex-1 h-9 rounded-control text-label border ${
               status === entry.id
-                ? 'bg-accent text-accent-ink border-accent'
+                ? 'text-accent-ink border-transparent'
                 : 'bg-surface-hover text-ink-muted border-line hover:border-accent hover:text-accent'
             }`}
           >
-            {entry.label}
+            <span className="tw-seg-label inline-block">{entry.label}</span>
           </button>
         ))}
       </div>

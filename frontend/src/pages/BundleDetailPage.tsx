@@ -48,7 +48,7 @@ function AddItemsSection({
                   : new Set(readyItems.map(({ item }) => item.id)),
               )
             }
-            className="text-label text-accent hover:text-accent-hover transition-colors"
+            className="text-label text-accent hover:text-accent-hover"
           >
             {selected.size === readyItems.length ? 'Keine' : 'Alle'}
           </button>
@@ -69,7 +69,7 @@ function AddItemsSection({
         {readyItems?.map(({ item }) => (
           <label
             key={item.id}
-            className={`flex items-center gap-3 bg-surface border rounded-control px-3 py-2.5 text-body text-ink cursor-pointer transition ${
+            className={`flex items-center gap-3 bg-surface border rounded-control px-3 py-2.5 text-body text-ink cursor-pointer tw-press tw-flat tw-wide [--tw-hover-fill:transparent] ${
               selected.has(item.id) ? 'border-accent/60 bg-accent-soft/30' : 'border-line hover:border-accent/40'
             }`}
           >
@@ -204,7 +204,7 @@ export function BundleDetailPage() {
               <Link
                 key={item.id}
                 to={`/items/${item.id}`}
-                className="flex items-center justify-between gap-3 bg-surface border border-line rounded-control px-3 py-2 hover:border-accent/40 transition-colors"
+                className="flex items-center justify-between gap-3 bg-surface border border-line rounded-control px-3 py-2 hover:border-accent/40"
               >
                 <div className="min-w-0">
                   <p className="text-body text-ink font-medium truncate">
@@ -248,7 +248,7 @@ export function BundleDetailPage() {
               <button
                 type="button"
                 onClick={() => setDescription(buildBundleDescription(items))}
-                className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover transition-colors"
+                className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover"
               >
                 <Icon name="sparkle" size={14} />
                 Vorschlag generieren

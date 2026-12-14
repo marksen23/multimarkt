@@ -114,7 +114,7 @@ export function SalesPage() {
               role="tab"
               aria-selected={selected}
               onClick={() => setPeriod(option.id)}
-              className={`shrink-0 h-9 px-3 rounded-full text-label transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+              className={`shrink-0 h-9 px-3 rounded-full text-label outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 selected ? 'bg-accent text-accent-ink font-semibold' : 'bg-surface text-ink-muted border border-line hover:text-ink'
               }`}
             >

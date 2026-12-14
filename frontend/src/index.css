@@ -37,6 +37,10 @@
   --color-phase-archive: #52525b;
   --color-phase-archive-soft: #f4f4f5;
 
+  /* Kante gefüllter Controls statt Schlagschatten; Hover-Füllung ohne eigenes -hover-Token. */
+  --color-hairline: rgb(24 24 27 / 0.08);
+  --color-overlay-hover: rgb(255 255 255 / 0.12);
+
   --text-display: 1.5rem;
   --text-display--line-height: 1.2;
   --text-display--letter-spacing: -0.02em;
@@ -61,8 +65,16 @@
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 1px rgb(0 0 0 / 0.02);
   --shadow-float: 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.06);
 
-  --animate-sheet-in: sheet-in 250ms ease-out;
-  --animate-fade-in: fade-in 150ms ease-out;
+  /* Feder-Kurven: linear()-Abtastung simulierter Federn (Masse-Feder-Dämpfer).
+     spring-tactile = stiffness 520, damping 32, mass 0.6 (Dämpfungsgrad 0.906, 0.12 % Überschwingen)
+     spring-surface = stiffness 450, damping 34, mass 0.7 (Dämpfungsgrad 0.958) */
+  --ease-press: ease-out;
+  --ease-release: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring-tactile: linear(0, 0.036, 0.122, 0.231, 0.346, 0.457, 0.558, 0.647, 0.723, 0.786, 0.837, 0.878, 0.91, 0.935, 0.954, 0.968, 0.978, 0.986, 0.991, 0.995, 1);
+  --ease-spring-surface: linear(0, 0.044, 0.144, 0.265, 0.389, 0.503, 0.603, 0.689, 0.759, 0.815, 0.86, 0.895, 0.922, 0.943, 0.958, 0.97, 0.978, 0.985, 0.989, 0.992, 1);
+
+  --animate-sheet-in: sheet-in 260ms var(--ease-spring-surface);
+  --animate-fade-in: fade-in 140ms var(--ease-release);
 
   @keyframes sheet-in {
     from { transform: translateY(100%); }
@@ -114,6 +126,8 @@
     --color-phase-done-ink: #052e21;
     --color-phase-archive: #a3a3a1;
     --color-phase-archive-soft: rgb(255 255 255 / 0.06);
+    --color-hairline: rgb(255 255 255 / 0.08);
+    --color-overlay-hover: rgb(0 0 0 / 0.12);
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-float: 0 8px 24px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
   }
@@ -147,12 +161,26 @@
   --color-phase-done-ink: #052e21;
   --color-phase-archive: #a3a3a1;
   --color-phase-archive-soft: rgb(255 255 255 / 0.06);
+  --color-hairline: rgb(255 255 255 / 0.08);
+  --color-overlay-hover: rgb(0 0 0 / 0.12);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-float: 0 8px 24px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
 }
 
 :root {
   color-scheme: light dark;
+
+  /* Interaktions-Physik „Tactile Weightlessness“ (Werte = Design-System-Tokens). */
+  --dur-press: 60ms;
+  --dur-release: 140ms;
+  --dur-fade: 140ms;
+  --dur-spring-tactile: 200ms;
+  --dur-spring-surface: 260ms;
+  --press-scale: 0.96;
+  --press-scale-surface: 0.985;
+  --hover-lift: -1px;
+  --enter-scale: 0.96;
+  --enter-offset: 8px;
 }
 
 body {
@@ -168,6 +196,139 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── Interaktionsschicht ──────────────────────────────────────────────────
+   Animiert werden ausschließlich translate/scale/transform/opacity.
+   Farb-, Border- und Schattenwechsel passieren sofort. Liegt in
+   @layer components, damit Tailwind-Utilities (z. B. fixed, -translate-y-4)
+   im Einzelfall gewinnen. */
+
+@layer base {
+  /* Touch-Hygiene für alles Klickbare, auch ohne .tw-press. */
+  :where(button, [role="button"], [role="menuitem"], [role="tab"], [role="radio"], a[href], summary, select) {
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  /* Klickbares: Druck bei pointerdown, Feder beim Loslassen, Hover-Füllung als
+     Opacity-Ebene (Farbe über --tw-hover-fill). */
+  .tw-press {
+    position: relative;
+    isolation: isolate;
+    transition:
+      translate var(--dur-release) var(--ease-release),
+      scale var(--dur-release) var(--ease-release);
+  }
+  .tw-press::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--tw-hover-fill, var(--color-surface-hover));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-release) var(--ease-release);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tw-press:hover:not(:active, .tw-flat) { translate: 0 var(--hover-lift); }
+    .tw-press:hover::before { opacity: 1; }
+  }
+  .tw-press:active {
+    scale: var(--press-scale);
+    transition-duration: var(--dur-press);
+    transition-timing-function: var(--ease-press);
+  }
+  .tw-press:active::before {
+    opacity: 1;
+    transition-duration: var(--dur-press);
+    transition-timing-function: var(--ease-press);
+  }
+  .tw-press.tw-wide:active { scale: var(--press-scale-surface); }
+
+  /* Async-Zustand ohne Layout-Shift: Label behält seine Box, Spinner liegt darüber. */
+  .tw-busy-label { transition: opacity var(--dur-press) var(--ease-press); }
+  .tw-busy-spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    opacity: 0;
+    transition: opacity var(--dur-press) var(--ease-press);
+  }
+  [data-busy] .tw-busy-label { opacity: 0; }
+  [data-busy] .tw-busy-spinner { opacity: 1; }
+
+  /* Popover, Sheet, Toast: data-state="open|closed". Öffnen auf der
+     Oberflächen-Feder, Schließen in --dur-fade. */
+  .tw-surface {
+    transition:
+      opacity var(--dur-fade) var(--ease-release),
+      transform var(--dur-spring-surface) var(--ease-spring-surface),
+      visibility 0s linear 0s;
+  }
+  .tw-surface[data-state="closed"] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--dur-fade) var(--ease-release),
+      transform var(--dur-fade) var(--ease-release),
+      visibility 0s linear var(--dur-fade);
+  }
+  .tw-surface.tw-from-top[data-state="closed"] { transform: translateY(calc(var(--enter-offset) / -2)) scale(var(--enter-scale)); }
+  .tw-surface.tw-from-bottom[data-state="closed"] { transform: translateY(var(--enter-offset)) scale(var(--enter-scale)); }
+  .tw-surface.tw-sheet[data-state="closed"] { transform: translateY(100%); }
+  @media (width >= 40rem) {
+    .tw-surface.tw-sheet[data-state="closed"] { transform: scale(var(--enter-scale)); }
+  }
+
+  @keyframes tw-rise { from { opacity: 0; transform: translateY(var(--enter-offset)) scale(var(--enter-scale)); } }
+  .tw-enter-rise { animation: tw-rise var(--dur-spring-surface) var(--ease-spring-surface); }
+
+  /* Gleitender Aktiv-Hintergrund; Position setzt der Besitzer über --tw-x/--tw-y. */
+  .tw-indicator {
+    position: absolute;
+    pointer-events: none;
+    transform: translate(var(--tw-x, 0px), var(--tw-y, 0px));
+    transition:
+      transform var(--dur-spring-tactile) var(--ease-spring-tactile),
+      opacity var(--dur-fade) var(--ease-release);
+  }
+
+  /* Segment-Optionen mit gemeinsamem .tw-indicator.tw-over: die Option bildet
+     keinen Stacking-Context, daher liegt der Indikator über den Options-Flächen
+     und unter den Labels. Gedrückt wird das Label, nicht die Box. */
+  .tw-seg { position: relative; }
+  .tw-seg-label {
+    position: relative;
+    z-index: 2;
+    transition: scale var(--dur-release) var(--ease-release);
+  }
+  .tw-seg:active .tw-seg-label {
+    scale: var(--press-scale);
+    transition-duration: var(--dur-press);
+    transition-timing-function: var(--ease-press);
+  }
+  .tw-indicator.tw-over { z-index: 1; }
+
+  /* Fortschritt: volle Breite, per translateX verschoben – nie über width. */
+  .tw-progress { overflow: hidden; }
+  .tw-progress > * {
+    width: 100%;
+    transform: translateX(calc((var(--tw-progress, 0) - 1) * 100%));
+    transition: transform var(--dur-spring-tactile) var(--ease-spring-tactile);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Bewegung entfällt; Positionen per transform (Indikator, Fortschritt) bleiben.
+     Die globale Regel oben setzt alle Dauern ohnehin auf ~0. */
+  .tw-press:hover, .tw-press:active, .tw-seg:active .tw-seg-label { translate: none !important; scale: none !important; }
 }
 
 /* iOS Safari zoomt beim Fokussieren von Inputs mit font-size < 16px. */

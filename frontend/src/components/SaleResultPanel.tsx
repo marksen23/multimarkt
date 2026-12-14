@@ -84,7 +84,7 @@ export function SaleResultPanel({
         <p className="text-label font-normal text-ink-muted">Einkaufspreis fehlt — der Gewinn ist nicht gerechnet.</p>
       )}
       <p className="text-label font-normal text-ink-faint">Gewinn = Erlös − Gebühren − Versand − Einkauf.</p>
-      <Link to="/verkaeufe" className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover transition-colors">
+      <Link to="/verkaeufe" className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover">
         Zu Verkäufe & Gewinn
         <Icon name="chevronRight" size={14} />
       </Link>

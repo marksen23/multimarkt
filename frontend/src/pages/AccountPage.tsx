@@ -6,7 +6,7 @@ import { clearAccessToken } from '../components/TokenGate';
 import { useTheme } from '../hooks/useTheme';
 import type { DeletionAuditLog, ItemListEntry } from '../api/types';
 import { MarkdownSettingsCard } from '../components/MarkdownPanel';
-import { Button, ButtonLink, Card, Icon, Notice, PageHeader, SectionLabel } from '../ui';
+import { Button, ButtonLink, Card, Icon, Notice, PageHeader, SectionLabel, SegmentIndicator, useSegmentIndicator } from '../ui';
 import { formatEuro, realizedPrice } from '../lib/format';
 
 /** Doc 04 §16 / Doc 01 §15 — Hard-Delete-Lifecycle (T08-1). */
@@ -27,6 +27,7 @@ export function AccountPage() {
     }
   };
   const { pref: themePref, setPref: setThemePref } = useTheme();
+  const themeGroup = useSegmentIndicator<HTMLDivElement>(themePref);
 
   useEffect(() => {
     itemsApi.list().then(setEntries).catch(() => setEntries([]));
@@ -114,7 +115,8 @@ export function AccountPage() {
 
       <SectionLabel>Darstellung</SectionLabel>
       <Card className="p-4 space-y-3">
-        <div className="flex gap-2" role="tablist" aria-label="Farbschema">
+        <div ref={themeGroup} className="relative flex gap-2" role="tablist" aria-label="Farbschema">
+          <SegmentIndicator className="border-accent bg-accent" />
           {(['auto', 'light', 'dark'] as const).map((t) => (
             <button
               key={t}
@@ -122,14 +124,16 @@ export function AccountPage() {
               role="tab"
               aria-selected={themePref === t}
               onClick={() => setThemePref(t)}
-              className={`flex-1 h-9 inline-flex items-center justify-center gap-1.5 rounded-control text-label border transition-colors ${
+              className={`tw-seg flex-1 h-9 inline-flex items-center justify-center rounded-control text-label border ${
                 themePref === t
-                  ? 'bg-accent text-accent-ink border-accent'
+                  ? 'text-accent-ink border-transparent'
                   : 'bg-surface-hover text-ink-muted border-line hover:border-accent hover:text-accent'
               }`}
             >
-              <Icon name={t === 'auto' ? 'auto' : t === 'light' ? 'sun' : 'moon'} size={15} />
-              {t === 'auto' ? 'Auto' : t === 'light' ? 'Hell' : 'Dunkel'}
+              <span className="tw-seg-label inline-flex items-center gap-1.5">
+                <Icon name={t === 'auto' ? 'auto' : t === 'light' ? 'sun' : 'moon'} size={15} />
+                {t === 'auto' ? 'Auto' : t === 'light' ? 'Hell' : 'Dunkel'}
+              </span>
             </button>
           ))}
         </div>
@@ -150,7 +154,7 @@ export function AccountPage() {
         <button
           type="button"
           onClick={handleLogout}
-          className={`w-full mt-1 h-11 px-3 rounded-control border text-body font-semibold transition-colors text-left flex items-center gap-2 ${
+          className={`w-full mt-1 h-11 px-3 rounded-control border text-body font-semibold text-left flex items-center gap-2 ${
             confirmLogout
               ? 'bg-danger-soft border-danger/30 text-danger'
               : 'border-line text-ink-muted hover:bg-surface-hover hover:text-ink'

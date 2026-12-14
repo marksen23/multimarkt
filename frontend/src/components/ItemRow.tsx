@@ -19,7 +19,7 @@ export function ItemRow({
   return (
     <Link
       to={`/items/${item.id}`}
-      className={`group flex items-center gap-3 bg-surface border rounded-card shadow-card p-3 transition-colors hover:border-accent/40 outline-none focus-visible:ring-2 focus-visible:ring-accent ${PHASE_BORDER[phase]}`}
+      className={`tw-press tw-flat tw-wide group flex items-center gap-3 bg-surface border rounded-card shadow-card p-3 hover:border-accent/40 outline-none [--tw-hover-fill:transparent] focus-visible:ring-2 focus-visible:ring-accent ${PHASE_BORDER[phase]}`}
     >
       {thumbnailUrl ? (
         <img src={thumbnailUrl} alt="" className="w-14 h-14 rounded-control object-cover border border-line shrink-0" />

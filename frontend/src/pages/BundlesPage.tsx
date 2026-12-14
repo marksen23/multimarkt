@@ -92,7 +92,7 @@ export function BundlesPage() {
                   role="tab"
                   aria-selected={filter === key}
                   onClick={() => setFilterPersist(key)}
-                  className={`shrink-0 h-8 px-3 rounded-full text-label border transition-colors ${
+                  className={`shrink-0 h-8 px-3 rounded-full text-label border ${
                     filter === key
                       ? 'bg-ink text-bg border-ink'
                       : 'bg-surface text-ink-muted border-line hover:text-ink hover:border-ink-faint'
@@ -173,7 +173,7 @@ export function BundlesPage() {
             <Link
               key={bundle.id}
               to={`/bundles/${bundle.id}`}
-              className="block bg-surface border border-line rounded-card shadow-card p-4 hover:border-accent/40 transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="block bg-surface border border-line rounded-card shadow-card p-4 hover:border-accent/40 outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">

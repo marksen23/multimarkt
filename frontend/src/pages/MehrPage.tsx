@@ -24,7 +24,7 @@ export function MehrPage() {
       <nav aria-label="Mehr">
       <Card className="divide-y divide-line overflow-hidden">
         {LINKS.map((l) => (
-          <Link key={l.to} to={l.to} className="flex items-center gap-3 p-4 hover:bg-surface-hover transition-colors">
+          <Link key={l.to} to={l.to} className="flex items-center gap-3 p-4 hover:bg-surface-hover">
             <span className="w-10 h-10 rounded-control bg-surface-hover text-ink-muted flex items-center justify-center">
               <Icon name={l.icon} />
             </span>
@@ -55,7 +55,7 @@ export function MehrPage() {
               setTimeout(() => setConfirmLogout(false), 3000);
             }
           }}
-          className={`w-full flex items-center gap-3 p-4 text-left transition-colors ${
+          className={`w-full flex items-center gap-3 p-4 text-left ${
             confirmLogout ? 'bg-danger-soft text-danger' : 'text-ink-muted hover:bg-surface-hover'
           }`}
         >

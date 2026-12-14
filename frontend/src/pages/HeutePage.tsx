@@ -151,7 +151,7 @@ function BundleRow({ entry: { bundle, itemCount, reason } }: { entry: WorklistBu
   return (
     <Link
       to={`/bundles/${bundle.id}`}
-      className="group flex items-center gap-3 bg-surface border border-line rounded-card shadow-card p-3 transition-colors hover:border-accent/40 outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="group flex items-center gap-3 bg-surface border border-line rounded-card shadow-card p-3 hover:border-accent/40 outline-none focus-visible:ring-2 focus-visible:ring-accent"
     >
       <span className="w-14 h-14 rounded-control bg-surface-hover border border-line shrink-0 flex items-center justify-center text-ink-faint">
         <Icon name="layers" size={20} />

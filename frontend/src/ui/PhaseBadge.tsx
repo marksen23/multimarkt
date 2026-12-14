@@ -28,7 +28,7 @@ export function PhaseStepper({ status }: { status: string }) {
         return (
           <li key={p.phase} className="flex-1 min-w-0" aria-current={active ? 'step' : undefined}>
             <div
-              className={`h-1 rounded-full transition-colors ${
+              className={`h-1 rounded-full ${
                 done ? 'bg-accent' : active ? 'bg-accent/50' : 'bg-line'
               }`}
             />

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { CaptureStage } from '../lib/capture-stage';
 import { CAPTURE_STEPS, captureStatusText, captureStepState } from '../lib/capture-stage';
 
@@ -44,9 +45,10 @@ export function CaptureProgress({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label="Upload-Fortschritt"
-          className="w-full h-1.5 rounded-full bg-line overflow-hidden"
+          className="tw-progress w-full h-1.5 rounded-full bg-line"
+          style={{ '--tw-progress': percent / 100 } as CSSProperties}
         >
-          <div className="h-full bg-accent transition-all duration-150" style={{ width: `${percent}%` }} />
+          <div className="h-full bg-accent" />
         </div>
       )}
       {stage === 'analyzing' && (

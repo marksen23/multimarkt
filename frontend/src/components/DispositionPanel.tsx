@@ -149,7 +149,7 @@ export function DispositionPanel({
         type="button"
         aria-expanded={false}
         onClick={() => void openPanel()}
-        className="w-full p-3 rounded-control border border-line text-body font-bold text-ink-muted hover:bg-surface-hover transition-colors flex items-center justify-between gap-2"
+        className="w-full p-3 rounded-control border border-line text-body font-bold text-ink-muted hover:bg-surface-hover flex items-center justify-between gap-2"
       >
         <span>Lohnt sich der Verkauf? — Disposition-Check</span>
         {result && (
