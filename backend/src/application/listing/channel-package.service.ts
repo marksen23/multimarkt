@@ -16,6 +16,7 @@ import { PriceTriangulationService } from '../pricing/price-triangulation.servic
 import { StateGuardService } from '../state-guard/state-guard.service';
 import { TitleGapAnalysis, TitleTokenAnalysisService } from '../title-generation/title-token-analysis.service';
 import { TitleGenerationService } from '../title-generation/title-generation.service';
+import { offerSyncFields } from '../../domain/ebay/offer-sync';
 import { buildListingCopyFacts, ListingCopyFacts } from '../../domain/listing/kleinanzeigen-category';
 import { shouldCallMarketplaceDelist } from './marketplace-publishing.service';
 import { CanonicalListingService } from './canonical-listing.service';
@@ -40,6 +41,9 @@ export interface ChannelCardView {
   externalPlatformId: string | null;
   /** True, wenn eBay die Anzeige über die gespeicherte Angebots-ID beenden kann. */
   canEndViaApi: boolean;
+  externalStatus: string | null;
+  lastSyncedAt: string | null;
+  priceAdjusted: boolean;
   gapAnalysis: TitleGapAnalysis;
   vaguePhrases: VaguePhraseMatch[];
 }
@@ -205,6 +209,9 @@ export class ChannelPackageService {
           status: null,
           externalPlatformId: null,
           canEndViaApi: false,
+          externalStatus: null,
+          lastSyncedAt: null,
+          priceAdjusted: false,
           gapAnalysis: description.gapAnalysis,
           vaguePhrases: description.vaguePhrases,
         } satisfies ChannelCardView;
@@ -257,6 +264,9 @@ export class ChannelPackageService {
             status: null,
             externalPlatformId: null,
             canEndViaApi: false,
+            externalStatus: null,
+            lastSyncedAt: null,
+            priceAdjusted: false,
             gapAnalysis: { ownTokens: [], missingTokens: [] },
             vaguePhrases: [],
           } satisfies ChannelCardView;
@@ -276,6 +286,7 @@ export class ChannelPackageService {
             projection.externalPlatformId,
             projection.publishMeta,
           ),
+          ...offerSyncFields(projection),
           gapAnalysis: analysis.gapAnalysis,
           vaguePhrases: analysis.vaguePhrases,
         } satisfies ChannelCardView;

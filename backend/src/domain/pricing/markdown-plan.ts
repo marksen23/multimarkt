@@ -1,3 +1,4 @@
+import { isEndedEbayStatus } from '../ebay/offer-sync';
 import { daysOnline } from '../listing/follow-up';
 import { roundMoney } from './expected-margin';
 
@@ -44,6 +45,8 @@ export interface MarkdownProjectionState {
   externalPlatformId: string | null;
   publishMeta: Record<string, unknown>;
   onlineSince: Date | null;
+  /** Stand des eBay-Angebotsabgleichs. Beendet zählt nicht mehr als online. */
+  externalStatus?: string | null;
 }
 
 export interface MarkdownTaskState {
@@ -282,7 +285,7 @@ export function decideMarkdown(
   if (effective.paused) return { type: 'skip', reason: 'paused' };
   if (!effective.running) return { type: 'skip', reason: 'inactive' };
   if (!state.listingId || effective.currentPrice == null) return { type: 'skip', reason: 'no_listing' };
-  const online = state.projections.filter((projection) => projection.status === 'ONLINE');
+  const online = state.projections.filter(projectionStillOnline);
   if (online.length === 0 || !state.onlineSince) return { type: 'skip', reason: 'no_online' };
   if (effective.waitingForConfirm) return { type: 'skip', reason: 'waiting_for_confirm' };
   if (effective.floorPrice == null || effective.nextPrice == null) {
@@ -398,6 +401,13 @@ export function attentionCard(state: MarkdownItemState, now: Date): AttentionCar
       },
     ],
   };
+}
+
+/** Online und nicht vom Angebotsabgleich als beendet erkannt. */
+export function projectionStillOnline(
+  projection: Pick<MarkdownProjectionState, 'status' | 'externalStatus'>,
+): boolean {
+  return projection.status === 'ONLINE' && !isEndedEbayStatus(projection.externalStatus);
 }
 
 export function connectedEbayOffer(

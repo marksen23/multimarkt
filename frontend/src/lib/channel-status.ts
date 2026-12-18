@@ -1,4 +1,5 @@
 import type { ListingSummary } from '../api/types';
+import { ebayChipStatusLabel } from './ebay-offer-sync';
 import { statusInfo } from '../ui/phase';
 
 export type ChannelFilter = 'all' | 'KLEINANZEIGEN' | 'EBAY' | 'VINTED' | 'none';
@@ -50,13 +51,18 @@ export interface ChannelChip {
 }
 
 export function channelChips(listings: ListingSummary[]): ChannelChip[] {
-  const best = new Map<string, { status: string; rank: number }>();
+  const best = new Map<string, { status: string; rank: number; externalStatus: string | null; priceAdjusted: boolean }>();
   for (const listing of listings) {
     for (const projection of listing.projections) {
       const rank = STRENGTH[projection.status] ?? 0;
       const current = best.get(projection.marketplaceId);
       if (!current || rank > current.rank) {
-        best.set(projection.marketplaceId, { status: projection.status, rank });
+        best.set(projection.marketplaceId, {
+          status: projection.status,
+          rank,
+          externalStatus: projection.externalStatus ?? null,
+          priceAdjusted: projection.priceAdjusted === true,
+        });
       }
     }
   }
@@ -68,12 +74,16 @@ export function channelChips(listings: ListingSummary[]): ChannelChip[] {
       return (left === -1 ? 99 : left) - (right === -1 ? 99 : right);
     })
     .map((marketplaceId) => {
-      const status = best.get(marketplaceId)!.status;
+      const chosen = best.get(marketplaceId)!;
+      const plain = statusInfo(chosen.status).label;
       return {
         marketplaceId,
         label: CHANNEL_LABEL[marketplaceId] ?? marketplaceId,
-        status,
-        statusLabel: statusInfo(status).label,
+        status: chosen.status,
+        statusLabel:
+          marketplaceId === 'EBAY'
+            ? ebayChipStatusLabel(plain, chosen.externalStatus, chosen.priceAdjusted)
+            : plain,
       };
     });
 }

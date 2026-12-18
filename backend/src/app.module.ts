@@ -13,6 +13,7 @@ import { SaleConflictWorkerModule } from './application/sale-conflict/sale-confl
 import { MarkdownWorkerModule } from './application/markdown/markdown-worker.module';
 import { BackupWorkerModule } from './application/backup/backup-worker.module';
 import { EbayOrderSyncWorkerModule } from './application/ebay-orders/ebay-order-sync-worker.module';
+import { EbayOfferSyncWorkerModule } from './application/ebay-offers/ebay-offer-sync-worker.module';
 import { PhotoEnhancementWorkerModule } from './application/photo-enhancement/photo-enhancement-worker.module';
 import { ApiModule } from './api/api.module';
 import { HealthModule } from './health/health.module';
@@ -45,6 +46,7 @@ import { HealthModule } from './health/health.module';
     PhotoEnhancementWorkerModule,
     BackupWorkerModule,
     EbayOrderSyncWorkerModule,
+    EbayOfferSyncWorkerModule,
     ApiModule,
   ],
   controllers: [AppController],

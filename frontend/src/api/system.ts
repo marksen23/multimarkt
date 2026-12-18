@@ -37,6 +37,16 @@ export interface EbayOrderSyncResult {
   skipped: number;
 }
 
+export interface EbayOfferSyncResult {
+  status: 'synced' | 'not_connected';
+  message: string;
+  checked: number;
+  unchanged: number;
+  priceAdjusted: number;
+  ended: number;
+  skipped: number;
+}
+
 export type ConfirmDetectedSale = Partial<SaleCloseoutDraft>;
 
 export interface EbayLocationInput {
@@ -128,6 +138,7 @@ export const systemApi = {
   opsStatus: () => api.get<OpsStatus>('/system/status'),
   ebayOrders: () => api.get<DetectedSales>('/system/ebay/orders'),
   syncEbayOrders: () => api.post<EbayOrderSyncResult>('/system/ebay/orders/sync', {}),
+  syncEbayOffers: () => api.post<EbayOfferSyncResult>('/system/ebay/offers/sync', {}),
   confirmDetectedSale: (id: string, body?: ConfirmDetectedSale) =>
     api.post<{ outcome: string; itemId: string | null }>(`/system/ebay/orders/${id}/confirm`, body ?? {}),
   dismissDetectedSale: (id: string) => api.post<DetectedSale>(`/system/ebay/orders/${id}/dismiss`, {}),

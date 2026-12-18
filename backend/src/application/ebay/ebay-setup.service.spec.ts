@@ -287,4 +287,13 @@ describe('EbaySetupService', () => {
     expect(client.fulfillmentAccessToken).toHaveBeenCalledTimes(1);
     expect(store.row?.fulfillmentScope).toBe('missing');
   });
+
+  it('prepares inventory access from the existing connection and stays quiet without one', async () => {
+    const ready = serviceFor();
+    await expect(ready.ebay.prepareInventoryAccess()).resolves.toMatchObject({ kind: 'ready' });
+    const missing = serviceFor({ env: { EBAY_REFRESH_TOKEN: '', EBAY_CLIENT_ID: '' } });
+    await expect(missing.ebay.prepareInventoryAccess()).resolves.toEqual({ kind: 'not_connected' });
+    const noUser = serviceFor({ env: { APP_USER_ID: '' } });
+    await expect(noUser.ebay.prepareInventoryAccess()).resolves.toEqual({ kind: 'not_connected' });
+  });
 });

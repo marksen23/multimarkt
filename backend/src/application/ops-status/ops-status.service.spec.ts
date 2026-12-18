@@ -25,6 +25,7 @@ function serviceWith(input?: {
   ebay?: Partial<Repository<EbayConnectionEntity>>;
   dataSource?: Partial<DataSource>;
   backupQueue?: Queue;
+  offerQueue?: Queue;
 }) {
   const jobRuns = {
     findOne: jest.fn().mockRejectedValue(new Error('db down')),
@@ -44,6 +45,7 @@ function serviceWith(input?: {
     ...input?.dataSource,
   };
   const backupQueue = input?.backupQueue ?? queue();
+  const offerQueue = input?.offerQueue ?? queue();
   const service = new OpsStatusService(
     jobRuns as unknown as Repository<JobRunEntity>,
     backupRuns as unknown as Repository<BackupRunEntity>,
@@ -52,6 +54,7 @@ function serviceWith(input?: {
     queue(),
     queue(),
     queue(),
+    offerQueue,
     dataSource as unknown as DataSource,
   );
   return { service };
@@ -84,8 +87,9 @@ describe('OpsStatusService', () => {
     const { service } = serviceWith();
     const view = await service.status(new Date('2026-06-15T12:00:00.000Z'));
     expect(view.checkedAt).toBe('2026-06-15T12:00:00.000Z');
-    expect(view.jobs).toHaveLength(4);
+    expect(view.jobs).toHaveLength(5);
     expect(view.jobs.map((job) => job.key)).toContain('ebay-order-sync');
+    expect(view.jobs.map((job) => job.key)).toContain('ebay-offer-sync');
     expect(view.warnings.some((warning) => warning.severity === 'error' || warning.severity === 'warn')).toBe(true);
     expect(view.dependencies.database).toBe('down');
     expect(view.dependencies.redis).toBe('down');
@@ -135,5 +139,83 @@ describe('OpsStatusService', () => {
     expect(view.warnings.some((warning) => warning.code === 'job.backup.stale' || warning.code === 'disk.backup.low')).toBe(
       false,
     );
+  });
+
+  it('shows offer-sync success, failure and the next run from job_runs', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ops-offer-'));
+    process.env.BACKUP_DIR = dir;
+    process.env.UPLOAD_DIR = dir;
+    delete process.env.S3_BUCKET;
+    delete process.env.BACKUP_S3_BUCKET;
+    delete process.env.EBAY_REFRESH_TOKEN;
+    process.env.APP_USER_ID = '00000000-0000-0000-0000-000000000000';
+    const now = new Date('2026-06-15T12:00:00.000Z');
+    const successAt = new Date('2026-06-15T09:00:00.000Z');
+    const failureAt = new Date('2026-06-15T11:40:00.000Z');
+    const next = now.getTime() + 30 * 60 * 1000;
+    const { service } = serviceWith({
+      jobRuns: {
+        findOne: jest.fn().mockImplementation(async (query: { where?: { jobKey?: string; status?: string } }) => {
+          if (query.where?.jobKey !== 'ebay-offer-sync') return null;
+          if (query.where.status === 'succeeded') return { finishedAt: successAt, error: null, status: 'succeeded' };
+          if (query.where.status === 'failed') {
+            return { finishedAt: failureAt, error: 'eBay hat die Anfrage abgelehnt (HTTP 500).', status: 'failed' };
+          }
+          return null;
+        }),
+      },
+      backupRuns: {
+        find: jest.fn().mockResolvedValue([]),
+        findOne: jest.fn().mockResolvedValue(null),
+      },
+      ebay: { findOneBy: jest.fn().mockResolvedValue(null) },
+      dataSource: { query: jest.fn().mockResolvedValue([{ '?column?': 1 }]) },
+      backupQueue: queue({
+        client: Promise.resolve({ info: async () => 'redis_version:7.2.0' }),
+      }),
+      offerQueue: queue({
+        getJobScheduler: jest.fn().mockResolvedValue({ every: 30 * 60 * 1000, next }),
+      }),
+    });
+
+    const view = await service.status(now);
+    const job = view.jobs.find((item) => item.key === 'ebay-offer-sync');
+    expect(job?.label).toBe('eBay-Angebotsabgleich');
+    expect(job?.lastSuccessAt).toBe(successAt.toISOString());
+    expect(job?.lastFailureAt).toBe(failureAt.toISOString());
+    expect(job?.lastFailureError).toContain('HTTP 500');
+    expect(job?.lastFinishedStatus).toBe('failed');
+    expect(job?.nextRunAt).toBe(new Date(next).toISOString());
+    expect(view.warnings.some((warning) => warning.code === 'job.ebay-offer-sync.failed')).toBe(true);
+  });
+
+  it('warns when the last offer sync success is stale', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ops-offer-stale-'));
+    process.env.BACKUP_DIR = dir;
+    process.env.UPLOAD_DIR = dir;
+    delete process.env.S3_BUCKET;
+    delete process.env.BACKUP_S3_BUCKET;
+    delete process.env.EBAY_REFRESH_TOKEN;
+    const now = new Date('2026-06-15T12:00:00.000Z');
+    const successAt = new Date(now.getTime() - 3 * 60 * 60 * 1000);
+    const { service } = serviceWith({
+      jobRuns: {
+        findOne: jest.fn().mockImplementation(async (query: { where?: { jobKey?: string; status?: string } }) => {
+          if (query.where?.jobKey === 'ebay-offer-sync' && query.where.status === 'succeeded') {
+            return { finishedAt: successAt, error: null, status: 'succeeded' };
+          }
+          return null;
+        }),
+      },
+      backupRuns: { find: jest.fn().mockResolvedValue([]), findOne: jest.fn().mockResolvedValue(null) },
+      ebay: { findOneBy: jest.fn().mockResolvedValue(null) },
+      dataSource: { query: jest.fn().mockResolvedValue([{ '?column?': 1 }]) },
+      backupQueue: queue({ client: Promise.resolve({ info: async () => 'redis_version:7.2.0' }) }),
+      offerQueue: queue({
+        getJobScheduler: jest.fn().mockResolvedValue({ every: 30 * 60 * 1000, next: now.getTime() + 60_000 }),
+      }),
+    });
+    const view = await service.status(now);
+    expect(view.warnings.some((warning) => warning.code === 'job.ebay-offer-sync.stale')).toBe(true);
   });
 });

@@ -144,6 +144,49 @@ describe('decideMarkdown', () => {
     }
   });
 
+  it('skips an ended eBay offer and prices the next drop from the synced price', () => {
+    const ended = decideMarkdown(
+      item({
+        projections: [
+          projection({
+            id: 'ebay-1',
+            marketplaceId: 'EBAY',
+            status: 'CANCELLED',
+            externalPlatformId: '334455667788',
+            externalStatus: 'NOT_FOUND',
+            publishMeta: { sku: 'sku-1', offerId: 'offer-9' },
+          }),
+        ],
+      }),
+      due,
+    );
+    expect(ended).toEqual({ type: 'skip', reason: 'no_online' });
+
+    const stillMarkedOnline = decideMarkdown(
+      item({
+        projections: [
+          projection({
+            id: 'ebay-1',
+            marketplaceId: 'EBAY',
+            externalPlatformId: '334455667788',
+            externalStatus: 'OUT_OF_STOCK',
+            publishMeta: { sku: 'sku-1', offerId: 'offer-9' },
+          }),
+          projection({ id: 'vinted-1', marketplaceId: 'VINTED' }),
+        ],
+      }),
+      due,
+    );
+    expect(stillMarkedOnline).toMatchObject({
+      type: 'drop',
+      ebay: [],
+      manual: [{ projectionId: 'vinted-1', marketplaceId: 'VINTED' }],
+    });
+
+    const fromSyncedPrice = decideMarkdown(item({ currentPrice: 55 }), due);
+    expect(fromSyncedPrice).toMatchObject({ type: 'drop', previousPrice: 55, nextPrice: 49.5 });
+  });
+
   it('does not change a sold item, a paused plan, or a price already at the floor', () => {
     expect(decideMarkdown(item({ itemStatus: 'SOLD' }), due)).toEqual({ type: 'skip', reason: 'not_listed' });
     expect(

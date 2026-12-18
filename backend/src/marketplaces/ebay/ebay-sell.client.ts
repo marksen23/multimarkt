@@ -1,6 +1,12 @@
 import { ebayAccessTokenClock } from './ebay-access-token-clock';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import {
+  OfferRead,
+  pickInventoryOffer,
+  readInventoryOffer,
+  readInventoryOffers,
+} from '../../domain/ebay/offer-sync';
+import {
   ebayErrorId,
   germanEbayHttpError,
   offerIdFromExistingOfferError,
@@ -135,6 +141,33 @@ export class EbaySellClient implements EbaySellTransport {
     }
   }
 
+  /**
+   * getOffer, bei 404/410 getOffers über die SKU. Nutzt nur sell.inventory.
+   * Weg oder leer ist kein Fehler. 401 wirft, damit der Lauf nicht jedes
+   * Angebot einzeln gegen einen abgelehnten Zugang hält.
+   */
+  async readOffer(input: { offerId: string | null; sku: string | null }): Promise<OfferRead> {
+    const offerId = input.offerId?.trim() || null;
+    const sku = input.sku?.trim() || null;
+    if (!offerId && !sku) return { kind: 'missing' };
+    const token = await this.userTokenValue();
+    if (offerId) {
+      const byId = await this.getJson(
+        new URL(`/sell/inventory/v1/offer/${encodeURIComponent(offerId)}`, ebayApiHost(this.env.environment)),
+        token,
+      );
+      if (byId.kind === 'ok') {
+        const offer = readInventoryOffer(byId.body);
+        return offer ? { kind: 'found', offer } : { kind: 'missing' };
+      }
+      if (byId.kind === 'missing') {
+        return sku ? this.readOffersBySku(token, sku, offerId) : { kind: 'missing' };
+      }
+      return { kind: 'error', status: byId.status, message: byId.message };
+    }
+    return this.readOffersBySku(token, sku!, offerId);
+  }
+
   async withdrawOffer(offerId: string): Promise<void> {
     const token = await this.userTokenValue();
     const url = new URL(
@@ -142,6 +175,48 @@ export class EbaySellClient implements EbaySellTransport {
       ebayApiHost(this.env.environment),
     );
     await this.send(url, token, 'POST', {}, true);
+  }
+
+  private async readOffersBySku(token: string, sku: string, offerId: string | null): Promise<OfferRead> {
+    const url = new URL('/sell/inventory/v1/offer', ebayApiHost(this.env.environment));
+    url.searchParams.set('sku', sku);
+    const listed = await this.getJson(url, token);
+    if (listed.kind === 'missing') return { kind: 'missing' };
+    if (listed.kind === 'error') return { kind: 'error', status: listed.status, message: listed.message };
+    const offer = pickInventoryOffer(readInventoryOffers(listed.body), offerId);
+    return offer ? { kind: 'found', offer } : { kind: 'missing' };
+  }
+
+  private async getJson(
+    url: URL,
+    token: string,
+  ): Promise<{ kind: 'ok'; body: unknown } | { kind: 'missing' } | { kind: 'error'; status: number; message: string }> {
+    let response: Response;
+    try {
+      response = await this.fetchImpl(url, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Content-Language': 'de-DE',
+          'X-EBAY-C-MARKETPLACE-ID': 'EBAY_DE',
+        },
+        signal: AbortSignal.timeout(20_000),
+      });
+    } catch (error) {
+      const name = error instanceof Error ? error.name : '';
+      if (name === 'TimeoutError' || name === 'AbortError') {
+        return { kind: 'error', status: 0, message: 'eBay hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.' };
+      }
+      return { kind: 'error', status: 0, message: 'eBay ist gerade nicht erreichbar.' };
+    }
+    const body = await readBody(response);
+    if (response.status === 404 || response.status === 410) return { kind: 'missing' };
+    if (response.ok) return { kind: 'ok', body };
+    if (response.status === 401) {
+      throw new EbaySellException(germanEbayHttpError(401, body), { status: 401 }, true);
+    }
+    return { kind: 'error', status: response.status, message: germanEbayHttpError(response.status, body) };
   }
 
   private async offerForSku(sku: string, token: string): Promise<{ offerId: string } | null> {

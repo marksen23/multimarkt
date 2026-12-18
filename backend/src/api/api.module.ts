@@ -31,6 +31,7 @@ import { WorklistModule } from '../application/worklist/worklist.module';
 import { MarkdownModule } from '../application/markdown/markdown.module';
 import { EbaySetupModule } from '../application/ebay/ebay-setup.module';
 import { EbayOrderSyncModule } from '../application/ebay-orders/ebay-order-sync.module';
+import { EbayOfferSyncModule } from '../application/ebay-offers/ebay-offer-sync.module';
 import { BackupModule } from '../application/backup/backup.module';
 import { OpsStatusModule } from '../application/ops-status/ops-status.module';
 import { AccountController } from './controllers/account.controller';
@@ -46,6 +47,7 @@ import { SalesController } from './controllers/sales.controller';
 import { StorageController } from './controllers/storage.controller';
 import { EbaySetupController } from './controllers/ebay-setup.controller';
 import { EbayOrdersController } from './controllers/ebay-orders.controller';
+import { EbayOffersController } from './controllers/ebay-offers.controller';
 import { SystemController } from './controllers/system.controller';
 import { WorklistController } from './controllers/worklist.controller';
 import { WebhooksModule } from './webhooks/webhooks.module';
@@ -84,6 +86,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     MarkdownModule,
     EbaySetupModule,
     EbayOrderSyncModule,
+    EbayOfferSyncModule,
     BackupModule,
     OpsStatusModule,
   ],
@@ -103,6 +106,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     SystemController,
     EbaySetupController,
     EbayOrdersController,
+    EbayOffersController,
   ],
 })
 export class ApiModule {}
