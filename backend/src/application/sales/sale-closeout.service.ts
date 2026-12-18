@@ -2,11 +2,14 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, EntityManager } from 'typeorm';
 import { computeSaleCloseout } from '../../domain/pricing/sale-closeout';
+import { roundMoney } from '../../domain/pricing/expected-margin';
 import { berlinIsoDate } from '../../domain/sales/recent-weeks';
 import { resolveSaleDate, saleInstant } from '../../domain/sales/sale-date';
+import type { MoneySource } from '../../domain/sales/sale-adjustment';
 import {
   CanonicalListingEntity,
   ItemEntity,
+  ItemSaleEntity,
   MarketplaceProjectionEntity,
   SaleEventEntity,
 } from '../../infrastructure/database/entities';
@@ -16,6 +19,9 @@ export interface SaleCloseoutDraft {
   portal: string;
   feeEur: number;
   shippingEur: number;
+  feeSource?: MoneySource | null;
+  shippingSource?: MoneySource | null;
+  buyerShippingEur?: number | null;
   paymentMethod: string | null;
   soldOn?: string | null;
   buyer?: string | null;
@@ -94,7 +100,11 @@ export class SaleCloseoutService {
     item.saleProceedsEur = result.proceedsEur;
     item.salePortal = portal;
     item.saleFeeEur = result.feeEur;
+    item.saleFeeSource = moneySource(draft.feeSource);
     item.saleShippingEur = result.shippingEur;
+    item.saleShippingSource = moneySource(draft.shippingSource);
+    item.saleBuyerShippingEur =
+      draft.buyerShippingEur == null ? null : roundMoney(draft.buyerShippingEur);
     item.salePaymentMethod = blankToNull(draft.paymentMethod);
     item.saleBuyer = blankToNull(draft.buyer);
     item.saleNotes = blankToNull(draft.notes);
@@ -107,7 +117,33 @@ export class SaleCloseoutService {
       item.soldAt = eventAt;
       item.saleDate = berlinIsoDate(eventAt);
     }
-    return manager.save(item);
+    const open = await manager.findOne(ItemSaleEntity, {
+      where: { itemId: item.id, restocked: false },
+    });
+    if (open) throw new BadRequestException('Der Abschluss ist schon erfasst.');
+    const saved = await manager.save(item);
+    await manager.save(
+      manager.create(ItemSaleEntity, {
+        userId: item.userId,
+        itemId: item.id,
+        proceedsEur: result.proceedsEur,
+        feeEur: result.feeEur,
+        feeSource: item.saleFeeSource ?? 'estimated',
+        shippingEur: result.shippingEur,
+        shippingSource: item.saleShippingSource ?? 'estimated',
+        buyerShippingEur: item.saleBuyerShippingEur,
+        purchasePriceEur: result.purchasePriceEur,
+        netProfitEur: result.netProfitEur,
+        portal,
+        paymentMethod: item.salePaymentMethod,
+        saleDate: item.saleDate,
+        buyer: item.saleBuyer,
+        notes: item.saleNotes,
+        soldAt: item.soldAt,
+        restocked: false,
+      }),
+    );
+    return saved;
   }
 
   private async winningReportedAt(manager: EntityManager, itemId: string): Promise<Date> {
@@ -121,6 +157,10 @@ export class SaleCloseoutService {
       .getOne();
     return winner?.reportedAt ?? new Date();
   }
+}
+
+function moneySource(value: MoneySource | null | undefined): MoneySource {
+  return value === 'actual' ? 'actual' : 'estimated';
 }
 
 function blankToNull(value: string | null | undefined): string | null {

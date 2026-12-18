@@ -46,6 +46,17 @@ export class DetectedEbaySaleEntity {
   })
   shippingEur: number | null;
 
+  /** totalMarketplaceFee der Position in EUR. Leer, wenn eBay keine Gebühr schickt. */
+  @Column({
+    name: 'marketplace_fee_eur',
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    nullable: true,
+    transformer: numericTransformer,
+  })
+  marketplaceFeeEur: number | null;
+
   @Column({
     name: 'paid_eur',
     type: 'numeric',

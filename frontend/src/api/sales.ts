@@ -37,6 +37,7 @@ export interface Dac7Progress {
 }
 
 export interface SoldSaleItem {
+  saleId: string | null;
   id: string;
   title: string | null;
   saleDate: string | null;
@@ -44,12 +45,56 @@ export interface SoldSaleItem {
   channel: string;
   proceedsEur: number | null;
   feeEur: number | null;
+  feeSource: 'estimated' | 'actual' | null;
   shippingEur: number | null;
+  shippingSource: 'estimated' | 'actual' | null;
+  buyerShippingEur: number | null;
   purchasePriceEur: number | null;
   netProfitEur: number | null;
   buyer: string | null;
   notes: string | null;
   paymentMethod: string | null;
+  restocked: boolean;
+  refunds: Array<{
+    kind: 'full' | 'partial';
+    amountEur: number;
+    feeRefundEur: number | null;
+    refundedOn: string | null;
+    note?: string | null;
+  }>;
+}
+
+export interface SaleRecord {
+  saleId: string;
+  itemId: string;
+  proceedsEur: number;
+  feeEur: number;
+  feeSource: 'estimated' | 'actual';
+  shippingEur: number;
+  shippingSource: 'estimated' | 'actual';
+  buyerShippingEur: number | null;
+  purchasePriceEur: number | null;
+  netProfitEur: number | null;
+  portal: string;
+  saleDate: string | null;
+  buyer: string | null;
+  notes: string | null;
+  restocked: boolean;
+  fullyRefunded: boolean;
+  partiallyRefunded: boolean;
+  refundedAmountEur: number;
+  feeRefundEur: number;
+  refundedOn: string | null;
+  countsForDac7: boolean;
+  refunds: Array<{
+    id: string;
+    kind: 'full' | 'partial';
+    refundedOn: string;
+    amountEur: number;
+    feeRefundEur: number | null;
+    note: string | null;
+    restock: boolean;
+  }>;
 }
 
 export interface SalesOverview {
@@ -66,4 +111,18 @@ export interface SalesOverview {
 export const salesApi = {
   overview: (period: SalesPeriod) => api.get<SalesOverview>(`/sales?period=${period}`),
   csv: (period: SalesPeriod) => api.download(`/sales/csv?period=${period}`),
+  forItem: (itemId: string) => api.get<SaleRecord | null>(`/sales/for-item/${itemId}`),
+  updateCosts: (saleId: string, body: { feeEur: number; shippingEur: number }) =>
+    api.patch<SaleRecord>(`/sales/${saleId}/costs`, body),
+  refund: (
+    saleId: string,
+    body: {
+      kind: 'full' | 'partial';
+      amountEur: number;
+      feeRefundEur?: number | null;
+      refundedOn?: string | null;
+      note?: string | null;
+      restock?: boolean;
+    },
+  ) => api.post<SaleRecord>(`/sales/${saleId}/refunds`, body),
 };

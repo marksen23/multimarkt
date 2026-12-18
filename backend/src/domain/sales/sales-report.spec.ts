@@ -13,6 +13,7 @@ import {
 
 function row(overrides: Partial<SaleLedgerRow> = {}): SaleLedgerRow {
   return {
+    saleId: 'sale-1',
     id: 'item-1',
     title: 'Jacke',
     saleDate: '2026-11-11',
@@ -20,12 +21,17 @@ function row(overrides: Partial<SaleLedgerRow> = {}): SaleLedgerRow {
     channel: 'eBay',
     proceedsEur: 40,
     feeEur: 4,
+    feeSource: null,
     shippingEur: 5,
+    shippingSource: null,
+    buyerShippingEur: null,
     purchasePriceEur: 15,
     netProfitEur: 16,
     buyer: null,
     notes: null,
     paymentMethod: null,
+    restocked: false,
+    refunds: [],
     ...overrides,
   };
 }
@@ -222,11 +228,69 @@ describe('buildSalesCsv', () => {
     expect(csv.startsWith('\uFEFFDatum;Artikel;Kanal;Verkaufspreis EUR;')).toBe(true);
     expect(csv).toContain('"Jacke; ""Winter"""');
     expect(csv).toContain('11.11.2026');
-    expect(csv).toContain('40,00;4,00;5,00;15,00;16,00');
+    expect(csv).toContain('40,00;4,00;geschätzt;5,00;geschätzt;;15,00;;;;;16,00');
+    expect(csv).toContain('Gebühr Art;Versand EUR;Versand Art;Käufer-Versand EUR');
     expect(csv).toContain('20,50;;;');
     expect(csv).not.toContain('40.00');
     expect(csv).toContain('"Abholung\nbar"');
     expect(formatCsvAmount(-15)).toBe('-15,00');
     expect(formatCsvAmount(null)).toBe('');
+  });
+
+  it('marks an entered fee as actual and keeps a corrected profit after a partial refund', () => {
+    const csv = buildSalesCsv([
+      row({
+        feeSource: 'actual',
+        shippingSource: 'actual',
+        buyerShippingEur: 4.99,
+        refunds: [{ kind: 'partial', amountEur: 10, feeRefundEur: 1, refundedOn: '2026-11-20' }],
+      }),
+    ]);
+    expect(csv).toContain('40,00;4,00;echt;5,00;echt;4,99;15,00;10,00;20.11.2026;1,00;teilweise;7,00');
+    expect(rowProfitEur(row({
+      feeSource: 'actual',
+      refunds: [{ kind: 'partial', amountEur: 10, feeRefundEur: 1, refundedOn: '2026-11-20' }],
+    }))).toBe(7);
+  });
+});
+
+describe('returns and DAC7', () => {
+  it('drops a full return from the count and the revenue, and keeps a partial sale', () => {
+    const full = row({
+      id: 'full',
+      saleId: 'sale-full',
+      proceedsEur: 40,
+      netProfitEur: 16,
+      refunds: [{ kind: 'full', amountEur: 40, feeRefundEur: 4, refundedOn: '2026-11-21' }],
+    });
+    const partial = row({
+      id: 'partial',
+      saleId: 'sale-partial',
+      proceedsEur: 40,
+      netProfitEur: 16,
+      refunds: [{ kind: 'partial', amountEur: 10, feeRefundEur: null, refundedOn: '2026-11-22' }],
+    });
+    const progress = dac7Progress([full, partial], 2026);
+    expect(progress).toEqual([
+      expect.objectContaining({ channel: 'eBay', salesCount: 1, proceedsEur: 30 }),
+    ]);
+    const summary = summarizeSales([full, partial]);
+    expect(summary.kpis.salesCount).toBe(2);
+    expect(summary.kpis.proceedsEur).toBe(30);
+    expect(summary.kpis.netProfitEur).toBe(-14);
+    expect(rowProfitEur(full)).toBe(-20);
+    expect(rowProfitEur(partial)).toBe(6);
+  });
+
+  it('leaves the purchase out of a restocked full return and still charges the shipping', () => {
+    const restocked = row({
+      restocked: true,
+      refunds: [{ kind: 'full', amountEur: 40, feeRefundEur: 4, refundedOn: '2026-12-01' }],
+    });
+    expect(rowProfitEur(restocked)).toBe(-5);
+    const summary = summarizeSales([restocked]);
+    expect(summary.kpis.purchaseCostEur).toBe(0);
+    expect(summary.kpis.netProfitEur).toBe(-5);
+    expect(dac7Progress([restocked], 2026)).toEqual([]);
   });
 });

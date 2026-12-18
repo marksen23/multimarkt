@@ -15,6 +15,8 @@ export * from './item-markdown-plan.entity';
 export * from './item-price-history.entity';
 export * from './markdown-task.entity';
 export * from './sale-event.entity';
+export * from './item-sale.entity';
+export * from './sale-refund.entity';
 export * from './deletion-audit-log.entity';
 export * from './item-price-research.entity';
 export * from './item-photo.entity';

@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { salesApi, type SaleRecord } from '../api/sales';
 import type { Item } from '../api/types';
 import { computeSaleCloseout, formatEur, type SaleCloseoutDraft } from '../margin/sale-closeout';
 import { Card, Icon } from '../ui';
+import { SaleAdjustments } from './SaleAdjustments';
 import { SaleCloseoutForm } from './SaleCloseoutForm';
 
 function formatSoldAt(iso: string | null): string {
@@ -17,11 +20,30 @@ export function SaleResultPanel({
   item,
   busy,
   onRecord,
+  onChanged,
 }: {
   item: Item;
   busy: boolean;
   onRecord: (draft: SaleCloseoutDraft) => Promise<void>;
+  onChanged?: () => void;
 }) {
+  const [record, setRecord] = useState<SaleRecord | null>(null);
+  useEffect(() => {
+    if (item.saleProceedsEur == null) return;
+    let active = true;
+    salesApi
+      .forItem(item.id)
+      .then((next) => {
+        if (active) setRecord(next);
+      })
+      .catch(() => {
+        if (active) setRecord(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [item.id, item.saleProceedsEur, item.saleFeeEur, item.saleShippingEur, item.updatedAt]);
+
   if (item.saleProceedsEur == null) {
     return (
       <Card className="p-4 space-y-3">
@@ -46,10 +68,22 @@ export function SaleResultPanel({
 
   const result = computeSaleCloseout({
     proceedsEur: item.saleProceedsEur,
-    feeEur: item.saleFeeEur ?? 0,
-    shippingEur: item.saleShippingEur ?? 0,
+    feeEur: record?.feeEur ?? item.saleFeeEur ?? 0,
+    shippingEur: record?.shippingEur ?? item.saleShippingEur ?? 0,
     purchasePriceEur: item.salePurchasePriceEur,
   });
+  const profit = record?.netProfitEur ?? result.netProfitEur;
+  const netEur =
+    record && record.refundedAmountEur > 0
+      ? Math.round(
+          ((record.fullyRefunded ? 0 : Math.max(0, record.proceedsEur - record.refundedAmountEur)) -
+            Math.max(0, record.feeEur - record.feeRefundEur) -
+            record.shippingEur) *
+            100,
+        ) / 100
+      : result.netEur;
+  const feeLabel = (record?.feeSource ?? item.saleFeeSource) === 'actual' ? 'echt' : 'geschätzt';
+  const shippingLabel = (record?.shippingSource ?? item.saleShippingSource) === 'actual' ? 'echt' : 'geschätzt';
 
   return (
     <Card className="p-4 space-y-3">
@@ -60,30 +94,60 @@ export function SaleResultPanel({
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-body">
         <Figure label="Erlös" value={formatEur(item.saleProceedsEur)} />
         <Figure label="Portal" value={item.salePortal ?? '—'} />
-        <Figure label="Gebühren" value={formatEur(item.saleFeeEur)} />
-        <Figure label="Versand" value={formatEur(item.saleShippingEur)} />
+        <Figure label={`Gebühren · ${feeLabel}`} value={formatEur(record?.feeEur ?? item.saleFeeEur)} />
+        <Figure label={`Versand · ${shippingLabel}`} value={formatEur(record?.shippingEur ?? item.saleShippingEur)} />
         <Figure label="Zahlungsweg" value={item.salePaymentMethod ?? '—'} />
         <Figure label="Käufer" value={item.saleBuyer ?? '—'} />
         <Figure label="Einstand" value={formatEur(item.salePurchasePriceEur)} />
-        <Figure label="Netto" value={formatEur(result.netEur)} />
+        <Figure label="Netto" value={formatEur(netEur)} />
         <Figure
           label="Nettogewinn"
-          value={
-            result.netProfitEur == null
-              ? '—'
-              : result.marginPercent == null
-                ? formatEur(result.netProfitEur)
-                : `${formatEur(result.netProfitEur)} (${result.marginPercent.toFixed(2)} %)`
-          }
+          value={profit == null ? '—' : formatEur(profit)}
           emphasis
-          negative={result.netProfitEur != null && result.netProfitEur < 0}
+          negative={profit != null && profit < 0}
         />
       </dl>
       {item.saleNotes && <p className="text-label font-normal text-ink-muted">{item.saleNotes}</p>}
-      {result.netProfitEur == null && (
+      {(record?.buyerShippingEur ?? item.saleBuyerShippingEur) != null && (
+        <p className="text-label font-normal text-ink-muted">
+          Der Käufer hat {formatEur(record?.buyerShippingEur ?? item.saleBuyerShippingEur)} Versand gezahlt.
+        </p>
+      )}
+      {record != null && record.refundedAmountEur > 0 && (
+        <p className="text-label font-normal text-ink-muted">
+          Erstattung {formatEur(record.refundedAmountEur)}
+          {record.refundedOn ? ` am ${record.refundedOn.split('-').reverse().join('.')}` : ''}
+          {record.feeRefundEur > 0 ? ` · Gebühr zurück ${formatEur(record.feeRefundEur)}` : ''}
+          {record.fullyRefunded ? ' · volle Retoure' : ' · teilweise'}
+        </p>
+      )}
+      {profit == null && (
         <p className="text-label font-normal text-ink-muted">Einkaufspreis fehlt — der Gewinn ist nicht gerechnet.</p>
       )}
-      <p className="text-label font-normal text-ink-faint">Gewinn = Erlös − Gebühren − Versand − Einkauf.</p>
+      <p className="text-label font-normal text-ink-faint">
+        Gewinn = Erlös − Gebühren − Versand − Einkauf. Eine Erstattung zieht den Betrag ab, eine zurückgezahlte Gebühr zählt
+        wieder dazu. Bei voller Retoure ins Lager fällt der Einkauf aus diesem Verkauf.
+      </p>
+      {record && (
+        <SaleAdjustments
+          saleId={record.saleId}
+          proceedsEur={record.proceedsEur}
+          feeEur={record.feeEur}
+          shippingEur={record.shippingEur}
+          feeSource={record.feeSource}
+          shippingSource={record.shippingSource}
+          buyerShippingEur={record.buyerShippingEur}
+          refundedAmountEur={record.refundedAmountEur}
+          fullyRefunded={record.fullyRefunded}
+          restocked={record.restocked}
+          countsForDac7={record.countsForDac7}
+          busy={busy}
+          onChanged={(next) => {
+            setRecord(next);
+            onChanged?.();
+          }}
+        />
+      )}
       <Link to="/verkaeufe" className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover">
         Zu Verkäufe & Gewinn
         <Icon name="chevronRight" size={14} />

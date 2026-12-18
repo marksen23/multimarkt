@@ -41,6 +41,7 @@ const ITEM_HUMAN_GATED_EVENTS = new Set<ItemMachineEvent['type']>([
   'RESOLVE_CONFLICT_SOLD',
   'RESOLVE_CONFLICT_CANCEL',
   'MARK_SOLD_MANUALLY',
+  'RETURN_TO_INVENTORY',
   'DISCARD',
 ]);
 
@@ -299,6 +300,27 @@ export class StateGuardService {
         throw new UnconfirmedConditionException(
           'condition must be explicitly provided and confirmed by the user',
           { itemId: item.id },
+        );
+      }
+    }
+
+    if (event.type === 'RETURN_TO_INVENTORY') {
+      const activeCount = await manager
+        .createQueryBuilder(MarketplaceProjectionEntity, 'projection')
+        .innerJoin(
+          CanonicalListingEntity,
+          'listing',
+          'listing.id = projection.canonical_listing_id',
+        )
+        .where('listing.item_id = :itemId', { itemId: item.id })
+        .andWhere('projection.status IN (:...activeStates)', {
+          activeStates: ACTIVE_PROJECTION_STATES,
+        })
+        .getCount();
+      if (activeCount > 0) {
+        throw new InvalidStateTransitionException(
+          'Es läuft noch eine Anzeige. Beende sie, bevor der Artikel zurück ins Lager geht.',
+          { itemId: item.id, activeCount },
         );
       }
     }

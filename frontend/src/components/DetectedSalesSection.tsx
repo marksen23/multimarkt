@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiRequestError } from '../api/client';
-import { systemApi, type DetectedSale } from '../api/system';
+import { systemApi, type ConfirmDetectedSale, type DetectedSale } from '../api/system';
 import { useToast } from './Toast';
 import { detectedSaleSummary } from '../lib/detected-sale';
-import { Button, Card, SectionLabel } from '../ui';
+import { Button, Card, SectionLabel, inputClass } from '../ui';
 
 export function DetectedSalesSection({
   itemId,
@@ -56,10 +56,10 @@ export function DetectedSalesSection({
     };
   }, [apply]);
 
-  const confirm = async (sale: DetectedSale) => {
+  const confirm = async (sale: DetectedSale, body?: ConfirmDetectedSale) => {
     setBusyId(sale.id);
     try {
-      const result = await systemApi.confirmDetectedSale(sale.id);
+      const result = await systemApi.confirmDetectedSale(sale.id, body);
       toast(confirmText(result.outcome), result.outcome === 'CONFLICT' ? 'error' : 'success');
       void reload();
       onChanged?.();
@@ -93,26 +93,14 @@ export function DetectedSalesSection({
           <SectionLabel>Verkauf erkannt · {pending.length}</SectionLabel>
           <div className="space-y-2">
             {pending.map((sale) => (
-              <Card key={sale.id} className="p-4 space-y-3">
-                <div className="space-y-1">
-                  <p className="text-body font-semibold text-ink">{sale.itemTitle || sale.title || 'eBay-Bestellung'}</p>
-                  <p className="text-label font-normal text-ink-muted">{detectedSaleSummary(sale)}</p>
-                  <p className="text-micro text-ink-faint">Bestellung {sale.ebayOrderId}</p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button size="sm" icon="check" loading={busyId === sale.id} onClick={() => void confirm(sale)}>
-                    Verkauf bestätigen
-                  </Button>
-                  <Button size="sm" variant="ghost" disabled={busyId === sale.id} onClick={() => void dismiss(sale)}>
-                    Ignorieren
-                  </Button>
-                  {sale.itemId && !itemId && (
-                    <Link to={`/items/${sale.itemId}`} className="inline-flex items-center h-8 px-3 text-label text-accent">
-                      Artikel
-                    </Link>
-                  )}
-                </div>
-              </Card>
+              <PendingSaleCard
+                key={sale.id}
+                sale={sale}
+                busy={busyId === sale.id}
+                showItemLink={Boolean(sale.itemId && !itemId)}
+                onConfirm={(body) => void confirm(sale, body)}
+                onDismiss={() => void dismiss(sale)}
+              />
             ))}
           </div>
         </>
@@ -136,6 +124,111 @@ export function DetectedSalesSection({
       )}
     </section>
   );
+}
+
+function PendingSaleCard({
+  sale,
+  busy,
+  showItemLink,
+  onConfirm,
+  onDismiss,
+}: {
+  sale: DetectedSale;
+  busy: boolean;
+  showItemLink: boolean;
+  onConfirm: (body?: ConfirmDetectedSale) => void;
+  onDismiss: () => void;
+}) {
+  const [fee, setFee] = useState(sale.marketplaceFeeEur == null ? '' : String(sale.marketplaceFeeEur));
+  const [shipping, setShipping] = useState('');
+  const [feeTouched, setFeeTouched] = useState(false);
+  const [shippingTouched, setShippingTouched] = useState(false);
+
+  const confirm = () => {
+    const body: ConfirmDetectedSale = {};
+    if (feeTouched) {
+      const parsed = parseAmount(fee);
+      if (parsed == null) return;
+      body.feeEur = parsed;
+      body.feeSource = 'actual';
+    }
+    if (shippingTouched) {
+      const parsed = parseAmount(shipping);
+      if (parsed == null) return;
+      body.shippingEur = parsed;
+      body.shippingSource = 'actual';
+    }
+    onConfirm(Object.keys(body).length > 0 ? body : undefined);
+  };
+
+  return (
+    <Card className="p-4 space-y-3">
+      <div className="space-y-1">
+        <p className="text-body font-semibold text-ink">{sale.itemTitle || sale.title || 'eBay-Bestellung'}</p>
+        <p className="text-label font-normal text-ink-muted">{detectedSaleSummary(sale)}</p>
+        <p className="text-micro text-ink-faint">Bestellung {sale.ebayOrderId}</p>
+      </div>
+      <details className="rounded-control border border-line">
+        <summary className="cursor-pointer list-none px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+          Gebühr und Versand anpassen
+        </summary>
+        <div className="px-3 pb-3 space-y-2">
+          <p className="text-micro text-ink-faint">
+            Ohne Änderung bleibt die eBay-Gebühr echt, falls sie da ist, sonst geschätzt. Versand ohne Eingabe bleibt der
+            Käufer-Versand, als Schätzung deiner Kosten.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="space-y-1">
+              <span className="block text-micro uppercase text-ink-faint">Gebühr € · echt</span>
+              <input
+                value={fee}
+                inputMode="decimal"
+                onChange={(event) => {
+                  setFeeTouched(true);
+                  setFee(event.target.value);
+                }}
+                className={inputClass}
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="block text-micro uppercase text-ink-faint">Deine Versandkosten €</span>
+              <input
+                value={shipping}
+                inputMode="decimal"
+                placeholder="0"
+                onChange={(event) => {
+                  setShippingTouched(true);
+                  setShipping(event.target.value);
+                }}
+                className={inputClass}
+              />
+            </label>
+          </div>
+        </div>
+      </details>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" icon="check" loading={busy} onClick={confirm}>
+          Verkauf bestätigen
+        </Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={onDismiss}>
+          Ignorieren
+        </Button>
+        {showItemLink && sale.itemId && (
+          <Link to={`/items/${sale.itemId}`} className="inline-flex items-center h-8 px-3 text-label text-accent">
+            Artikel
+          </Link>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function parseAmount(raw: string): number | null {
+  const normalized = raw.trim().replace(',', '.');
+  if (normalized === '') return null;
+  const value = Number(normalized);
+  if (!Number.isFinite(value) || value < 0) return null;
+  return Math.round(value * 100) / 100;
 }
 
 function confirmText(outcome: string): string {

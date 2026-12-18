@@ -95,6 +95,11 @@ export class ItemEntity {
   })
   saleFeeEur: number | null;
 
+  // geschätzt: Annahme oder unbearbeiteter Vorschlag. echt: vom Nutzer
+  // erfasst oder aus totalMarketplaceFee übernommen.
+  @Column({ name: 'sale_fee_source', type: 'text', nullable: true })
+  saleFeeSource: 'estimated' | 'actual' | null;
+
   @Column({
     name: 'sale_shipping_eur',
     type: 'numeric',
@@ -104,6 +109,21 @@ export class ItemEntity {
     transformer: numericTransformer,
   })
   saleShippingEur: number | null;
+
+  // Kosten, die der Verkäufer für den Versand gezahlt hat. Geschätzt, bis
+  // sie erfasst werden. Getrennt von dem, was der Käufer gezahlt hat.
+  @Column({ name: 'sale_shipping_source', type: 'text', nullable: true })
+  saleShippingSource: 'estimated' | 'actual' | null;
+
+  @Column({
+    name: 'sale_buyer_shipping_eur',
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    nullable: true,
+    transformer: numericTransformer,
+  })
+  saleBuyerShippingEur: number | null;
 
   @Column({ name: 'sale_payment_method', type: 'text', nullable: true })
   salePaymentMethod: string | null;

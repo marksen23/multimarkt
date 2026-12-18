@@ -43,7 +43,10 @@ export interface Item {
   saleProceedsEur: number | null;
   salePortal: string | null;
   saleFeeEur: number | null;
+  saleFeeSource: 'estimated' | 'actual' | null;
   saleShippingEur: number | null;
+  saleShippingSource: 'estimated' | 'actual' | null;
+  saleBuyerShippingEur: number | null;
   salePaymentMethod: string | null;
   salePurchasePriceEur: number | null;
   saleNetProfitEur: number | null;

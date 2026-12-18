@@ -6,6 +6,7 @@ import { ListSkeleton } from '../components/Skeleton';
 import { formatEuro } from '../lib/format';
 import { dac7Line, profitHint, SALES_PERIODS } from '../sales/report';
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
+import { SaleAdjustments } from '../components/SaleAdjustments';
 import { Button, Card, EmptyState, Icon, Notice, PageHeader, SectionLabel } from '../ui';
 
 function money(value: number | null | undefined): string {
@@ -35,6 +36,7 @@ export function SalesPage() {
   const [error, setError] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -52,7 +54,7 @@ export function SalesPage() {
     return () => {
       active = false;
     };
-  }, [period]);
+  }, [period, revision]);
 
   const download = async () => {
     setDownloading(true);
@@ -175,9 +177,10 @@ export function SalesPage() {
 
           <ChannelSection channels={overview.channels} />
           <Dac7Section year={overview.year} rows={overview.dac7} />
-          <SalesList items={overview.items} />
+          <SalesList items={overview.items} onChanged={() => setRevision((value) => value + 1)} />
           <p className="text-label font-normal text-ink-faint">
-            Die CSV nutzt Semikolon und Dezimalkomma und öffnet in Excel.
+            Die CSV nutzt Semikolon und Dezimalkomma und öffnet in Excel. Gebühr und Versand stehen als echt oder
+            geschätzt. Erstattung, Datum und der korrigierte Gewinn haben eigene Spalten.
           </p>
         </>
       )}
@@ -254,7 +257,9 @@ function Dac7Section({ year, rows }: { year: number; rows: SalesOverview['dac7']
           <p className="text-label font-normal text-ink-muted mt-1">
             Manche Plattformen melden Verkäufe, wenn auf derselben Plattform im Kalenderjahr 30 Verkäufe
             oder 2.000 € Erlös zusammenkommen. Der Zähler gilt immer für das laufende Kalenderjahr, nicht
-            für den Zeitraum oben. Er zählt nur, was du hier erfasst hast — keine Steuerberatung und keine Meldung.
+            für den Zeitraum oben. Eine volle Retoure oder Stornierung fällt aus Anzahl und Erlös dieses
+            Kanals. Eine Teilerstattung senkt nur den Erlös, die Anzahl bleibt. Er zählt nur, was du hier
+            erfasst hast — keine Steuerberatung und keine Meldung.
           </p>
         </div>
         {rows.length === 0 ? (
@@ -273,7 +278,7 @@ function Dac7Section({ year, rows }: { year: number; rows: SalesOverview['dac7']
   );
 }
 
-function SalesList({ items }: { items: SoldSaleItem[] }) {
+function SalesList({ items, onChanged }: { items: SoldSaleItem[]; onChanged: () => void }) {
   return (
     <section aria-label="Verkaufte Artikel">
       <SectionLabel>Verkäufe ({items.length})</SectionLabel>
@@ -283,7 +288,7 @@ function SalesList({ items }: { items: SoldSaleItem[] }) {
         <ul className="space-y-2">
           {items.map((item) => (
             <li key={item.id}>
-              <SaleCard item={item} />
+              <SaleCard item={item} onChanged={onChanged} />
             </li>
           ))}
         </ul>
@@ -292,8 +297,17 @@ function SalesList({ items }: { items: SoldSaleItem[] }) {
   );
 }
 
-function SaleCard({ item }: { item: SoldSaleItem }) {
+function SaleCard({ item, onChanged }: { item: SoldSaleItem; onChanged: () => void }) {
   const negative = item.netProfitEur != null && item.netProfitEur < 0;
+  const refunded = item.refunds.reduce((sum, refund) => sum + refund.amountEur, 0);
+  const feeRefund = item.refunds.reduce((sum, refund) => sum + (refund.feeRefundEur ?? 0), 0);
+  const fullyRefunded = item.refunds.some((refund) => refund.kind === 'full');
+  const refundedOn = item.refunds.reduce<string | null>(
+    (latest, refund) => (refund.refundedOn && (latest == null || refund.refundedOn > latest) ? refund.refundedOn : latest),
+    null,
+  );
+  const feeWord = item.feeEur == null ? null : item.feeSource === 'actual' ? 'echt' : 'geschätzt';
+  const shippingWord = item.shippingEur == null ? null : item.shippingSource === 'actual' ? 'echt' : 'geschätzt';
   return (
     <Card className="p-4">
       <div className="flex items-start justify-between gap-3">
@@ -308,9 +322,38 @@ function SaleCard({ item }: { item: SoldSaleItem }) {
         {item.channel} · {formatDay(item.saleDate)}
       </p>
       <p className="text-label font-normal text-ink mt-2 tabular-nums">
-        Einkauf {money(item.purchasePriceEur)} · Verkauf {money(item.proceedsEur)} · Gebühren {money(item.feeEur)} · Versand{' '}
-        {money(item.shippingEur)}
+        Einkauf {money(item.purchasePriceEur)} · Verkauf {money(item.proceedsEur)} · Gebühren {money(item.feeEur)}
+        {feeWord ? ` ${feeWord}` : ''} · Versand {money(item.shippingEur)}
+        {shippingWord ? ` ${shippingWord}` : ''}
       </p>
+      {refunded > 0 && (
+        <p className="text-label font-normal text-ink-muted mt-1">
+          Erstattung {money(refunded)}
+          {refundedOn ? ` am ${formatDay(refundedOn)}` : ''}
+          {feeRefund > 0 ? ` · Gebühr zurück ${money(feeRefund)}` : ''} · {fullyRefunded ? 'volle Retoure' : 'teilweise'}
+          {fullyRefunded ? ' · zählt nicht im Plattform-Zähler' : ' · Erlös im Zähler niedriger'}
+          {item.restocked ? ' · zurück im Lager' : ''}
+        </p>
+      )}
+      {item.saleId && item.proceedsEur != null && item.feeEur != null && item.shippingEur != null && (
+        <div className="mt-3">
+          <SaleAdjustments
+            key={`${item.saleId}-${item.feeEur}-${item.shippingEur}-${item.refunds.length}`}
+            saleId={item.saleId}
+            proceedsEur={item.proceedsEur}
+            feeEur={item.feeEur}
+            shippingEur={item.shippingEur}
+            feeSource={item.feeSource}
+            shippingSource={item.shippingSource}
+            buyerShippingEur={item.buyerShippingEur}
+            refundedAmountEur={refunded}
+            fullyRefunded={fullyRefunded}
+            restocked={item.restocked}
+            countsForDac7={!fullyRefunded}
+            onChanged={onChanged}
+          />
+        </div>
+      )}
       {(item.buyer || item.notes) && (
         <p className="text-label font-normal text-ink-muted mt-1">
           {[item.buyer, item.notes].filter(Boolean).join(' · ')}

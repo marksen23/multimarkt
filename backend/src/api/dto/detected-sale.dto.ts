@@ -1,4 +1,15 @@
-import { IsNumber, IsOptional, IsPositive, IsString, Matches, Max, MaxLength, Min, MinLength } from 'class-validator';
+import {
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
 
 /** Alles optional: ein leerer Aufruf bestätigt die Werte aus der eBay-Bestellung. */
 export class ConfirmDetectedSaleDto {
@@ -25,6 +36,20 @@ export class ConfirmDetectedSaleDto {
   @Min(0)
   @Max(1_000_000)
   shippingEur?: number;
+
+  @IsOptional()
+  @IsIn(['estimated', 'actual'])
+  feeSource?: 'estimated' | 'actual' | null;
+
+  @IsOptional()
+  @IsIn(['estimated', 'actual'])
+  shippingSource?: 'estimated' | 'actual' | null;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1_000_000)
+  buyerShippingEur?: number | null;
 
   @IsOptional()
   @IsString()
