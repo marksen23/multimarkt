@@ -4,8 +4,8 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
  * Angebotsabgleich: letzter Stand eines eBay-Angebots an der Kanal-Karte.
  * ADD COLUMN ist idempotent. Der Artikel und der Verkauf bleiben unberührt.
  */
-export class AddEbayOfferSync1801000000000 implements MigrationInterface {
-  name = 'AddEbayOfferSync1801000000000';
+export class AddEbayOfferSync1802000000000 implements MigrationInterface {
+  name = 'AddEbayOfferSync1802000000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`
