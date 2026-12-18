@@ -45,6 +45,8 @@ function view(patch: Partial<EbaySetupView> = {}): EbaySetupView {
     autoSelected: [],
     publishReady: false,
     publishMissing: [],
+    fulfillmentScope: 'unknown',
+    fulfillmentScopeNotice: null,
     ...patch,
   };
 }

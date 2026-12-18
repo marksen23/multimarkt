@@ -5,11 +5,13 @@ import { useToast } from '../components/Toast';
 import { followUpsApi, type ItemFollowUp } from '../api/follow-ups';
 import { itemsApi } from '../api/items';
 import { listingsApi } from '../api/listings';
+import { systemApi, type DetectedSale } from '../api/system';
 import { ApiRequestError } from '../api/client';
 import type { ItemDetail, ListingChannel, SaleEvent } from '../api/types';
 import { buildPhotoBriefing } from '../category/photo-briefing';
 import { toLogisticsProfile, type LogisticsProfile } from '../logistics/profile';
 import { portalLabel } from '../margin/sale-closeout';
+import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { Angebotspaket } from '../components/Angebotspaket';
 import { SmartReviewPanel } from '../components/SmartReviewPanel';
 import { DispositionPanel } from '../components/DispositionPanel';
@@ -302,6 +304,7 @@ export function ItemDetailPage() {
               Texte für weitere Portale erzeugen
             </Button>
           )}
+          <DetectedSalesSection itemId={id} onChanged={() => void reload()} />
           <ActionBar>
             <Button size="lg" icon="euro" onClick={() => setSheet('sold')}>
               Verkauft
@@ -418,20 +421,46 @@ function SoldSheet({
   const online = detail.listings.flatMap((l) =>
     l.projections.filter((p) => p.status === 'ONLINE').map((p) => ({ p, listing: l })),
   );
+  const [proposalState, setProposalState] = useState<{ itemId: string; proposal: DetectedSale | null } | null>(null);
+  const proposalReady = !open || proposalState?.itemId === detail.item.id;
+  const proposal = proposalReady ? (proposalState?.proposal ?? null) : null;
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    systemApi
+      .ebayOrders()
+      .then((next) => {
+        if (!active) return;
+        setProposalState({
+          itemId: detail.item.id,
+          proposal: next.pending.find((row) => row.itemId === detail.item.id) ?? null,
+        });
+      })
+      .catch(() => {
+        if (active) setProposalState({ itemId: detail.item.id, proposal: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, detail.item.id]);
+
   const priceByPortal: Record<string, number> = {};
   for (const { p, listing } of online) {
     priceByPortal[portalLabel(p.marketplaceId)] = p.suggestedPrice ?? listing.sellingPrice;
   }
+  if (proposal) priceByPortal.eBay = proposal.salePriceEur;
   const fallbackPrice = detail.listings[0]?.sellingPrice ?? null;
-  const initialPortal = online[0] ? portalLabel(online[0].p.marketplaceId) : 'Kleinanzeigen';
-  const initialProceeds = priceByPortal[initialPortal] ?? fallbackPrice;
+  const initialPortal = proposal ? 'eBay' : online[0] ? portalLabel(online[0].p.marketplaceId) : 'Kleinanzeigen';
+  const initialProceeds = proposal?.salePriceEur ?? priceByPortal[initialPortal] ?? fallbackPrice;
 
   return (
     <Sheet open={open} onClose={onClose} title="Verkauft">
-      {open && (
+      {open && proposalReady && (
         <div className="space-y-3">
           <p className="text-label font-normal text-ink-muted">
-            Preis und Kanal sind vorausgefüllt. Speichern reicht, den Rest kannst du offen lassen.
+            {proposal
+              ? 'Preis, Datum, Käufer und Versand kommen aus der eBay-Bestellung. Speichern reicht.'
+              : 'Preis und Kanal sind vorausgefüllt. Speichern reicht, den Rest kannst du offen lassen.'}
           </p>
           {online.length > 0 && (
             <p className="text-label font-normal text-ink-muted">
@@ -439,8 +468,12 @@ function SoldSheet({
             </p>
           )}
           <SaleCloseoutForm
+            key={proposal?.id ?? 'manual'}
             initialProceeds={initialProceeds}
             initialPortal={initialPortal}
+            initialSoldOn={proposal?.soldOn}
+            initialBuyer={proposal?.buyer}
+            initialShipping={proposal?.shippingEur}
             priceByPortal={priceByPortal}
             pickupOnly={detail.item.pickupOnly}
             purchasePriceEur={detail.item.purchasePriceEur}
@@ -449,6 +482,10 @@ function SoldSheet({
             submitLabel="Verkauf speichern"
             onSubmit={(draft) => {
               const match = online.find(({ p }) => portalLabel(p.marketplaceId) === draft.portal);
+              if (proposal && match?.p.id === proposal.projectionId) {
+                onConfirm(() => systemApi.confirmDetectedSale(proposal.id, draft));
+                return;
+              }
               if (match) onConfirm(() => listingsApi.markSold(match.p.id, draft));
               else onConfirm(() => itemsApi.markSold(detail.item.id, draft));
             }}

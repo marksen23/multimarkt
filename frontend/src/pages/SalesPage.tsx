@@ -5,6 +5,7 @@ import { salesApi, type SalesOverview, type SalesPeriod, type SoldSaleItem } fro
 import { ListSkeleton } from '../components/Skeleton';
 import { formatEuro } from '../lib/format';
 import { dac7Line, profitHint, SALES_PERIODS } from '../sales/report';
+import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { Button, Card, EmptyState, Icon, Notice, PageHeader, SectionLabel } from '../ui';
 
 function money(value: number | null | undefined): string {
@@ -123,6 +124,8 @@ export function SalesPage() {
           );
         })}
       </div>
+
+      <DetectedSalesSection />
 
       {error && <Notice tone="danger">{error}</Notice>}
       {downloadError && <Notice tone="danger">{downloadError}</Notice>}

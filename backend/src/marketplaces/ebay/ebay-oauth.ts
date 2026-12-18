@@ -1,11 +1,21 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { EBAY_FULFILLMENT_SCOPE } from '../../domain/ebay/fulfillment-scope';
+
+export { EBAY_FULFILLMENT_SCOPE };
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 
-export const EBAY_OAUTH_SCOPES = [
+/**
+ * Die Anmelde-URL fragt den Bestellabruf mit an. Der Refresh für Angebote
+ * und Richtlinien bleibt bei EBAY_ACCOUNT_SCOPES, sonst lehnt eBay ein
+ * älteres Refresh-Token mit invalid_scope ab.
+ */
+export const EBAY_ACCOUNT_SCOPES = [
   'https://api.ebay.com/oauth/api_scope/sell.inventory',
   'https://api.ebay.com/oauth/api_scope/sell.account',
   'https://api.ebay.com/oauth/api_scope/commerce.identity.readonly',
 ] as const;
+
+export const EBAY_OAUTH_SCOPES = [...EBAY_ACCOUNT_SCOPES, EBAY_FULFILLMENT_SCOPE] as const;
 
 const STATE_TTL_MS = 15 * 60 * 1000;
 
@@ -74,6 +84,8 @@ export interface EbayTokenSet {
   expiresIn: number;
   refreshToken: string | null;
   refreshExpiresIn: number | null;
+  /** Leer, wenn eBay keine Scope-Liste mitschickt. */
+  scope: string | null;
 }
 
 /** Liest die Token-Antwort. Wirft die Beschreibung von eBay nicht weiter, sie kann Geheimnisse enthalten. */
@@ -95,10 +107,15 @@ export function parseEbayTokenResponse(body: unknown, options?: { requireRefresh
   const expiresIn = body && typeof body === 'object' ? (body as { expires_in?: unknown }).expires_in : 0;
   const refreshExpiresIn =
     body && typeof body === 'object' ? (body as { refresh_token_expires_in?: unknown }).refresh_token_expires_in : null;
+  const scope =
+    body && typeof body === 'object' && typeof (body as { scope?: unknown }).scope === 'string'
+      ? (body as { scope: string }).scope.trim()
+      : '';
   return {
     accessToken,
     expiresIn: typeof expiresIn === 'number' ? expiresIn : 0,
     refreshToken: refresh || null,
     refreshExpiresIn: typeof refreshExpiresIn === 'number' ? refreshExpiresIn : null,
+    scope: scope || null,
   };
 }

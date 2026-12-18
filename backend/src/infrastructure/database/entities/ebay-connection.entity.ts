@@ -47,6 +47,14 @@ export class EbayConnectionEntity {
   @Column({ name: 'merchant_location_key', type: 'text', nullable: true })
   merchantLocationKey: string | null;
 
+  /** Von eBay gemeldete Scopes, leer bei Verbindungen vor dem Bestellabruf. */
+  @Column({ name: 'granted_scopes', type: 'text', nullable: true })
+  grantedScopes: string | null;
+
+  /** granted, missing, oder leer solange es noch nicht feststeht. */
+  @Column({ name: 'fulfillment_scope', type: 'text', nullable: true })
+  fulfillmentScope: 'granted' | 'missing' | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

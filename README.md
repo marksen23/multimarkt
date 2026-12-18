@@ -112,7 +112,7 @@ npm run backup:restore -- /pfad/zur/resaleos-YYYYMMDDTHHMMSSZ.tar.gz
 
 Oben auf **Einrichtung** steht, ob die App gesund ist. Dieselbe Auskunft liefert `GET /api/system/status`, mit demselben Zugang wie die anderen System-Routen. Die Antwort enthält die Zahlen und eine Liste `warnings`. Jeder Eintrag hat `info`, `warn` oder `error`. Ein einzelner kaputter Check wirft den Endpunkt nicht um. In der Navigation und über dem Seiteninhalt liegt ein Hinweis, sobald mindestens eine Warnung oder ein Fehler in der Liste steht. `info` zählt dort nicht mit.
 
-Geplante Jobs sind die nächtliche Sicherung, die stündliche Preissenkung und der Verkaufsabgleich (Standard alle fünf Minuten). Für jeden steht da, wann er zuletzt erfolgreich war, wann er zuletzt fehlgeschlagen ist, der Fehlertext und der nächste geplante Lauf. Die Sicherung liest die Tabelle `backup_runs`. Die anderen Läufe schreibt die Migration `AddJobRuns` nach `job_runs`. Foto-Verbesserung und einzelne Verkaufsauswertungen haben keinen Zeitplan und fehlen hier. Einen eigenen eBay-Abgleich auf Zeit gibt es nicht.
+Geplante Jobs sind die nächtliche Sicherung, die stündliche Preissenkung, der Verkaufsabgleich (Standard alle fünf Minuten) und der eBay-Bestellabgleich (Standard alle 15 Minuten). Für jeden steht da, wann er zuletzt erfolgreich war, wann er zuletzt fehlgeschlagen ist, der Fehlertext und der nächste geplante Lauf. Die Sicherung liest die Tabelle `backup_runs`. Die anderen Läufe schreibt die Migration `AddJobRuns` nach `job_runs`. Foto-Verbesserung und einzelne Verkaufsauswertungen haben keinen Zeitplan und fehlen hier.
 
 Eine Warnung oder ein Fehler kommt, wenn der letzte Lauf fehlgeschlagen ist, wenn der letzte Erfolg älter ist als erlaubt, oder wenn der Zeitplan in Redis fehlt, obwohl er an sein soll. Erlaubt ist das Intervall mal `(1 + STATUS_JOB_GRACE_RATIO)`. Der Zuschlag ist standardmäßig `0,25`, also 25 Prozent. Bei der Sicherung gilt höchstens `STATUS_BACKUP_MAX_AGE_HOURS` (Standard 26), solange der Cron-Abstand höchstens einen Tag ist. Ist der Abstand länger, gilt der Abstand plus die Stunden, die der Standard über 24 Stunden liegt. Bei 26 sind das zwei Stunden. Ein wöchentlicher Cron bleibt damit still, eine verpasste Nacht nicht.
 
@@ -129,3 +129,18 @@ Keine dieser Variablen ist Pflicht. Ein leerer oder ungültiger Wert lässt den 
 | `STATUS_BACKUP_MAX_AGE_HOURS` | `26` | Ab diesem Alter ist eine tägliche Sicherung überfällig |
 | `STATUS_EBAY_REFRESH_WARN_DAYS` | `14` | Refresh-Token läuft bald ab |
 | `STATUS_JOB_GRACE_RATIO` | `0.25` | Zuschlag auf das Intervall eines wiederkehrenden Jobs |
+
+### eBay-Bestellabgleich
+
+Ist eBay verbunden, liest die App alle 15 Minuten die letzten Bestellungen (Sell Fulfillment, `getOrders`, Filter `lastmodifieddate`) und schlägt passende Artikel als **Verkauf erkannt** vor. Bestätigen schreibt denselben Verkauf wie der Knopf **Verkauft**: Preis, Datum, Käufer und Versand sind vorausgefüllt. Eine zweite Meldung für denselben Artikel wird zum Konflikt. Läuft die Anzeige noch auf einem anderen Portal, wird sie zum Beenden vorgemerkt. Ignorieren lässt den Artikel stehen. Auf **Einrichtung** steht **Jetzt abgleichen**. Die Vorschläge stehen auf **Heute**, unter **Verkäufe** und am Artikel.
+
+Dafür braucht die Verbindung den Scope `sell.fulfillment.readonly`. Neue Verbindungen fragen ihn mit an. Eine ältere Verbindung ohne diesen Scope bleibt benutzbar fürs Einstellen. Einrichtung und Betriebsstatus bitten dann einmal um **Neu verbinden**. Der Abgleich fragt eBay in dem Fall nicht im Takt weiter. Der Knopf versucht es einmal.
+
+Keine dieser Variablen ist Pflicht. `false`, `0`, `off` oder `no` schaltet nur den Zeitplan aus. Der Knopf bleibt.
+
+| Variable | Standard | Bedeutung |
+| --- | --- | --- |
+| `EBAY_ORDER_SYNC_ENABLED` | an | Zeitplan aus, wenn `false`, `0`, `off` oder `no` |
+| `EBAY_ORDER_SYNC_INTERVAL_MS` | `900000` | Abstand, 1 Minute bis 24 Stunden |
+| `EBAY_ORDER_SYNC_LOOKBACK_HOURS` | `48` | Fenster über `lastmodifieddate`, 1 bis 720 Stunden |
+| `EBAY_ORDER_SYNC_OVERLAP_MINUTES` | `60` | Zuschlag auf das Fenster, damit nichts zwischen zwei Läufen fehlt |

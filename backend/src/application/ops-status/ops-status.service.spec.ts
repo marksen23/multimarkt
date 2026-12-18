@@ -51,6 +51,7 @@ function serviceWith(input?: {
     backupQueue,
     queue(),
     queue(),
+    queue(),
     dataSource as unknown as DataSource,
   );
   return { service };
@@ -83,7 +84,8 @@ describe('OpsStatusService', () => {
     const { service } = serviceWith();
     const view = await service.status(new Date('2026-06-15T12:00:00.000Z'));
     expect(view.checkedAt).toBe('2026-06-15T12:00:00.000Z');
-    expect(view.jobs).toHaveLength(3);
+    expect(view.jobs).toHaveLength(4);
+    expect(view.jobs.map((job) => job.key)).toContain('ebay-order-sync');
     expect(view.warnings.some((warning) => warning.severity === 'error' || warning.severity === 'warn')).toBe(true);
     expect(view.dependencies.database).toBe('down');
     expect(view.dependencies.redis).toBe('down');

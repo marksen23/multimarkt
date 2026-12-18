@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { markdownApi, type MarkdownTask } from '../api/markdown';
 import type { ItemListEntry, Worklist, WorklistBundleEntry } from '../api/types';
+import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { ItemRow } from '../components/ItemRow';
 import { MarkdownTaskList } from '../components/MarkdownTaskList';
 import { ListSkeleton } from '../components/Skeleton';
@@ -16,6 +17,7 @@ export function HeutePage() {
   const toast = useToast();
   const [tasks, setTasks] = useState<MarkdownTask[]>([]);
   const [attentionCount, setAttentionCount] = useState(0);
+  const [detectedCount, setDetectedCount] = useState(0);
 
   useEffect(() => {
     refresh();
@@ -55,8 +57,9 @@ export function HeutePage() {
             ? 'Lädt…'
             : (() => {
                 const analyzing = entries.filter((e) => e.item.status === 'ANALYZING').length;
-                if (todo === 0 && analyzing === 0 && tasks.length === 0 && attentionCount === 0) return 'Nichts zu tun.';
+                if (todo === 0 && analyzing === 0 && tasks.length === 0 && attentionCount === 0 && detectedCount === 0) return 'Nichts zu tun.';
                 const parts: string[] = [];
+                if (detectedCount > 0) parts.push(`${detectedCount} ${detectedCount === 1 ? 'Verkauf erkannt' : 'Verkäufe erkannt'}`);
                 if (todo > 0) parts.push(`${todo} ${todo === 1 ? 'Artikel wartet' : 'Artikel warten'}`);
                 if (tasks.length > 0) parts.push(`${tasks.length} ${tasks.length === 1 ? 'Preis' : 'Preise'}`);
                 if (attentionCount > 0) parts.push('Wiedervorlage');
@@ -67,6 +70,8 @@ export function HeutePage() {
       />
 
       {error && <Notice tone="danger">{error}</Notice>}
+
+      <DetectedSalesSection onCount={setDetectedCount} onChanged={refresh} />
 
       {entries === null && !error && <ListSkeleton />}
 
@@ -110,7 +115,7 @@ export function HeutePage() {
         </section>
       ))}
 
-      {entries && entries.length > 0 && todo === 0 && tasks.length === 0 && attentionCount === 0 && (
+      {entries && entries.length > 0 && todo === 0 && tasks.length === 0 && attentionCount === 0 && detectedCount === 0 && (
         <EmptyState
           icon="check"
           title="Alles erledigt"

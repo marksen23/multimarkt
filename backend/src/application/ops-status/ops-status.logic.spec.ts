@@ -47,6 +47,7 @@ function ebay(patch: Partial<EbayFacts> = {}): EbayFacts {
     refreshExpiresAt: new Date(NOW.getTime() + 200 * DAY).toISOString(),
     accessExpiresAt: new Date(NOW.getTime() + 90 * 60 * 1000).toISOString(),
     accessRemainingMs: 90 * 60 * 1000,
+    fulfillmentScope: 'granted',
     ...patch,
   };
 }
@@ -403,6 +404,35 @@ describe('ops status warnings', () => {
     expect(configuredIntervalMs('price-markdown', {})).toBe(HOUR);
     expect(configuredIntervalMs('sale-conflict-sweep', { SALE_CONFLICT_SWEEP_INTERVAL_MS: '120000' })).toBe(120_000);
     expect(configuredIntervalMs('backup', { BACKUP_CRON: '0 3 * * *' })).toBe(DAY);
+    expect(configuredIntervalMs('ebay-order-sync', {})).toBe(15 * 60 * 1000);
+    expect(configuredIntervalMs('ebay-order-sync', { EBAY_ORDER_SYNC_ENABLED: 'off' })).toBeNull();
+  });
+
+  it('warns when eBay orders cannot be read and when the order sync failed', () => {
+    const missing = buildOpsStatus(facts({ ebay: ebay({ fulfillmentScope: 'missing' }) }), thresholds());
+    const scope = missing.warnings.find((warning) => warning.code === 'ebay.fulfillment_scope');
+    expect(scope?.severity).toBe('warn');
+    expect(scope?.message).toContain('einmal neu verbinden');
+
+    const failed = buildOpsStatus(
+      facts({
+        jobs: [
+          job({
+            key: 'ebay-order-sync',
+            label: 'eBay-Bestellabgleich',
+            lastSuccessAt: null,
+            lastFailureAt: new Date(NOW.getTime() - 60_000).toISOString(),
+            lastFailureError: 'eBay ist gerade nicht erreichbar.',
+          }),
+        ],
+      }),
+      thresholds(),
+    );
+    expect(failed.warnings.find((warning) => warning.code === 'job.ebay-order-sync.failed')?.message).toContain(
+      'nicht erreichbar',
+    );
+    expect(failed.jobs[0]?.key).toBe('ebay-order-sync');
+    expect(failed.jobs[0]?.lastFailureError).toContain('nicht erreichbar');
   });
 
   it('formats sizes without depending on the system locale', () => {

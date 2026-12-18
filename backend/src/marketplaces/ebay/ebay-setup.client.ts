@@ -2,8 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import { germanEbayHttpError } from '../../domain/listing/ebay-api-errors';
 import { EbaySellEnv, ebayApiHost } from '../../domain/listing/ebay-sell-readiness';
+import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
+import { isFulfillmentScopeDenial } from '../../domain/ebay/fulfillment-scope';
 import {
-  EBAY_OAUTH_SCOPES,
+  EBAY_ACCOUNT_SCOPES,
+  EBAY_FULFILLMENT_SCOPE,
   ebayIdentityHost,
   parseEbayTokenResponse,
   type EbayTokenSet,
@@ -75,10 +78,25 @@ export class EbaySetupClient {
     const body = new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: env.refreshToken ?? '',
-      scope: EBAY_OAUTH_SCOPES.join(' '),
+      scope: EBAY_ACCOUNT_SCOPES.join(' '),
     });
     const token = await this.requestToken(env, body, false);
     ebayAccessTokenClock.noteExpiresIn(token.expiresIn);
+    return token.accessToken;
+  }
+
+  /**
+   * Eigenes Zugangstoken nur für den Bestellabruf. Ein älteres Refresh-Token
+   * ohne diesen Scope wirft EbayFulfillmentScopeError und lässt den
+   * übrigen eBay-Zugang in Ruhe.
+   */
+  async fulfillmentAccessToken(env: EbaySellEnv): Promise<string> {
+    const body = new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: env.refreshToken ?? '',
+      scope: EBAY_FULFILLMENT_SCOPE,
+    });
+    const token = await this.requestToken(env, body, false, true);
     return token.accessToken;
   }
 
@@ -160,7 +178,12 @@ export class EbaySetupClient {
     throw new EbaySellException(germanEbayHttpError(result.status, result.body), {}, result.status === 401);
   }
 
-  private async requestToken(creds: EbayAppCredentials, body: URLSearchParams, requireRefresh: boolean): Promise<EbayTokenSet> {
+  private async requestToken(
+    creds: EbayAppCredentials,
+    body: URLSearchParams,
+    requireRefresh: boolean,
+    fulfillmentScope = false,
+  ): Promise<EbayTokenSet> {
     const credentials = Buffer.from(`${creds.clientId ?? ''}:${creds.clientSecret ?? ''}`).toString('base64');
     let response: Response;
     try {
@@ -178,6 +201,9 @@ export class EbaySetupClient {
     }
     const parsed = await readBody(response);
     if (!response.ok) {
+      if (fulfillmentScope && isFulfillmentScopeDenial(response.status, parsed)) {
+        throw new EbayFulfillmentScopeError();
+      }
       const rejected = response.status === 401 || oauthError(parsed) === 'invalid_grant';
       throw new EbaySellException(germanEbayHttpError(response.status, parsed), {}, rejected);
     }

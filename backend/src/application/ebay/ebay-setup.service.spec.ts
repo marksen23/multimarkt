@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
+import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
-import { decryptEbayToken } from '../../marketplaces/ebay/ebay-token-cipher';
+import { decryptEbayToken, encryptEbayToken } from '../../marketplaces/ebay/ebay-token-cipher';
 import type { EbayCatalogResult, EbaySetupClient } from '../../marketplaces/ebay/ebay-setup.client';
 import type { EbayCatalog, EbayConnectionRecord } from '../../marketplaces/ebay/ebay-setup.types';
 import { EbaySetupService } from './ebay-setup.service';
@@ -27,6 +28,8 @@ function emptyRecord(): EbayConnectionRecord {
     returnPolicyId: null,
     pickupFulfillmentPolicyId: null,
     merchantLocationKey: null,
+    grantedScopes: null,
+    fulfillmentScope: null,
   };
 }
 
@@ -58,6 +61,8 @@ class MemoryStore extends EbaySetupStore {
       health: 'unknown',
       healthMessage: null,
       healthCheckedAt: null,
+      grantedScopes: null,
+      fulfillmentScope: null,
     };
   }
 
@@ -110,6 +115,7 @@ function serviceFor(options?: { env?: Record<string, string>; catalog?: EbayCata
         options?.catalog ?? { optedIn: true, hint: null, catalog: catalog() },
     ),
     createLocation: jest.fn(async (_env: unknown, _access: string, _draft: { key: string }) => undefined),
+    fulfillmentAccessToken: jest.fn(async () => 'order-access'),
   };
   const ebay = new EbaySetupService(
     { get: (key: string) => values[key] } as unknown as ConfigService,
@@ -150,6 +156,7 @@ describe('EbaySetupService', () => {
     expect(store.row?.refreshTokenCiphertext).not.toContain(DB_REFRESH);
     expect(decryptEbayToken(store.row!.refreshTokenCiphertext!, SECRET)).toBe(DB_REFRESH);
     expect(store.row?.ebayUsername).toBe('verkauf_de');
+    expect(store.row?.fulfillmentScope).toBe('granted');
     expect(client.exchangeCode).toHaveBeenCalledTimes(1);
 
     const again = await ebay.completeCallback({ code: 'auth-code-1', state });
@@ -262,5 +269,22 @@ describe('EbaySetupService', () => {
     await expect(ebay.beginConnect()).resolves.toBeTruthy();
     const missing = serviceFor({ env: { EBAY_RU_NAME: '' } });
     await expect(missing.ebay.beginConnect()).rejects.toThrow(/EBAY_RU_NAME/);
+  });
+
+  it('does not ask eBay for orders when the connected account has no fulfillment scope', async () => {
+    const { ebay, store, client } = serviceFor({ env: { EBAY_REFRESH_TOKEN: '' } });
+    store.row = {
+      ...emptyRecord(),
+      refreshTokenCiphertext: encryptEbayToken(DB_REFRESH, SECRET),
+      fulfillmentScope: null,
+      grantedScopes: null,
+    };
+    await expect(ebay.prepareOrderAccess(false)).resolves.toEqual({ kind: 'missing_scope' });
+    expect(client.fulfillmentAccessToken).not.toHaveBeenCalled();
+
+    client.fulfillmentAccessToken.mockRejectedValueOnce(new EbayFulfillmentScopeError());
+    await expect(ebay.prepareOrderAccess(true)).resolves.toEqual({ kind: 'missing_scope' });
+    expect(client.fulfillmentAccessToken).toHaveBeenCalledTimes(1);
+    expect(store.row?.fulfillmentScope).toBe('missing');
   });
 });

@@ -1,4 +1,5 @@
-import { EBAY_OAUTH_SCOPES, createOauthState, ebayAuthorizeUrl, ebayCallbackUrl, parseEbayTokenResponse, verifyOauthState } from './ebay-oauth';
+import { EBAY_FULFILLMENT_SCOPE } from '../../domain/ebay/fulfillment-scope';
+import { EBAY_ACCOUNT_SCOPES, EBAY_OAUTH_SCOPES, createOauthState, ebayAuthorizeUrl, ebayCallbackUrl, parseEbayTokenResponse, verifyOauthState } from './ebay-oauth';
 
 const SECRET = 'state-signing-secret';
 
@@ -25,6 +26,8 @@ describe('ebay authorize url', () => {
     expect(url.searchParams.get('response_type')).toBe('code');
     expect(url.searchParams.get('state')).toBe('state-1');
     expect(url.searchParams.get('scope')?.split(' ')).toEqual([...EBAY_OAUTH_SCOPES]);
+    expect(EBAY_OAUTH_SCOPES).toContain(EBAY_FULFILLMENT_SCOPE);
+    expect(EBAY_ACCOUNT_SCOPES).not.toContain(EBAY_FULFILLMENT_SCOPE);
     expect(url.toString()).not.toContain('cert-secret');
 
     const sandbox = new URL(
