@@ -1,12 +1,14 @@
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { fulfillmentScopeFromGrants, resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
+import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import {
   ebayValueConfigured,
   readEbaySellEnv,
   type EbaySellEnv,
 } from '../../domain/listing/ebay-sell-readiness';
-import { createOauthState, ebayAuthorizeUrl, ebayCallbackUrl, verifyOauthState } from '../../marketplaces/ebay/ebay-oauth';
+import { createOauthState, EBAY_OAUTH_SCOPES, ebayAuthorizeUrl, ebayCallbackUrl, verifyOauthState } from '../../marketplaces/ebay/ebay-oauth';
 import { EbaySetupClient, type EbayLocationDraft } from '../../marketplaces/ebay/ebay-setup.client';
 import {
   applySelectionPatch,
@@ -119,6 +121,12 @@ export class EbaySetupService {
         health: 'ok',
         healthMessage: null,
         healthCheckedAt: new Date(),
+        grantedScopes: tokens.scope ?? EBAY_OAUTH_SCOPES.join(' '),
+        fulfillmentScope: tokens.scope
+          ? fulfillmentScopeFromGrants(tokens.scope) === 'granted'
+            ? 'granted'
+            : 'missing'
+          : 'granted',
       };
       if (!sameAccount) {
         patch.fulfillmentPolicyId = null;
@@ -384,6 +392,42 @@ export class EbaySetupService {
     return ebayTokenSecret(this.config);
   }
 
+  /**
+   * Zugang für getOrders. Fehlt der Scope, wird eBay nicht gefragt,
+   * außer der Knopf erzwingt einen einzelnen Versuch.
+   */
+  async prepareOrderAccess(force: boolean): Promise<
+    | { kind: 'not_connected' }
+    | { kind: 'missing_scope' }
+    | { kind: 'ready'; accessToken: string; environment: string | null }
+  > {
+    let resolved: ResolvedEbayConfig;
+    try {
+      resolved = await this.resolveDetailed();
+    } catch (error) {
+      this.logger.warn(`eBay-Bestellabruf: ${error instanceof Error ? error.name : 'error'}`);
+      return { kind: 'not_connected' };
+    }
+    if (!this.canCallEbay(resolved)) return { kind: 'not_connected' };
+    const scope = resolveStoredScope(resolved);
+    if (scope === 'missing' && !force) return { kind: 'missing_scope' };
+    try {
+      const accessToken = await this.client.fulfillmentAccessToken(resolved.env);
+      if (scope !== 'granted') await this.rememberFulfillmentScope('granted');
+      return { kind: 'ready', accessToken, environment: resolved.env.environment ?? null };
+    } catch (error) {
+      if (error instanceof EbayFulfillmentScopeError) {
+        await this.rememberFulfillmentScope('missing');
+        return { kind: 'missing_scope' };
+      }
+      throw error;
+    }
+  }
+
+  async rememberFulfillmentScope(state: 'granted' | 'missing'): Promise<void> {
+    await this.store.saveConnection(this.userId(), { fulfillmentScope: state });
+  }
+
   private userId(): string {
     const id = this.config.get<string>('APP_USER_ID')?.trim();
     if (!id) {
@@ -408,6 +452,15 @@ export class EbaySetupService {
       }
     }
   }
+}
+
+function resolveStoredScope(resolved: ResolvedEbayConfig): 'granted' | 'missing' | 'unknown' {
+  if (resolved.connectionSource == null) return 'unknown';
+  return resolveFulfillmentScope({
+    fulfillmentScope: resolved.record?.fulfillmentScope,
+    grantedScopes: resolved.record?.grantedScopes,
+    connectionSource: resolved.connectionSource,
+  });
 }
 
 function blank(value: string | null | undefined): string | null {

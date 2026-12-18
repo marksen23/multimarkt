@@ -1,5 +1,6 @@
 export * from './user.entity';
 export * from './ebay-connection.entity';
+export * from './detected-ebay-sale.entity';
 export * from './ebay-oauth-state.entity';
 export * from './ankauf-search.entity';
 export * from './item.entity';

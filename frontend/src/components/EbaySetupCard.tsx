@@ -15,7 +15,7 @@ import { Button, Card, Field, Icon, Notice, inputClass } from '../ui';
 const KEYS_URL = 'https://developer.ebay.com/my/keys';
 const POLICIES_URL = 'https://www.ebay.de/bp/manage';
 
-type Busy = 'connect' | 'disconnect' | 'save' | 'location' | 'reload' | null;
+type Busy = 'connect' | 'disconnect' | 'save' | 'location' | 'reload' | 'sync' | null;
 
 export function EbaySetupCard({
   setup,
@@ -83,6 +83,24 @@ export function EbaySetupCard({
     try {
       onChange(await systemApi.disconnectEbay());
       setNotice({ tone: 'info', text: 'Die Verbindung in der App ist getrennt.' });
+    } catch (caught) {
+      setNotice({ tone: 'danger', text: messageOf(caught) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function syncOrders() {
+    setBusy('sync');
+    setNotice(null);
+    try {
+      const result = await systemApi.syncEbayOrders();
+      if (result.status === 'missing_scope') {
+        onChange(await systemApi.ebay());
+        setNotice({ tone: 'warning', text: result.message });
+        return;
+      }
+      setNotice({ tone: 'info', text: result.message });
     } catch (caught) {
       setNotice({ tone: 'danger', text: messageOf(caught) });
     } finally {
@@ -176,7 +194,8 @@ export function EbaySetupCard({
         </ol>
       )}
 
-      {notice && <Notice tone={notice.tone === 'info' ? 'info' : 'danger'}>{notice.text}</Notice>}
+      {setup?.fulfillmentScopeNotice && <Notice tone="warning">{setup.fulfillmentScopeNotice}</Notice>}
+      {notice && <Notice tone={notice.tone === 'info' ? 'info' : notice.tone === 'warning' ? 'warning' : 'danger'}>{notice.text}</Notice>}
       {error && <Notice tone="danger">{error}</Notice>}
       {loading && !setup && <p className="text-body text-ink-muted">eBay-Status wird geladen…</p>}
 
@@ -200,7 +219,7 @@ export function EbaySetupCard({
             <p className="text-label font-normal text-ink-faint">
               Die angenommene Weiterleitungsadresse des RuName muss genau{' '}
               <code className="text-ink-muted">{setup.callbackUrl}</code> sein. Erlaubte Scopes: sell.inventory, sell.account,
-              commerce.identity.readonly.
+              commerce.identity.readonly, sell.fulfillment.readonly.
             </p>
             {(!setup.clientIdReady || !setup.clientSecretReady) && (
               <a href={KEYS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label text-accent">
@@ -258,6 +277,11 @@ export function EbaySetupCard({
               {setup.connectionSource === 'database' && (
                 <Button size="sm" variant="secondary" loading={busy === 'disconnect'} onClick={disconnect}>
                   Verbindung trennen
+                </Button>
+              )}
+              {setup.connected && (
+                <Button size="sm" variant="secondary" icon="refresh" loading={busy === 'sync'} onClick={() => void syncOrders()}>
+                  Jetzt abgleichen
                 </Button>
               )}
               {setup.connected && (

@@ -1,3 +1,4 @@
+import { EBAY_FULFILLMENT_SCOPE_NOTICE, resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import { parseEbayErrors } from '../../domain/listing/ebay-api-errors';
 import { ebaySellGaps, ebayValueConfigured, type EbaySellEnv } from '../../domain/listing/ebay-sell-readiness';
@@ -273,6 +274,25 @@ export function buildEbaySetupView(input: {
     autoSelected: input.autoSelected,
     publishReady: gaps.length === 0 && !environmentInvalid,
     publishMissing: gaps.map((gap) => gap.message),
+    ...fulfillmentScopeView(resolved),
+  };
+}
+
+function fulfillmentScopeView(resolved: ResolvedEbayConfig): {
+  fulfillmentScope: 'granted' | 'missing' | 'unknown';
+  fulfillmentScopeNotice: string | null;
+} {
+  if (resolved.connectionSource == null) {
+    return { fulfillmentScope: 'unknown', fulfillmentScopeNotice: null };
+  }
+  const fulfillmentScope = resolveFulfillmentScope({
+    fulfillmentScope: resolved.record?.fulfillmentScope,
+    grantedScopes: resolved.record?.grantedScopes,
+    connectionSource: resolved.connectionSource,
+  });
+  return {
+    fulfillmentScope,
+    fulfillmentScopeNotice: fulfillmentScope === 'missing' ? EBAY_FULFILLMENT_SCOPE_NOTICE : null,
   };
 }
 
@@ -322,5 +342,7 @@ function emptyRecord(userId: string): EbayConnectionRecord {
     returnPolicyId: null,
     pickupFulfillmentPolicyId: null,
     merchantLocationKey: null,
+    grantedScopes: null,
+    fulfillmentScope: null,
   };
 }

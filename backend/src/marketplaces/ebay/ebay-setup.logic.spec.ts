@@ -29,6 +29,8 @@ function record(patch: Partial<EbayConnectionRecord> = {}): EbayConnectionRecord
     returnPolicyId: null,
     pickupFulfillmentPolicyId: null,
     merchantLocationKey: null,
+    grantedScopes: null,
+    fulfillmentScope: null,
     ...patch,
   };
 }

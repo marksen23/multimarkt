@@ -48,6 +48,9 @@ export function SaleCloseoutForm({
   initialProceeds,
   initialPortal,
   initialSoldOn,
+  initialBuyer,
+  initialShipping,
+  initialFee,
   priceByPortal,
   pickupOnly = false,
   purchasePriceEur,
@@ -60,6 +63,9 @@ export function SaleCloseoutForm({
   initialProceeds: number | null;
   initialPortal: string;
   initialSoldOn?: string | null;
+  initialBuyer?: string | null;
+  initialShipping?: number | null;
+  initialFee?: number | null;
   priceByPortal?: Record<string, number>;
   pickupOnly?: boolean;
   purchasePriceEur: number | null;
@@ -74,12 +80,12 @@ export function SaleCloseoutForm({
   const [proceedsTouched, setProceedsTouched] = useState(false);
   const [portal, setPortal] = useState(initialPortal || 'Kleinanzeigen');
   const [soldOn, setSoldOn] = useState(initialSoldOn || todayIso());
-  const [fee, setFee] = useState('');
-  const [feeTouched, setFeeTouched] = useState(false);
-  const [shipping, setShipping] = useState('');
-  const [shippingTouched, setShippingTouched] = useState(false);
+  const [fee, setFee] = useState(initialFee == null ? '' : String(initialFee));
+  const [feeTouched, setFeeTouched] = useState(initialFee != null);
+  const [shipping, setShipping] = useState(initialShipping == null ? '' : String(initialShipping));
+  const [shippingTouched, setShippingTouched] = useState(initialShipping != null);
   const [paymentMethod, setPaymentMethod] = useState('');
-  const [buyer, setBuyer] = useState('');
+  const [buyer, setBuyer] = useState(initialBuyer ?? '');
   const [notes, setNotes] = useState('');
 
   const suggestedProceeds = priceByPortal?.[portal];

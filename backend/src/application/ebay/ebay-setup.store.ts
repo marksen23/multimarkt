@@ -52,6 +52,8 @@ export class TypeOrmEbaySetupStore extends EbaySetupStore {
       health: 'unknown',
       healthMessage: null,
       healthCheckedAt: null,
+      grantedScopes: null,
+      fulfillmentScope: null,
     });
   }
 
@@ -98,5 +100,7 @@ function toRecord(row: EbayConnectionEntity): EbayConnectionRecord {
     returnPolicyId: row.returnPolicyId,
     pickupFulfillmentPolicyId: row.pickupFulfillmentPolicyId,
     merchantLocationKey: row.merchantLocationKey,
+    grantedScopes: row.grantedScopes,
+    fulfillmentScope: row.fulfillmentScope,
   };
 }

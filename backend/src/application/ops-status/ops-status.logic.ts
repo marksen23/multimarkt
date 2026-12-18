@@ -1,3 +1,5 @@
+import { EBAY_FULFILLMENT_SCOPE_NOTICE } from '../../domain/ebay/fulfillment-scope';
+import { readEbayOrderSyncSettings } from '../../domain/ebay/order-sync-settings';
 import { readBackupSettings } from '../backup/backup-settings';
 
 export type OpsSeverity = 'info' | 'warn' | 'error';
@@ -49,6 +51,7 @@ export interface EbayFacts {
   refreshExpiresAt: string | null;
   accessExpiresAt: string | null;
   accessRemainingMs: number | null;
+  fulfillmentScope: 'granted' | 'missing' | 'unknown';
 }
 
 export type DiskKind = 'local' | 's3' | 'none';
@@ -161,6 +164,7 @@ export function configuredIntervalMs(key: string, env: NodeJS.ProcessEnv): numbe
   if (key === 'backup') return minimumCronIntervalMs(readBackupSettings(env).cron);
   if (key === 'price-markdown') return positiveMs(env.MARKDOWN_TICK_MS, 60 * 60 * 1000, 60_000);
   if (key === 'sale-conflict-sweep') return positiveMs(env.SALE_CONFLICT_SWEEP_INTERVAL_MS, 5 * 60 * 1000, 1_000);
+  if (key === 'ebay-order-sync') return readEbayOrderSyncSettings(env).enabled ? readEbayOrderSyncSettings(env).intervalMs : null;
   return null;
 }
 
@@ -333,6 +337,13 @@ function ebayWarnings(facts: OpsFacts, thresholds: OpsThresholds): OpsWarning[] 
       severity: 'info',
       message:
         'Das eBay-Refresh-Token kommt aus der Umgebung. Ein Ablaufdatum speichert die App nur nach dem Verbinden in der Einrichtung.',
+    });
+  }
+  if (ebay.fulfillmentScope === 'missing') {
+    warnings.push({
+      code: 'ebay.fulfillment_scope',
+      severity: 'warn',
+      message: EBAY_FULFILLMENT_SCOPE_NOTICE,
     });
   }
   return warnings;

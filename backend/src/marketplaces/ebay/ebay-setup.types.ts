@@ -15,6 +15,8 @@ export interface EbayConnectionRecord {
   returnPolicyId: string | null;
   pickupFulfillmentPolicyId: string | null;
   merchantLocationKey: string | null;
+  grantedScopes: string | null;
+  fulfillmentScope: 'granted' | 'missing' | null;
 }
 
 export interface EbayPolicyOption {
@@ -93,4 +95,8 @@ export interface EbaySetupView {
   autoSelected: Array<keyof EbaySelection>;
   publishReady: boolean;
   publishMissing: string[];
+  /** granted, missing oder unknown. unknown heißt: noch nicht geprüft. */
+  fulfillmentScope: 'granted' | 'missing' | 'unknown';
+  /** Deutscher Hinweis, nur wenn der Bestellabruf fehlt. */
+  fulfillmentScopeNotice: string | null;
 }

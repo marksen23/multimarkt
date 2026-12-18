@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import { EbaySellEnv } from '../../domain/listing/ebay-sell-readiness';
 import { EbaySetupClient } from './ebay-setup.client';
@@ -220,6 +221,27 @@ describe('EbaySetupClient', () => {
     expect(JSON.stringify(calls[0].init.headers)).toContain('Bearer user-access');
     expect(JSON.stringify(calls[0].init.headers)).toContain('EBAY_DE');
     expect(JSON.stringify(calls)).not.toContain('stored-refresh-secret');
+  });
+
+  it('asks for the order scope on its own and does not put it on the listing token', async () => {
+    const bodies: string[] = [];
+    const fetchMock = jest.fn(async (url: URL | string, init?: RequestInit) => {
+      bodies.push(String(init?.body ?? ''));
+      if (String(init?.body ?? '').includes('sell.fulfillment')) {
+        return jsonResponse(400, { error: 'invalid_scope', error_description: 'v^1.1#stored-refresh-secret' });
+      }
+      return jsonResponse(200, { access_token: 'listing-access', expires_in: 7200 });
+    });
+    const client = clientWith(fetchMock);
+    await expect(client.userAccessToken(env)).resolves.toBe('listing-access');
+    expect(bodies[0]).not.toContain('sell.fulfillment');
+    try {
+      await client.fulfillmentAccessToken(env);
+      throw new Error('expected a scope error');
+    } catch (error) {
+      expect(error).toBeInstanceOf(EbayFulfillmentScopeError);
+      expect((error as Error).message).not.toContain('stored-refresh-secret');
+    }
   });
 
   it('starts under Nest without a fetch provider', async () => {

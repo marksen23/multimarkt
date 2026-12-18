@@ -6,6 +6,7 @@ import { SaleConflictWorkerModule } from './application/sale-conflict/sale-confl
 import { MarkdownWorkerModule } from './application/markdown/markdown-worker.module';
 import { PhotoEnhancementWorkerModule } from './application/photo-enhancement/photo-enhancement-worker.module';
 import { BackupWorkerModule } from './application/backup/backup-worker.module';
+import { EbayOrderSyncWorkerModule } from './application/ebay-orders/ebay-order-sync-worker.module';
 
 /**
  * Root-Modul für den Render "Background Worker" Service (BullMQ-Consumer).
@@ -23,6 +24,7 @@ import { BackupWorkerModule } from './application/backup/backup-worker.module';
     MarkdownWorkerModule,
     PhotoEnhancementWorkerModule,
     BackupWorkerModule,
+    EbayOrderSyncWorkerModule,
   ],
 })
 export class WorkerModule {}

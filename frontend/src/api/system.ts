@@ -1,5 +1,42 @@
 import { api } from './client';
 import type { EbaySelection, EbaySetupView, IntegrationStatus } from './types';
+import type { SaleCloseoutDraft } from '../margin/sale-closeout';
+
+export interface DetectedSale {
+  id: string;
+  status: 'pending' | 'confirmed' | 'dismissed' | 'unmatched';
+  itemId: string | null;
+  itemTitle: string | null;
+  projectionId: string | null;
+  ebayOrderId: string;
+  ebayLineItemId: string;
+  salePriceEur: number;
+  shippingEur: number | null;
+  paidEur: number | null;
+  currency: string;
+  soldAt: string;
+  soldOn: string;
+  buyer: string | null;
+  title: string | null;
+  sku: string | null;
+  listingId: string | null;
+}
+
+export interface DetectedSales {
+  pending: DetectedSale[];
+  unmatched: DetectedSale[];
+}
+
+export interface EbayOrderSyncResult {
+  status: 'synced' | 'not_connected' | 'missing_scope';
+  message: string;
+  created: number;
+  matched: number;
+  unmatched: number;
+  skipped: number;
+}
+
+export type ConfirmDetectedSale = Partial<SaleCloseoutDraft>;
 
 export interface EbayLocationInput {
   name: string;
@@ -88,6 +125,11 @@ export const systemApi = {
   saveEbaySelection: (body: EbaySelection) => api.patch<EbaySetupView>('/system/ebay/selection', body),
   createEbayLocation: (body: EbayLocationInput) => api.post<EbaySetupView>('/system/ebay/location', body),
   opsStatus: () => api.get<OpsStatus>('/system/status'),
+  ebayOrders: () => api.get<DetectedSales>('/system/ebay/orders'),
+  syncEbayOrders: () => api.post<EbayOrderSyncResult>('/system/ebay/orders/sync', {}),
+  confirmDetectedSale: (id: string, body?: ConfirmDetectedSale) =>
+    api.post<{ outcome: string; itemId: string | null }>(`/system/ebay/orders/${id}/confirm`, body ?? {}),
+  dismissDetectedSale: (id: string) => api.post<DetectedSale>(`/system/ebay/orders/${id}/dismiss`, {}),
   backup: () => api.get<BackupStatus>('/system/backup'),
   startBackup: () => api.post<{ message: string }>('/system/backup', {}),
 };

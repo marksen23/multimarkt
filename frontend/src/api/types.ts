@@ -398,6 +398,8 @@ export interface EbaySetupView {
   autoSelected: Array<keyof EbaySelection>;
   publishReady: boolean;
   publishMissing: string[];
+  fulfillmentScope: 'granted' | 'missing' | 'unknown';
+  fulfillmentScopeNotice: string | null;
 }
 
 export type ListingChannel = 'KLEINANZEIGEN' | 'EBAY' | 'VINTED';
