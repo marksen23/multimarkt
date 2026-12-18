@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { offerSyncFields } from '../../domain/ebay/offer-sync';
 import { CanonicalListingEntity, MarketplaceProjectionEntity } from '../../infrastructure/database/entities';
 import { shouldCallMarketplaceDelist } from './marketplace-publishing.service';
 
@@ -17,6 +18,9 @@ export interface ListingSummary {
     descriptionText: string | null;
     suggestedPrice: number | null;
     canEndViaApi: boolean;
+    externalStatus: string | null;
+    lastSyncedAt: string | null;
+    priceAdjusted: boolean;
   }[];
 }
 
@@ -82,6 +86,7 @@ export class ListingSummaryService {
             descriptionText: p.descriptionText,
             suggestedPrice: p.suggestedPrice,
             canEndViaApi: shouldCallMarketplaceDelist(p.marketplaceId, p.externalPlatformId, p.publishMeta),
+            ...offerSyncFields(p),
           })),
       };
       result.set(ownerId, [...(result.get(ownerId) ?? []), summary]);

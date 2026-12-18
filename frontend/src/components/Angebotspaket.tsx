@@ -22,6 +22,7 @@ import type {
   SalesGoal,
   SecondhandMarketplace,
 } from '../api/types';
+import { ebayOfferSyncLine } from '../lib/ebay-offer-sync';
 import { shippingPortalsAllowed, toLogisticsProfile } from '../logistics/profile';
 import { useToast } from './Toast';
 import { ActionBar, Button, Card, Field, Icon, Notice, PhaseBadge, SectionLabel, SegmentIndicator, Sheet, Spinner, inputClass, useSegmentIndicator } from '../ui';
@@ -44,6 +45,21 @@ interface CardState {
   status: ProjectionLifecycleState;
   externalPlatformId: string | null;
   canEndViaApi: boolean;
+  externalStatus: string | null;
+  lastSyncedAt: string | null;
+  priceAdjusted: boolean;
+}
+
+function syncFields(source: {
+  externalStatus?: string | null;
+  lastSyncedAt?: string | null;
+  priceAdjusted?: boolean;
+}): Pick<CardState, 'externalStatus' | 'lastSyncedAt' | 'priceAdjusted'> {
+  return {
+    externalStatus: source.externalStatus ?? null,
+    lastSyncedAt: source.lastSyncedAt ?? null,
+    priceAdjusted: source.priceAdjusted === true,
+  };
 }
 
 function ebayItemUrl(id: string | null | undefined): string | null {
@@ -122,6 +138,7 @@ function cardStates(pack: ChannelPackage): Partial<Record<ListingChannel, CardSt
         status: card.status,
         externalPlatformId: card.externalPlatformId ?? null,
         canEndViaApi: card.canEndViaApi ?? false,
+        ...syncFields(card),
       };
     }
   }
@@ -233,13 +250,17 @@ export function Angebotspaket({
           projection &&
           (projection.status !== card.status ||
             (projection.externalPlatformId ?? null) !== card.externalPlatformId ||
-            (projection.canEndViaApi ?? false) !== card.canEndViaApi)
+            (projection.canEndViaApi ?? false) !== card.canEndViaApi ||
+            (projection.externalStatus ?? null) !== card.externalStatus ||
+            (projection.lastSyncedAt ?? null) !== card.lastSyncedAt ||
+            (projection.priceAdjusted === true) !== card.priceAdjusted)
         ) {
           next[market] = {
             ...card,
             status: projection.status,
             externalPlatformId: projection.externalPlatformId,
             canEndViaApi: projection.canEndViaApi ?? false,
+            ...syncFields(projection),
           };
           changed = true;
         }
@@ -451,6 +472,7 @@ export function Angebotspaket({
         status: projection.status,
         externalPlatformId: projection.externalPlatformId,
         canEndViaApi: projection.canEndViaApi ?? prev[market]?.canEndViaApi ?? false,
+        ...syncFields(projection),
       },
     }));
 
@@ -743,6 +765,9 @@ export function Angebotspaket({
                   disabled: cardBusy !== null || cardsLoading,
                   createsListing: !hasListing,
                   canEndViaApi: cards[market]?.canEndViaApi ?? false,
+                  externalStatus: cards[market]?.externalStatus ?? null,
+                  lastSyncedAt: cards[market]?.lastSyncedAt ?? null,
+                  priceAdjusted: cards[market]?.priceAdjusted === true,
                   onMarkCopied: () => void markCopied(market),
                   onConfirmOnline: () => void confirmOnline(market),
                   onConfirmPublished: () => void confirmPublished(market),
@@ -979,6 +1004,9 @@ interface ChannelCardControls {
   /** Bereiter Artikel ohne Listing: der erste Schritt legt das Listing an. */
   createsListing: boolean;
   canEndViaApi: boolean;
+  externalStatus: string | null;
+  lastSyncedAt: string | null;
+  priceAdjusted: boolean;
   onMarkCopied: () => void;
   onConfirmOnline: () => void;
   onConfirmPublished: () => void;
@@ -1031,6 +1059,16 @@ function PortalCard({
   const quality = draft.quality;
   const hasQualityIssues = (quality?.issues.length ?? 0) > 0 || (quality?.attributeCoverage.some((a) => !a.mentioned) ?? false);
 
+  const syncLine =
+    rec.marketplace === 'EBAY'
+      ? ebayOfferSyncLine({
+          marketplaceId: 'EBAY',
+          externalStatus: channel?.externalStatus,
+          lastSyncedAt: channel?.lastSyncedAt,
+          priceAdjusted: channel?.priceAdjusted,
+        })
+      : null;
+
   const copyAll = () => {
     const parts = [draft.title];
     if (parsePrice(price) !== null) parts.push(`Preis: ${price} €`);
@@ -1067,6 +1105,7 @@ function PortalCard({
         </div>
       ) : (
         <div className="p-4 space-y-4">
+          {syncLine && <p className="text-label font-normal text-ink-muted">{syncLine}</p>}
           {channel?.status === 'CANCEL_PENDING' && (
             <Notice tone="warning">
               Auf einem anderen Portal verkauft.{' '}

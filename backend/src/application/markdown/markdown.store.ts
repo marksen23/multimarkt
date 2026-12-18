@@ -14,6 +14,7 @@ import {
   MarkdownStatus,
   marketplaceLabel,
   planConfirm,
+  projectionStillOnline,
 } from '../../domain/pricing/markdown-plan';
 import { roundMoney } from '../../domain/pricing/expected-margin';
 import {
@@ -420,7 +421,7 @@ export class TypeOrmMarkdownStore implements MarkdownStore {
     const tasks = await this.manager.find(MarkdownTaskEntity, { where: { itemId, status: 'OPEN' } });
     const photoCount = await this.manager.count(ItemPhotoEntity, { where: { itemId } });
     const onlineSince = projections.reduce<Date | null>((earliest, projection) => {
-      if (projection.status !== 'ONLINE' || !projection.onlineSince) return earliest;
+      if (!projectionStillOnline(projection) || !projection.onlineSince) return earliest;
       if (!earliest || projection.onlineSince < earliest) return projection.onlineSince;
       return earliest;
     }, null);
@@ -443,6 +444,7 @@ export class TypeOrmMarkdownStore implements MarkdownStore {
         externalPlatformId: projection.externalPlatformId,
         publishMeta: projection.publishMeta ?? {},
         onlineSince: projection.onlineSince,
+        externalStatus: projection.externalStatus ?? null,
       })),
       openTasks: tasks.map((task) => ({
         id: task.id,
@@ -470,7 +472,7 @@ export class TypeOrmMarkdownStore implements MarkdownStore {
     });
     const online = new Set(
       projections
-        .filter((projection) => projection.status === 'ONLINE')
+        .filter((projection) => projectionStillOnline(projection))
         .map((projection) => projection.canonicalListingId),
     );
     const chosen = listings.find((listing) => online.has(listing.id)) ?? listings[0];

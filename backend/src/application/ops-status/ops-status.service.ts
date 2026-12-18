@@ -7,8 +7,10 @@ import { BackupRunEntity } from '../../infrastructure/database/entities/backup-r
 import { EbayConnectionEntity } from '../../infrastructure/database/entities/ebay-connection.entity';
 import { JobRunEntity } from '../../infrastructure/database/entities/job-run.entity';
 import { resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
+import { readEbayOfferSyncSettings } from '../../domain/ebay/offer-sync';
 import { readEbayOrderSyncSettings } from '../../domain/ebay/order-sync-settings';
-import { BACKUP_QUEUE, EBAY_ORDER_SYNC_QUEUE, PRICE_MARKDOWN_QUEUE, SALE_CONFLICT_EVALUATION_QUEUE } from '../../infrastructure/queue/queue-names';
+import { BACKUP_QUEUE, EBAY_OFFER_SYNC_QUEUE, EBAY_ORDER_SYNC_QUEUE, PRICE_MARKDOWN_QUEUE, SALE_CONFLICT_EVALUATION_QUEUE } from '../../infrastructure/queue/queue-names';
+import { EBAY_OFFER_SYNC_SCHEDULER_ID } from '../ebay-offers/ebay-offer-sync.scheduler';
 import { EBAY_ORDER_SYNC_SCHEDULER_ID } from '../ebay-orders/ebay-order-sync.scheduler';
 import { ebayValueConfigured } from '../../domain/listing/ebay-sell-readiness';
 import { BACKUP_SCHEDULER_ID } from '../backup/backup-scheduler.service';
@@ -43,6 +45,7 @@ const SCHEDULED_JOBS: readonly ScheduledJobDef[] = [
   { key: 'price-markdown', label: 'Preissenkung', schedulerId: PRICE_MARKDOWN_SCHEDULER_ID },
   { key: 'sale-conflict-sweep', label: 'Verkaufsabgleich', schedulerId: SALE_CONFLICT_SWEEP_SCHEDULER_ID },
   { key: 'ebay-order-sync', label: 'eBay-Bestellabgleich', schedulerId: EBAY_ORDER_SYNC_SCHEDULER_ID },
+  { key: 'ebay-offer-sync', label: 'eBay-Angebotsabgleich', schedulerId: EBAY_OFFER_SYNC_SCHEDULER_ID },
 ];
 
 const UNKNOWN_EBAY: EbayFacts = {
@@ -74,6 +77,7 @@ export class OpsStatusService {
     @InjectQueue(PRICE_MARKDOWN_QUEUE) private readonly markdownQueue: Queue,
     @InjectQueue(SALE_CONFLICT_EVALUATION_QUEUE) private readonly saleQueue: Queue,
     @InjectQueue(EBAY_ORDER_SYNC_QUEUE) private readonly ebayOrderQueue: Queue,
+    @InjectQueue(EBAY_OFFER_SYNC_QUEUE) private readonly ebayOfferQueue: Queue,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
@@ -124,8 +128,7 @@ export class OpsStatusService {
   }
 
   private async oneJob(def: ScheduledJobDef, settings: BackupSettings, now: Date): Promise<JobFacts> {
-    const enabled =
-      def.key === 'backup' ? settings.enabled : def.key === 'ebay-order-sync' ? readEbayOrderSyncSettings(process.env).enabled : true;
+    const enabled = this.jobEnabled(def.key, settings);
     const [history, schedule] = await Promise.all([
       this.history(def.key, now),
       this.scheduler(this.queueFor(def.key), def.schedulerId),
@@ -325,10 +328,18 @@ export class OpsStatusService {
     }
   }
 
+  private jobEnabled(key: string, settings: BackupSettings): boolean {
+    if (key === 'backup') return settings.enabled;
+    if (key === 'ebay-order-sync') return readEbayOrderSyncSettings(process.env).enabled;
+    if (key === 'ebay-offer-sync') return readEbayOfferSyncSettings(process.env).enabled;
+    return true;
+  }
+
   private queueFor(key: string): Queue {
     if (key === 'backup') return this.backupQueue;
     if (key === 'price-markdown') return this.markdownQueue;
     if (key === 'ebay-order-sync') return this.ebayOrderQueue;
+    if (key === 'ebay-offer-sync') return this.ebayOfferQueue;
     return this.saleQueue;
   }
 

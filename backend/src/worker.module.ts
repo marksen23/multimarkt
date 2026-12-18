@@ -7,6 +7,7 @@ import { MarkdownWorkerModule } from './application/markdown/markdown-worker.mod
 import { PhotoEnhancementWorkerModule } from './application/photo-enhancement/photo-enhancement-worker.module';
 import { BackupWorkerModule } from './application/backup/backup-worker.module';
 import { EbayOrderSyncWorkerModule } from './application/ebay-orders/ebay-order-sync-worker.module';
+import { EbayOfferSyncWorkerModule } from './application/ebay-offers/ebay-offer-sync-worker.module';
 
 /**
  * Root-Modul für den Render "Background Worker" Service (BullMQ-Consumer).
@@ -25,6 +26,7 @@ import { EbayOrderSyncWorkerModule } from './application/ebay-orders/ebay-order-
     PhotoEnhancementWorkerModule,
     BackupWorkerModule,
     EbayOrderSyncWorkerModule,
+    EbayOfferSyncWorkerModule,
   ],
 })
 export class WorkerModule {}

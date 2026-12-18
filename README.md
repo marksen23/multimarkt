@@ -112,7 +112,7 @@ npm run backup:restore -- /pfad/zur/resaleos-YYYYMMDDTHHMMSSZ.tar.gz
 
 Oben auf **Einrichtung** steht, ob die App gesund ist. Dieselbe Auskunft liefert `GET /api/system/status`, mit demselben Zugang wie die anderen System-Routen. Die Antwort enthält die Zahlen und eine Liste `warnings`. Jeder Eintrag hat `info`, `warn` oder `error`. Ein einzelner kaputter Check wirft den Endpunkt nicht um. In der Navigation und über dem Seiteninhalt liegt ein Hinweis, sobald mindestens eine Warnung oder ein Fehler in der Liste steht. `info` zählt dort nicht mit.
 
-Geplante Jobs sind die nächtliche Sicherung, die stündliche Preissenkung, der Verkaufsabgleich (Standard alle fünf Minuten) und der eBay-Bestellabgleich (Standard alle 15 Minuten). Für jeden steht da, wann er zuletzt erfolgreich war, wann er zuletzt fehlgeschlagen ist, der Fehlertext und der nächste geplante Lauf. Die Sicherung liest die Tabelle `backup_runs`. Die anderen Läufe schreibt die Migration `AddJobRuns` nach `job_runs`. Foto-Verbesserung und einzelne Verkaufsauswertungen haben keinen Zeitplan und fehlen hier.
+Geplante Jobs sind die nächtliche Sicherung, die stündliche Preissenkung, der Verkaufsabgleich (Standard alle fünf Minuten), der eBay-Bestellabgleich (Standard alle 15 Minuten) und der eBay-Angebotsabgleich (Standard alle 30 Minuten). Für jeden steht da, wann er zuletzt erfolgreich war, wann er zuletzt fehlgeschlagen ist, der Fehlertext und der nächste geplante Lauf. Die Sicherung liest die Tabelle `backup_runs`. Die anderen Läufe schreibt die Migration `AddJobRuns` nach `job_runs`. Foto-Verbesserung und einzelne Verkaufsauswertungen haben keinen Zeitplan und fehlen hier.
 
 Eine Warnung oder ein Fehler kommt, wenn der letzte Lauf fehlgeschlagen ist, wenn der letzte Erfolg älter ist als erlaubt, oder wenn der Zeitplan in Redis fehlt, obwohl er an sein soll. Erlaubt ist das Intervall mal `(1 + STATUS_JOB_GRACE_RATIO)`. Der Zuschlag ist standardmäßig `0,25`, also 25 Prozent. Bei der Sicherung gilt höchstens `STATUS_BACKUP_MAX_AGE_HOURS` (Standard 26), solange der Cron-Abstand höchstens einen Tag ist. Ist der Abstand länger, gilt der Abstand plus die Stunden, die der Standard über 24 Stunden liegt. Bei 26 sind das zwei Stunden. Ein wöchentlicher Cron bleibt damit still, eine verpasste Nacht nicht.
 
@@ -144,3 +144,18 @@ Keine dieser Variablen ist Pflicht. `false`, `0`, `off` oder `no` schaltet nur d
 | `EBAY_ORDER_SYNC_INTERVAL_MS` | `900000` | Abstand, 1 Minute bis 24 Stunden |
 | `EBAY_ORDER_SYNC_LOOKBACK_HOURS` | `48` | Fenster über `lastmodifieddate`, 1 bis 720 Stunden |
 | `EBAY_ORDER_SYNC_OVERLAP_MINUTES` | `60` | Zuschlag auf das Fenster, damit nichts zwischen zwei Läufen fehlt |
+
+### eBay-Angebotsabgleich
+
+Ist eBay verbunden, liest die App alle 30 Minuten den Zustand der eigenen Angebote auf ebay.de (Sell Inventory, `getOffer` und bei einer gelöschten Angebots-ID `getOffers` über die SKU). Dafür reicht der Scope `sell.inventory`, den die Verbindung zum Einstellen schon hat. Ein neues Scope ist nicht nötig.
+
+Ein Angebot, das bei eBay beendet, zurückgezogen, nicht mehr vorrätig oder gelöscht ist, wird in der App als beendet markiert. Der Artikel bleibt liegen. Es entsteht kein Verkauf: Verkäufe schreibt der Bestellabgleich. Die automatische Preissenkung lässt diese Angebote aus. Weicht der Preis auf eBay ab, übernimmt die App ihn als Verkaufspreis und senkt danach von diesem Preis aus. Am Artikel, in der Bestandsliste und auf der Angebotskarte stehen der letzte Abgleich und, falls etwas abwich, „beendet“, „nicht mehr vorrätig“, „zurückgezogen“ oder „Preis von eBay übernommen“.
+
+Auf **Einrichtung** steht **Angebote jetzt abgleichen**, neben **Jetzt abgleichen**. Ohne eBay-Verbindung tut der Lauf nichts und gilt als Erfolg. Ein einzelnes gelöschtes Angebot (404) beendet nur diese Karte und bricht den Lauf nicht ab.
+
+Keine dieser Variablen ist Pflicht. `false`, `0`, `off` oder `no` schaltet nur den Zeitplan aus. Der Knopf bleibt.
+
+| Variable | Standard | Bedeutung |
+| --- | --- | --- |
+| `EBAY_OFFER_SYNC_ENABLED` | an | Zeitplan aus, wenn `false`, `0`, `off` oder `no` |
+| `EBAY_OFFER_SYNC_INTERVAL_MS` | `1800000` | Abstand, 1 Minute bis 24 Stunden |

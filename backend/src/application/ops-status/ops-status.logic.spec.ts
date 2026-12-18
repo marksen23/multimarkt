@@ -406,6 +406,9 @@ describe('ops status warnings', () => {
     expect(configuredIntervalMs('backup', { BACKUP_CRON: '0 3 * * *' })).toBe(DAY);
     expect(configuredIntervalMs('ebay-order-sync', {})).toBe(15 * 60 * 1000);
     expect(configuredIntervalMs('ebay-order-sync', { EBAY_ORDER_SYNC_ENABLED: 'off' })).toBeNull();
+    expect(configuredIntervalMs('ebay-offer-sync', {})).toBe(30 * 60 * 1000);
+    expect(configuredIntervalMs('ebay-offer-sync', { EBAY_OFFER_SYNC_ENABLED: 'off' })).toBeNull();
+    expect(configuredIntervalMs('ebay-offer-sync', { EBAY_OFFER_SYNC_INTERVAL_MS: '120000' })).toBe(120_000);
   });
 
   it('warns when eBay orders cannot be read and when the order sync failed', () => {

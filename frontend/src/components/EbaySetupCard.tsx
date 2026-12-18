@@ -15,7 +15,7 @@ import { Button, Card, Field, Icon, Notice, inputClass } from '../ui';
 const KEYS_URL = 'https://developer.ebay.com/my/keys';
 const POLICIES_URL = 'https://www.ebay.de/bp/manage';
 
-type Busy = 'connect' | 'disconnect' | 'save' | 'location' | 'reload' | 'sync' | null;
+type Busy = 'connect' | 'disconnect' | 'save' | 'location' | 'reload' | 'sync' | 'offers' | null;
 
 export function EbaySetupCard({
   setup,
@@ -101,6 +101,19 @@ export function EbaySetupCard({
         return;
       }
       setNotice({ tone: 'info', text: result.message });
+    } catch (caught) {
+      setNotice({ tone: 'danger', text: messageOf(caught) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function syncOffers() {
+    setBusy('offers');
+    setNotice(null);
+    try {
+      const result = await systemApi.syncEbayOffers();
+      setNotice({ tone: result.status === 'not_connected' ? 'warning' : 'info', text: result.message });
     } catch (caught) {
       setNotice({ tone: 'danger', text: messageOf(caught) });
     } finally {
@@ -285,9 +298,19 @@ export function EbaySetupCard({
                 </Button>
               )}
               {setup.connected && (
+                <Button size="sm" variant="secondary" icon="refresh" loading={busy === 'offers'} onClick={() => void syncOffers()}>
+                  Angebote jetzt abgleichen
+                </Button>
+              )}
+              {setup.connected && (
                 <Button size="sm" variant="ghost" icon="refresh" loading={busy === 'reload'} onClick={reload}>
                   Neu laden
                 </Button>
+              )}
+              {setup.connected && (
+                <p className="basis-full text-label font-normal text-ink-muted">
+                  Angebote jetzt abgleichen übernimmt Preise von ebay.de und markiert beendete Anzeigen. Der Artikel bleibt.
+                </p>
               )}
             </div>
           </div>

@@ -32,6 +32,17 @@ describe('channelChips', () => {
       'Vinted:Entwurf',
     ]);
   });
+
+  it('shows an ended or price-adjusted eBay offer instead of the raw status', () => {
+    const listings = [listing([{ marketplaceId: 'EBAY', status: 'CANCELLED' }])];
+    listings[0].projections[0].externalStatus = 'NOT_FOUND';
+    expect(channelChips(listings).map((chip) => chip.statusLabel)).toEqual(['Beendet']);
+
+    const priced = [listing([{ marketplaceId: 'EBAY', status: 'ONLINE' }])];
+    priced[0].projections[0].externalStatus = 'ACTIVE';
+    priced[0].projections[0].priceAdjusted = true;
+    expect(channelChips(priced).map((chip) => chip.statusLabel)).toEqual(['Preis angepasst']);
+  });
 });
 
 describe('matchesChannelFilter', () => {

@@ -393,6 +393,21 @@ export class EbaySetupService {
   }
 
   /**
+   * Zugang für getOffer. sell.inventory steckt schon im Token der Verbindung.
+   * Ohne Konto wird eBay nicht gefragt und nichts geworfen.
+   */
+  async prepareInventoryAccess(): Promise<{ kind: 'not_connected' } | { kind: 'ready'; env: EbaySellEnv }> {
+    try {
+      const resolved = await this.resolveDetailed();
+      if (!this.canCallEbay(resolved)) return { kind: 'not_connected' };
+      return { kind: 'ready', env: resolved.env };
+    } catch (error) {
+      this.logger.warn(`eBay-Angebotsabgleich: ${error instanceof Error ? error.name : 'error'}`);
+      return { kind: 'not_connected' };
+    }
+  }
+
+  /**
    * Zugang für getOrders. Fehlt der Scope, wird eBay nicht gefragt,
    * außer der Knopf erzwingt einen einzelnen Versuch.
    */

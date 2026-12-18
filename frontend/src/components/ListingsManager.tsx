@@ -3,6 +3,7 @@ import { listingsApi } from '../api/listings';
 import type { ListingSummary } from '../api/types';
 import { portalLabel } from '../margin/sale-closeout';
 import { Button, Card, PhaseBadge } from '../ui';
+import { ebayOfferSyncLine } from '../lib/ebay-offer-sync';
 import { formatEuro } from '../lib/format';
 import { SaleCloseoutForm } from './SaleCloseoutForm';
 
@@ -86,7 +87,9 @@ function ListingCard({
         )}
       </div>
       <div className="space-y-2">
-        {listing.projections.map((p) => (
+        {listing.projections.map((p) => {
+          const syncLine = ebayOfferSyncLine({ ...p, marketplaceId: p.marketplaceId });
+          return (
           <div key={p.id} className="bg-surface-hover rounded-control p-3 space-y-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
@@ -176,6 +179,7 @@ function ListingCard({
                 )}
               </div>
             </div>
+            {syncLine && <p className="text-label font-normal text-ink-muted">{syncLine}</p>}
             {reportingSoldFor === p.id && (
               <SaleCloseoutForm
                 initialProceeds={p.suggestedPrice ?? listing.sellingPrice}
@@ -191,7 +195,8 @@ function ListingCard({
               />
             )}
           </div>
-        ))}
+          );
+        })}
         {!listing.projections.some((p) => p.marketplaceId === MARKETPLACE) && (
           <Button size="sm" variant="secondary" icon="plus" disabled={busy} onClick={() => void run(() => listingsApi.create(listing.id, MARKETPLACE))}>
             Kleinanzeigen verfolgen

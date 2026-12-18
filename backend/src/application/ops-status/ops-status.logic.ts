@@ -1,4 +1,5 @@
 import { EBAY_FULFILLMENT_SCOPE_NOTICE } from '../../domain/ebay/fulfillment-scope';
+import { readEbayOfferSyncSettings } from '../../domain/ebay/offer-sync';
 import { readEbayOrderSyncSettings } from '../../domain/ebay/order-sync-settings';
 import { readBackupSettings } from '../backup/backup-settings';
 
@@ -165,6 +166,7 @@ export function configuredIntervalMs(key: string, env: NodeJS.ProcessEnv): numbe
   if (key === 'price-markdown') return positiveMs(env.MARKDOWN_TICK_MS, 60 * 60 * 1000, 60_000);
   if (key === 'sale-conflict-sweep') return positiveMs(env.SALE_CONFLICT_SWEEP_INTERVAL_MS, 5 * 60 * 1000, 1_000);
   if (key === 'ebay-order-sync') return readEbayOrderSyncSettings(env).enabled ? readEbayOrderSyncSettings(env).intervalMs : null;
+  if (key === 'ebay-offer-sync') return readEbayOfferSyncSettings(env).enabled ? readEbayOfferSyncSettings(env).intervalMs : null;
   return null;
 }
 

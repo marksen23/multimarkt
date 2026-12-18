@@ -78,6 +78,21 @@ export class MarketplaceProjectionEntity {
   @Column({ name: 'online_since', type: 'timestamptz', nullable: true })
   onlineSince: Date | null;
 
+  /**
+   * Letzter Stand bei eBay: ACTIVE, ENDED, OUT_OF_STOCK, UNPUBLISHED, NOT_FOUND.
+   * Leer, solange der Angebotsabgleich die Karte noch nicht gesehen hat.
+   */
+  @Column({ name: 'external_status', type: 'text', nullable: true })
+  externalStatus: string | null;
+
+  /** Wann der Angebotsabgleich diese Karte zuletzt mit eBay verglichen hat. */
+  @Column({ name: 'last_synced_at', type: 'timestamptz', nullable: true })
+  lastSyncedAt: Date | null;
+
+  /** Der letzte Abgleich hat den Preis aus eBay übernommen. */
+  @Column({ name: 'price_adjusted', type: 'boolean', default: false })
+  priceAdjusted: boolean;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

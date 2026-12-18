@@ -84,6 +84,9 @@ export interface MarketplaceProjectionSummary {
   descriptionText?: string | null;
   suggestedPrice?: number | null;
   canEndViaApi?: boolean;
+  externalStatus?: string | null;
+  lastSyncedAt?: string | null;
+  priceAdjusted?: boolean;
 }
 
 export interface ListingSummary {
@@ -472,6 +475,9 @@ export interface ChannelCard {
   status: ProjectionLifecycleState | null;
   externalPlatformId?: string | null;
   canEndViaApi?: boolean;
+  externalStatus?: string | null;
+  lastSyncedAt?: string | null;
+  priceAdjusted?: boolean;
   gapAnalysis: TitleGapAnalysis;
   vaguePhrases: VaguePhraseMatch[];
 }

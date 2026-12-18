@@ -176,4 +176,65 @@ describe('EbaySellClient', () => {
     await expect(client.publishOffer('offer-1')).rejects.toBeInstanceOf(EbaySellException);
     await expect(client.publishOffer('offer-1')).rejects.toThrow(/Refresh-Token/);
   });
+
+  it('reads a live offer with sell.inventory and treats 404 as gone', async () => {
+    const recorded = {
+      offerId: 'offer-9',
+      sku: 'sku-1',
+      status: 'PUBLISHED',
+      pricingSummary: { price: { value: '55.00', currency: 'EUR' } },
+      listing: { listingId: '123456789012', listingStatus: 'ACTIVE' },
+    };
+    const fetchMock = fakeFetch((url, init) => {
+      if (url.includes('/offer/offer-missing') && init.method === 'GET') return { status: 404, body: { errors: [] } };
+      if (url.includes('/offer/offer-9') && init.method === 'GET') return { status: 200, body: recorded };
+      return route(url, init);
+    });
+    const client = new EbaySellClient(env, fetchMock as unknown as typeof fetch);
+    await expect(client.readOffer({ offerId: 'offer-9', sku: 'sku-1' })).resolves.toMatchObject({
+      kind: 'found',
+      offer: { offerId: 'offer-9', priceEur: 55, listingStatus: 'ACTIVE' },
+    });
+    await expect(client.readOffer({ offerId: 'offer-missing', sku: null })).resolves.toEqual({ kind: 'missing' });
+
+    const refresh = fetchMock.mock.calls.find((call) => String((call[1] as RequestInit | undefined)?.body).includes('refresh_token'));
+    const get = fetchMock.mock.calls.find((call) => String(call[0]).includes('/offer/offer-9'));
+    if (!refresh || !get) throw new Error('eBay-Aufruf fehlt');
+    const refreshBody = String((refresh[1] as RequestInit).body);
+    expect(refreshBody).toContain('sell.inventory');
+    expect(refreshBody).not.toContain('sell.fulfillment');
+    const getInit = get[1] as RequestInit;
+    expect(getInit.method).toBe('GET');
+    expect(JSON.stringify(getInit.headers)).toContain('EBAY_DE');
+  });
+
+  it('falls back to getOffers by sku when the offer id is gone', async () => {
+    const fetchMock = fakeFetch((url, init) => {
+      if (url.includes('/offer/offer-old')) return { status: 404, body: null };
+      if (url.includes('/sell/inventory/v1/offer?') && init.method === 'GET') {
+        return {
+          status: 200,
+          body: {
+            offers: [
+              {
+                offerId: 'offer-new',
+                sku: 'sku-1',
+                status: 'PUBLISHED',
+                pricingSummary: { price: { value: '18.00', currency: 'EUR' } },
+                listing: { listingId: '223456789012', listingStatus: 'ACTIVE' },
+              },
+            ],
+          },
+        };
+      }
+      return route(url, init);
+    });
+    const client = new EbaySellClient(env, fetchMock as unknown as typeof fetch);
+    await expect(client.readOffer({ offerId: 'offer-old', sku: 'sku-1' })).resolves.toMatchObject({
+      kind: 'found',
+      offer: { offerId: 'offer-new', priceEur: 18 },
+    });
+    const listed = fetchMock.mock.calls.find((call) => String(call[0]).includes('sku=sku-1'));
+    expect(String(listed?.[0])).toContain('/sell/inventory/v1/offer?');
+  });
 });
