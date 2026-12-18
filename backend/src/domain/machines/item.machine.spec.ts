@@ -28,6 +28,12 @@ describe('itemMachine', () => {
     expect(transition('SOLD', { type: 'ARCHIVE', actor: system })).toBe('ARCHIVED');
   });
 
+  it('returns a sold item to inventory only for the user', () => {
+    expect(transition('SOLD', { type: 'RETURN_TO_INVENTORY', actor: user })).toBe('READY');
+    expect(transition('SOLD', { type: 'RETURN_TO_INVENTORY', actor: system })).toBe('SOLD');
+    expect(transition('LISTED', { type: 'RETURN_TO_INVENTORY', actor: user })).toBe('LISTED');
+  });
+
   it('rejects state-jumping (e.g. REVIEW_REQUIRED -> BUNDLED directly)', () => {
     expect(transition('REVIEW_REQUIRED', { type: 'ASSIGN_TO_BUNDLE', actor: user })).toBe(
       'REVIEW_REQUIRED',

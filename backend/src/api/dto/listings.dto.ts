@@ -1,5 +1,6 @@
 import {
   IsBoolean,
+  IsIn,
   IsNumber,
   IsOptional,
   IsPositive,
@@ -53,6 +54,20 @@ export class MarkSoldDto {
   @Min(0)
   @Max(1_000_000)
   shippingEur?: number;
+
+  @IsOptional()
+  @IsIn(['estimated', 'actual'])
+  feeSource?: 'estimated' | 'actual' | null;
+
+  @IsOptional()
+  @IsIn(['estimated', 'actual'])
+  shippingSource?: 'estimated' | 'actual' | null;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1_000_000)
+  buyerShippingEur?: number | null;
 
   @IsOptional()
   @IsString()

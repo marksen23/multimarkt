@@ -51,6 +51,8 @@ export function SaleCloseoutForm({
   initialBuyer,
   initialShipping,
   initialFee,
+  initialFeeSource = null,
+  buyerShippingEur = null,
   priceByPortal,
   pickupOnly = false,
   purchasePriceEur,
@@ -66,6 +68,8 @@ export function SaleCloseoutForm({
   initialBuyer?: string | null;
   initialShipping?: number | null;
   initialFee?: number | null;
+  initialFeeSource?: 'estimated' | 'actual' | null;
+  buyerShippingEur?: number | null;
   priceByPortal?: Record<string, number>;
   pickupOnly?: boolean;
   purchasePriceEur: number | null;
@@ -81,9 +85,9 @@ export function SaleCloseoutForm({
   const [portal, setPortal] = useState(initialPortal || 'Kleinanzeigen');
   const [soldOn, setSoldOn] = useState(initialSoldOn || todayIso());
   const [fee, setFee] = useState(initialFee == null ? '' : String(initialFee));
-  const [feeTouched, setFeeTouched] = useState(initialFee != null);
+  const [feeTouched, setFeeTouched] = useState(false);
   const [shipping, setShipping] = useState(initialShipping == null ? '' : String(initialShipping));
-  const [shippingTouched, setShippingTouched] = useState(initialShipping != null);
+  const [shippingTouched, setShippingTouched] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('');
   const [buyer, setBuyer] = useState(initialBuyer ?? '');
   const [notes, setNotes] = useState('');
@@ -94,10 +98,14 @@ export function SaleCloseoutForm({
   const proceedsNumber = parseAmount(proceedsValue);
   const suggestedFee =
     proceedsNumber == null ? 0 : suggestedSaleFeeEur(proceedsNumber, portal, assumptions?.channels ?? null);
-  const feeValue = feeTouched ? fee : String(suggestedFee);
+  const feeValue = feeTouched ? fee : initialFee != null ? String(initialFee) : String(suggestedFee);
   const shippingValue = shippingTouched
     ? shipping
-    : String(pickupOnly ? 0 : (assumptions?.shippingEur ?? 0));
+    : initialShipping != null
+      ? String(initialShipping)
+      : String(pickupOnly ? 0 : (assumptions?.shippingEur ?? 0));
+  const feeSource: 'estimated' | 'actual' = feeTouched || initialFeeSource === 'actual' ? 'actual' : 'estimated';
+  const shippingSource: 'estimated' | 'actual' = shippingTouched ? 'actual' : 'estimated';
   const feeNumber = feeValue.trim() === '' ? null : parseAmount(feeValue);
   const shippingNumber = shippingValue.trim() === '' ? null : parseAmount(shippingValue);
   const proceedsOk = proceedsNumber != null && proceedsNumber > 0;
@@ -123,6 +131,9 @@ export function SaleCloseoutForm({
       portal: portal.trim(),
       feeEur: preview.feeEur,
       shippingEur: preview.shippingEur,
+      feeSource,
+      shippingSource,
+      buyerShippingEur,
       paymentMethod: paymentMethod.trim() || null,
       soldOn,
       buyer: buyer.trim() || null,
@@ -179,10 +190,19 @@ export function SaleCloseoutForm({
           Gebühren, Versand, Käufer — optional
         </summary>
         <div className="px-3 pb-3 space-y-2">
-          <p className="text-micro text-ink-faint">0 €, wenn nichts angefallen ist.</p>
+          <p className="text-micro text-ink-faint">
+            0 €, wenn nichts angefallen ist. Unverändert bleibt die Zahl geschätzt, eine eigene Eingabe ist echt.
+          </p>
+          {buyerShippingEur != null && (
+            <p className="text-micro text-ink-faint">
+              Der Käufer hat {formatEur(buyerShippingEur)} Versand gezahlt. Hier stehen die Kosten, die du selbst gezahlt hast.
+            </p>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <label className="space-y-1">
-              <span className="block text-micro uppercase text-ink-faint">Gebühren €</span>
+              <span className="block text-micro uppercase text-ink-faint">
+                Gebühren € · {feeSource === 'actual' ? 'echt' : 'geschätzt'}
+              </span>
               <input
                 type="text"
                 inputMode="decimal"
@@ -195,7 +215,9 @@ export function SaleCloseoutForm({
               />
             </label>
             <label className="space-y-1">
-              <span className="block text-micro uppercase text-ink-faint">Versand €</span>
+              <span className="block text-micro uppercase text-ink-faint">
+                Versand € · {shippingSource === 'actual' ? 'echt' : 'geschätzt'}
+              </span>
               <input
                 type="text"
                 inputMode="decimal"

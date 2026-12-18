@@ -4,14 +4,24 @@
  * Gewinn ist der gespeicherte Nettogewinn (Erlös − Gebühren − Versand −
  * Einkauf zum Zeitpunkt des Abschlusses). Fehlt der Einkauf, gibt es für
  * diese Zeile keinen Gewinn — die übrigen Beträge bleiben in den Summen.
- * Verkaufsdauer ist der Kalendertagabstand von der Erfassung bis zum
- * Verkaufstag, mindestens 0.
+ * Eine Erstattung rechnet den Gewinn neu: erstatteter Betrag runter,
+ * erstattete Gebühr wieder rauf. Verkaufsdauer ist der Kalendertagabstand
+ * von der Erfassung bis zum Verkaufstag, mindestens 0.
  *
  * DAC7-Zähler: 30 Verkäufe oder 2.000 € Erlös je Kanal im Kalenderjahr.
+ * Eine volle Retoure oder Stornierung fällt aus Anzahl und Erlös dieses
+ * Kanals. Eine Teilerstattung senkt nur den Erlös, die Anzahl bleibt.
  * Das ist ein Hinweis aus den eigenen Zahlen, keine Steuerberatung.
  */
 
 import { roundMoney } from '../pricing/expected-margin';
+import {
+  adjustSaleMoney,
+  refundKindLabel,
+  sourceLabel,
+  type MoneySource,
+  type SaleRefundInput,
+} from './sale-adjustment';
 
 export const DAC7_SALES_THRESHOLD = 30;
 export const DAC7_PROCEEDS_THRESHOLD_EUR = 2000;
@@ -31,6 +41,7 @@ const CANONICAL_CHANNEL: Record<string, string> = {
 };
 
 export interface SaleLedgerRow {
+  saleId: string | null;
   id: string;
   title: string | null;
   saleDate: string | null;
@@ -38,12 +49,17 @@ export interface SaleLedgerRow {
   channel: string;
   proceedsEur: number | null;
   feeEur: number | null;
+  feeSource: MoneySource | null;
   shippingEur: number | null;
+  shippingSource: MoneySource | null;
+  buyerShippingEur: number | null;
   purchasePriceEur: number | null;
   netProfitEur: number | null;
   buyer: string | null;
   notes: string | null;
   paymentMethod: string | null;
+  restocked: boolean;
+  refunds: SaleRefundInput[];
 }
 
 export interface SalesKpis {
@@ -94,14 +110,7 @@ export function calendarDaysBetween(startIso: string, endIso: string): number {
 }
 
 export function rowProfitEur(row: SaleLedgerRow): number | null {
-  if (row.netProfitEur != null) return roundMoney(row.netProfitEur);
-  if (row.purchasePriceEur == null || row.proceedsEur == null) return null;
-  return roundMoney(
-    roundMoney(row.proceedsEur) -
-      roundMoney(row.feeEur ?? 0) -
-      roundMoney(row.shippingEur ?? 0) -
-      roundMoney(row.purchasePriceEur),
-  );
+  return adjustSaleMoney(row).netProfitEur;
 }
 
 export function feesAndShippingEur(feeEur: number | null, shippingEur: number | null): number {
@@ -137,23 +146,34 @@ export function summarizeSales(rows: SaleLedgerRow[]): {
 
 export function dac7Progress(rows: SaleLedgerRow[], year: number): Dac7PlatformProgress[] {
   const prefix = `${year}-`;
-  const inYear = rows.filter((row) => row.saleDate != null && row.saleDate.startsWith(prefix));
-  const { channels } = summarizeSales(inYear);
-  return channels.map((channel) => {
-    const salesReached = channel.salesCount >= DAC7_SALES_THRESHOLD;
-    const proceedsReached = channel.proceedsEur >= DAC7_PROCEEDS_THRESHOLD_EUR;
-    return {
-      channel: channel.channel,
-      year,
-      salesCount: channel.salesCount,
-      proceedsEur: channel.proceedsEur,
-      salesThreshold: DAC7_SALES_THRESHOLD,
-      proceedsThresholdEur: DAC7_PROCEEDS_THRESHOLD_EUR,
-      salesReached,
-      proceedsReached,
-      thresholdReached: salesReached || proceedsReached,
-    };
-  });
+  const buckets = new Map<string, { count: number; proceedsCents: number }>();
+  for (const row of rows) {
+    if (row.saleDate == null || !row.saleDate.startsWith(prefix)) continue;
+    const money = adjustSaleMoney(row);
+    if (!money.countsForDac7) continue;
+    const bucket = buckets.get(row.channel) ?? { count: 0, proceedsCents: 0 };
+    bucket.count += 1;
+    bucket.proceedsCents += toCents(money.dac7ProceedsEur);
+    buckets.set(row.channel, bucket);
+  }
+  return [...buckets.entries()]
+    .sort((a, b) => compareChannels(a[0], b[0]))
+    .map(([channel, bucket]) => {
+      const proceedsEur = fromCents(bucket.proceedsCents);
+      const salesReached = bucket.count >= DAC7_SALES_THRESHOLD;
+      const proceedsReached = proceedsEur >= DAC7_PROCEEDS_THRESHOLD_EUR;
+      return {
+        channel,
+        year,
+        salesCount: bucket.count,
+        proceedsEur,
+        salesThreshold: DAC7_SALES_THRESHOLD,
+        proceedsThresholdEur: DAC7_PROCEEDS_THRESHOLD_EUR,
+        salesReached,
+        proceedsReached,
+        thresholdReached: salesReached || proceedsReached,
+      };
+    });
 }
 
 const CSV_COLUMNS = [
@@ -162,8 +182,15 @@ const CSV_COLUMNS = [
   'Kanal',
   'Verkaufspreis EUR',
   'Gebühren EUR',
+  'Gebühr Art',
   'Versand EUR',
+  'Versand Art',
+  'Käufer-Versand EUR',
   'Einkauf EUR',
+  'Erstattung EUR',
+  'Erstattung Datum',
+  'Erstattete Gebühr EUR',
+  'Retoure',
   'Gewinn EUR',
   'Käufer',
   'Notiz',
@@ -182,8 +209,15 @@ export function buildSalesCsv(rows: SaleLedgerRow[]): string {
         csvCell(row.channel),
         formatCsvAmount(row.proceedsEur),
         formatCsvAmount(row.feeEur),
+        sourceLabel(row.feeSource, row.feeEur),
         formatCsvAmount(row.shippingEur),
+        sourceLabel(row.shippingSource, row.shippingEur),
+        formatCsvAmount(row.buyerShippingEur),
         formatCsvAmount(row.purchasePriceEur),
+        formatCsvAmount(refundAmount(row)),
+        formatCsvDate(refundDate(row)),
+        formatCsvAmount(refundFee(row)),
+        refundKindLabel(adjustSaleMoney(row)),
         formatCsvAmount(rowProfitEur(row)),
         csvCell(row.buyer ?? ''),
         csvCell(row.notes ?? ''),
@@ -202,6 +236,22 @@ export function formatCsvAmount(value: number | null): string {
   const euros = Math.floor(cents / 100);
   const rest = String(cents % 100).padStart(2, '0');
   return `${negative ? '-' : ''}${euros},${rest}`;
+}
+
+function refundAmount(row: SaleLedgerRow): number | null {
+  if (row.refunds.length === 0) return null;
+  return adjustSaleMoney(row).refundedAmountEur;
+}
+
+function refundFee(row: SaleLedgerRow): number | null {
+  if (row.refunds.length === 0) return null;
+  const fee = adjustSaleMoney(row).feeRefundEur;
+  return fee === 0 ? null : fee;
+}
+
+function refundDate(row: SaleLedgerRow): string | null {
+  if (row.refunds.length === 0) return null;
+  return adjustSaleMoney(row).refundedOn;
 }
 
 export function formatCsvDate(iso: string | null): string {
@@ -232,13 +282,15 @@ function summarizeGroup(rows: SaleLedgerRow[]): SalesKpis {
   let daysToSaleCount = 0;
 
   for (const row of rows) {
-    if (row.proceedsEur == null) proceedsMissingCount += 1;
-    else proceedsCents += toCents(row.proceedsEur);
-    feesCents += toCents(feesAndShippingEur(row.feeEur, row.shippingEur));
-    if (row.purchasePriceEur == null) purchaseMissingCount += 1;
-    else {
+    const money = adjustSaleMoney(row);
+    if (row.proceedsEur == null && !money.fullyRefunded) proceedsMissingCount += 1;
+    else proceedsCents += toCents(money.netProceedsEur ?? 0);
+    feesCents += toCents(feesAndShippingEur(money.netFeeEur, row.shippingEur));
+    if (money.purchaseCounts && row.purchasePriceEur != null) {
       purchaseRecordedCount += 1;
       purchaseCents += toCents(row.purchasePriceEur);
+    } else if (row.purchasePriceEur == null && !money.fullyRefunded) {
+      purchaseMissingCount += 1;
     }
     const profit = rowProfitEur(row);
     if (profit != null) {

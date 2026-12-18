@@ -29,6 +29,7 @@ export type ItemMachineEvent =
   | { type: 'RESOLVE_CONFLICT_CANCEL'; actor: ActorContext }
   | { type: 'MARK_SOLD_MANUALLY'; actor: ActorContext }
   | { type: 'ARCHIVE'; actor: ActorContext }
+  | { type: 'RETURN_TO_INVENTORY'; actor: ActorContext }
   | { type: 'DISCARD'; actor: ActorContext }
   | { type: 'BUNDLE_SOLD'; actor: ActorContext }
   | { type: 'BUNDLE_CANCELLED'; actor: ActorContext };
@@ -122,7 +123,18 @@ export const itemMachine = createMachine({
       },
     },
     SOLD: {
-      on: { ARCHIVE: { target: 'ARCHIVED' } },
+      // ARCHIVE bleibt der Datenlebenszyklus. RETURN_TO_INVENTORY ist die
+      // volle Retoure zurück ins Lager: nur der Nutzer, Ziel READY.
+      // Listings werden dabei nicht wieder geöffnet (Invariante I4 bleibt
+      // am SOLD-Zustand; nach dem Wechsel prüft der StateGuard, dass keine
+      // aktive Anzeige mehr läuft).
+      on: {
+        ARCHIVE: { target: 'ARCHIVED' },
+        RETURN_TO_INVENTORY: {
+          target: 'READY',
+          guard: ({ event }) => isUser(event.actor),
+        },
+      },
     },
     ARCHIVED: {},
     CANCELLED: {},

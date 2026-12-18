@@ -172,6 +172,7 @@ describe('EbayOrderSyncService', () => {
       ebayLineItemId: '1001',
       salePriceEur: 25,
       shippingEur: 4.99,
+      marketplaceFeeEur: null as number | null,
       paidEur: 29.99,
       currency: 'EUR',
       soldAt: new Date('2026-12-18T10:15:00.000Z'),
@@ -205,7 +206,10 @@ describe('EbayOrderSyncService', () => {
       proceedsEur: 25,
       portal: 'eBay',
       feeEur: 2.75,
+      feeSource: 'estimated',
       shippingEur: 4.99,
+      shippingSource: 'estimated',
+      buyerShippingEur: 4.99,
       paymentMethod: null,
       soldOn: '2026-12-18',
       buyer: 'Anna Beispiel (kaeufer_de)',
@@ -213,9 +217,21 @@ describe('EbayOrderSyncService', () => {
     });
     expect(sales.reportSale).toHaveBeenCalledTimes(2);
 
+    sale.marketplaceFeeEur = 3.2;
+    sale.status = 'pending';
+    sales.evaluateItemSaleOutcome.mockResolvedValueOnce('SOLD');
+    await sync.confirm(SALE, { shippingEur: 6.5, shippingSource: 'actual' });
+    expect(closeout.recordForListingProjection).toHaveBeenLastCalledWith(PROJECTION, expect.objectContaining({
+      feeEur: 3.2,
+      feeSource: 'actual',
+      shippingEur: 6.5,
+      shippingSource: 'actual',
+      buyerShippingEur: 4.99,
+    }));
+
     const again = await sync.confirm(SALE);
     expect(again.outcome).toBe('ALREADY_RESOLVED');
-    expect(sales.reportSale).toHaveBeenCalledTimes(2);
+    expect(sales.reportSale).toHaveBeenCalledTimes(3);
   });
 
   it('dismisses a false proposal and leaves the item in place', async () => {

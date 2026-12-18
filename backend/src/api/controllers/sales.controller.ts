@@ -1,6 +1,11 @@
 import {
+  Body,
   Controller,
   Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
   Query,
   Res,
   StreamableFile,
@@ -9,9 +14,12 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { SalesOverview, SalesOverviewService } from '../../application/sales/sales-overview.service';
+import { SaleRecordView, SaleRefundService } from '../../application/sales/sale-refund.service';
 import { ActorContext } from '../../domain/actor-context';
+import { HumanGateBypassException } from '../../domain/errors/state-transition.errors';
 import { CurrentActor } from '../auth/actor.decorator';
 import { ActorContextGuard } from '../auth/actor-context.guard';
+import { RecordSaleRefundDto, UpdateSaleCostsDto } from '../dto/sale-refund.dto';
 import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.interceptor';
 
 /** Verkäufe & Gewinn: Kennzahlen, Kanäle, DAC7-Zähler und CSV. */
@@ -19,7 +27,10 @@ import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.i
 @UseGuards(ActorContextGuard)
 @UseInterceptors(ResponseEnvelopeInterceptor)
 export class SalesController {
-  constructor(private readonly salesOverview: SalesOverviewService) {}
+  constructor(
+    private readonly salesOverview: SalesOverviewService,
+    private readonly refunds: SaleRefundService,
+  ) {}
 
   @Get()
   async overview(
@@ -39,5 +50,45 @@ export class SalesController {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
     return new StreamableFile(Buffer.from(file.body, 'utf8'));
+  }
+
+  /** Offener Verkauf eines Artikels, inklusive Erstattungen. */
+  @Get('for-item/:itemId')
+  async forItem(
+    @CurrentActor() actor: ActorContext,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+  ): Promise<SaleRecordView | null> {
+    return this.refunds.forItem(actor.userId!, itemId);
+  }
+
+  /** Echte Gebühr und echte Versandkosten. Markiert beide Beträge als echt. */
+  @Patch(':saleId/costs')
+  async updateCosts(
+    @CurrentActor() actor: ActorContext,
+    @Param('saleId', ParseUUIDPipe) saleId: string,
+    @Body() dto: UpdateSaleCostsDto,
+  ): Promise<SaleRecordView> {
+    this.assertUser(actor);
+    return this.refunds.updateCosts(actor.userId!, saleId, dto);
+  }
+
+  /**
+   * Volle Retoure oder Teilerstattung.
+   * Volle Retoure mit restock legt den Artikel zurück auf READY.
+   */
+  @Post(':saleId/refunds')
+  async recordRefund(
+    @CurrentActor() actor: ActorContext,
+    @Param('saleId', ParseUUIDPipe) saleId: string,
+    @Body() dto: RecordSaleRefundDto,
+  ): Promise<SaleRecordView> {
+    this.assertUser(actor);
+    return this.refunds.recordRefund(actor.userId!, saleId, dto, actor);
+  }
+
+  private assertUser(actor: ActorContext): void {
+    if (actor.type !== 'USER') {
+      throw new HumanGateBypassException('Only a USER actor may change a recorded sale');
+    }
   }
 }

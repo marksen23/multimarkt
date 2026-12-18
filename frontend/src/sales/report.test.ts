@@ -135,7 +135,8 @@ describe('CSV export formatting', () => {
 
     expect(csv.charCodeAt(0)).toBe(0xfeff);
     expect(csv.startsWith('\uFEFFDatum;Artikel;Kanal;Verkaufspreis EUR;')).toBe(true);
-    expect(csv).toContain('11.11.2026;"Jacke; ""Winter""";eBay;40,00;4,00;5,00;15,00;16,00');
+    expect(csv).toContain('11.11.2026;"Jacke; ""Winter""";eBay;40,00;4,00;geschätzt;5,00;geschätzt;;15,00;;;;;16,00');
+    expect(csv).toContain('Gebühr Art');
     expect(csv).toContain('04.11.2026;Lampe;Kleinanzeigen;20,50;;;;');
     expect(csv).not.toContain('40.00');
     expect(formatCsvAmount(-1.2)).toBe('-1,20');
