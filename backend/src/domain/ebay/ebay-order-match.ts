@@ -6,7 +6,10 @@ export interface NormalizedEbayLine {
   offerId: string | null;
   title: string | null;
   salePriceEur: number | null;
+  /** Vom Käufer gezahlter Versand, nicht die Kosten des Verkäufers. */
   shippingEur: number | null;
+  /** totalMarketplaceFee in EUR, sonst null. Kein neuer OAuth-Scope. */
+  marketplaceFeeEur: number | null;
   paidEur: number | null;
   currency: string | null;
   soldAt: Date | null;
@@ -33,6 +36,7 @@ export interface PlannedDetectedSale {
   status: 'pending' | 'unmatched';
   salePriceEur: number;
   shippingEur: number | null;
+  marketplaceFeeEur: number | null;
   paidEur: number | null;
   currency: string;
   soldAt: Date;
@@ -88,6 +92,7 @@ function planLine(line: NormalizedEbayLine, online: EbayListingCandidate[]): Pla
     ebayOrderId: line.orderId,
     ebayLineItemId: line.lineItemId,
     shippingEur: line.shippingEur,
+    marketplaceFeeEur: line.marketplaceFeeEur,
     paidEur: line.paidEur,
     currency,
     soldAt: line.soldAt,

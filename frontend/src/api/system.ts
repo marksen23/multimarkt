@@ -12,6 +12,7 @@ export interface DetectedSale {
   ebayLineItemId: string;
   salePriceEur: number;
   shippingEur: number | null;
+  marketplaceFeeEur: number | null;
   paidEur: number | null;
   currency: string;
   soldAt: string;

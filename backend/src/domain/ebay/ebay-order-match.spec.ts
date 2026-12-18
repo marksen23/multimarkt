@@ -14,6 +14,7 @@ function line(patch: Partial<NormalizedEbayLine> = {}): NormalizedEbayLine {
     title: 'Kamera',
     salePriceEur: 25,
     shippingEur: 4.99,
+    marketplaceFeeEur: null,
     paidEur: 29.99,
     currency: 'EUR',
     soldAt: SOLD_AT,
@@ -147,6 +148,74 @@ describe('readFulfillmentOrders', () => {
       payable: true,
     });
     expect(lines[1]?.payable).toBe(false);
+    expect(lines[0]?.marketplaceFeeEur).toBeNull();
+  });
+
+  it('reads totalMarketplaceFee, keeps a line fee, and splits the order fee by item cost', () => {
+    const [only] = readFulfillmentOrders({
+      orders: [
+        {
+          orderId: '1',
+          creationDate: '2026-12-18T10:15:00.000Z',
+          orderPaymentStatus: 'PAID',
+          totalMarketplaceFee: { value: '2.70', currency: 'EUR' },
+          lineItems: [{ lineItemId: 'a', lineItemCost: { value: '25.00', currency: 'EUR' } }],
+        },
+      ],
+    });
+    expect(only?.marketplaceFeeEur).toBe(2.7);
+
+    const split = readFulfillmentOrders({
+      orders: [
+        {
+          orderId: '2',
+          creationDate: '2026-12-18T10:15:00.000Z',
+          orderPaymentStatus: 'PAID',
+          totalMarketplaceFee: { value: '1.00', currency: 'EUR' },
+          pricingSummary: { deliveryCost: { value: '4.99', currency: 'EUR' } },
+          lineItems: [
+            { lineItemId: 'a', lineItemCost: { value: '10.00', currency: 'EUR' } },
+            { lineItemId: 'b', lineItemCost: { value: '30.00', currency: 'EUR' } },
+          ],
+        },
+      ],
+    });
+    expect(split.map((entry) => entry.marketplaceFeeEur)).toEqual([0.25, 0.75]);
+    expect(split.map((entry) => entry.shippingEur)).toEqual([1.24, 3.75]);
+
+    const preferred = readFulfillmentOrders({
+      orders: [
+        {
+          orderId: '3',
+          creationDate: '2026-12-18T10:15:00.000Z',
+          orderPaymentStatus: 'PAID',
+          totalMarketplaceFee: { value: '3.00', currency: 'EUR' },
+          lineItems: [
+            {
+              lineItemId: 'a',
+              lineItemCost: { value: '10.00', currency: 'EUR' },
+              totalMarketplaceFee: { value: '1.10', currency: 'EUR' },
+            },
+            { lineItemId: 'b', lineItemCost: { value: '20.00', currency: 'EUR' } },
+          ],
+        },
+      ],
+    });
+    expect(preferred.map((entry) => entry.marketplaceFeeEur)).toEqual([1.1, 1.9]);
+
+    const missing = readFulfillmentOrders({
+      orders: [
+        {
+          orderId: '4',
+          creationDate: '2026-12-18T10:15:00.000Z',
+          orderPaymentStatus: 'PAID',
+          totalMarketplaceFee: { value: '3.00', currency: 'USD' },
+          lineItems: [{ lineItemId: 'a', lineItemCost: { value: '10.00', currency: 'EUR' } }],
+        },
+      ],
+    });
+    expect(missing[0]?.marketplaceFeeEur).toBeNull();
+    expect(missing[0]?.salePriceEur).toBe(10);
   });
 });
 

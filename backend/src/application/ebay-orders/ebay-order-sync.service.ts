@@ -35,6 +35,7 @@ export interface DetectedSaleView {
   ebayLineItemId: string;
   salePriceEur: number;
   shippingEur: number | null;
+  marketplaceFeeEur: number | null;
   paidEur: number | null;
   currency: string;
   soldAt: string;
@@ -59,6 +60,9 @@ export interface ConfirmDetectedSaleInput {
   portal?: string;
   feeEur?: number;
   shippingEur?: number;
+  feeSource?: 'estimated' | 'actual' | null;
+  shippingSource?: 'estimated' | 'actual' | null;
+  buyerShippingEur?: number | null;
   paymentMethod?: string | null;
   soldOn?: string | null;
   buyer?: string | null;
@@ -164,12 +168,18 @@ export class EbayOrderSyncService {
 
     if (outcome === 'SOLD' || outcome === 'ALREADY_RESOLVED') {
       const user = await this.users.findOneBy({ id: sale.userId });
-      const fee = input.feeEur ?? channelFeeEur(proceeds, channelFeesFromUser(user).EBAY);
+      const marketplaceFee = positiveFee(sale.marketplaceFeeEur);
+      const fee = input.feeEur ?? marketplaceFee ?? channelFeeEur(proceeds, channelFeesFromUser(user).EBAY);
+      const feeSource =
+        input.feeSource ?? (input.feeEur != null || marketplaceFee != null ? 'actual' : 'estimated');
       await this.closeout.recordForListingProjection(projection.id, {
         proceedsEur: proceeds,
         portal: input.portal?.trim() || 'eBay',
         feeEur: fee,
+        feeSource,
         shippingEur: input.shippingEur ?? sale.shippingEur ?? 0,
+        shippingSource: input.shippingSource ?? (input.shippingEur != null ? 'actual' : 'estimated'),
+        buyerShippingEur: input.buyerShippingEur !== undefined ? input.buyerShippingEur : sale.shippingEur,
         paymentMethod: input.paymentMethod ?? null,
         soldOn,
         buyer: input.buyer !== undefined ? input.buyer : sale.buyer,
@@ -286,6 +296,7 @@ export class EbayOrderSyncService {
           status: row.status,
           salePriceEur: row.salePriceEur,
           shippingEur: row.shippingEur,
+          marketplaceFeeEur: row.marketplaceFeeEur,
           paidEur: row.paidEur,
           currency: row.currency,
           soldAt: row.soldAt,
@@ -345,6 +356,7 @@ function toView(row: DetectedEbaySaleEntity, itemTitle: string | null): Detected
     ebayLineItemId: row.ebayLineItemId,
     salePriceEur: row.salePriceEur,
     shippingEur: row.shippingEur,
+    marketplaceFeeEur: row.marketplaceFeeEur,
     paidEur: row.paidEur,
     currency: row.currency,
     soldAt: row.soldAt.toISOString(),
@@ -354,6 +366,11 @@ function toView(row: DetectedEbaySaleEntity, itemTitle: string | null): Detected
     sku: row.sku,
     listingId: row.listingId,
   };
+}
+
+function positiveFee(value: number | null | undefined): number | null {
+  if (value == null || !Number.isFinite(value) || value < 0) return null;
+  return value;
 }
 
 function text(value: unknown): string | null {

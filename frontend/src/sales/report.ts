@@ -59,6 +59,11 @@ export function formatCsvDate(iso: string | null): string {
   return `${day}.${month}.${year}`;
 }
 
+function sourceLabel(source: 'estimated' | 'actual' | null | undefined, amount: number | null): string {
+  if (amount == null) return '';
+  return source === 'actual' ? 'echt' : 'geschätzt';
+}
+
 function csvCell(value: string): string {
   if (/[;"\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
   return value;
@@ -70,8 +75,15 @@ const CSV_COLUMNS = [
   'Kanal',
   'Verkaufspreis EUR',
   'Gebühren EUR',
+  'Gebühr Art',
   'Versand EUR',
+  'Versand Art',
+  'Käufer-Versand EUR',
   'Einkauf EUR',
+  'Erstattung EUR',
+  'Erstattung Datum',
+  'Erstattete Gebühr EUR',
+  'Retoure',
   'Gewinn EUR',
   'Käufer',
   'Notiz',
@@ -86,12 +98,19 @@ export interface CsvSaleRow {
   channel: string;
   proceedsEur: number | null;
   feeEur: number | null;
+  feeSource?: 'estimated' | 'actual' | null;
   shippingEur: number | null;
+  shippingSource?: 'estimated' | 'actual' | null;
+  buyerShippingEur?: number | null;
   purchasePriceEur: number | null;
   netProfitEur: number | null;
   buyer: string | null;
   notes: string | null;
   paymentMethod: string | null;
+  refundedAmountEur?: number | null;
+  refundedOn?: string | null;
+  feeRefundEur?: number | null;
+  refundLabel?: string | null;
 }
 
 /** UTF-8 mit BOM, Semikolon, Dezimalkomma, CRLF. Dieselbe Spaltenfolge wie GET /api/sales/csv. */
@@ -113,8 +132,15 @@ export function buildSalesCsv(rows: CsvSaleRow[]): string {
         csvCell(row.channel),
         formatCsvAmount(row.proceedsEur),
         formatCsvAmount(row.feeEur),
+        sourceLabel(row.feeSource, row.feeEur),
         formatCsvAmount(row.shippingEur),
+        sourceLabel(row.shippingSource, row.shippingEur),
+        formatCsvAmount(row.buyerShippingEur ?? null),
         formatCsvAmount(row.purchasePriceEur),
+        formatCsvAmount(row.refundedAmountEur ?? null),
+        formatCsvDate(row.refundedOn ?? null),
+        formatCsvAmount(row.feeRefundEur ?? null),
+        row.refundLabel ?? '',
         formatCsvAmount(profit),
         csvCell(row.buyer ?? ''),
         csvCell(row.notes ?? ''),

@@ -1,4 +1,5 @@
 import type { NormalizedEbayLine } from './ebay-order-match';
+import { allocateMarketplaceAmounts } from './marketplace-fee';
 
 /** Liest getOrders. Unbrauchbare Zeilen fallen weg, der Rest bleibt für den Abgleich. */
 export function readFulfillmentOrders(body: unknown): NormalizedEbayLine[] {
@@ -15,25 +16,49 @@ export function readFulfillmentOrders(body: unknown): NormalizedEbayLine[] {
     const buyer = readBuyer(record.buyer);
     const payable = isPayable(record);
     const orderShipping = money(nested(record.pricingSummary, 'deliveryCost'));
+    const orderFee = money(record.totalMarketplaceFee);
     const items = Array.isArray(record.lineItems) ? record.lineItems : [];
-    items.forEach((item, index) => {
-      if (!item || typeof item !== 'object') return;
+    const drafts = items.flatMap((item, index) => {
+      if (!item || typeof item !== 'object') return [];
       const line = item as Record<string, unknown>;
-      const lineItemId = text(line.lineItemId) || `${orderId}:${index}`;
       const cost = money(line.lineItemCost);
-      const shipping = money(nested(line.deliveryCost, 'shippingCost')) ?? (items.length === 1 ? orderShipping : null);
+      return [
+        {
+          line,
+          index,
+          cost,
+          lineShipping: money(nested(line.deliveryCost, 'shippingCost')),
+          lineFee: money(line.totalMarketplaceFee),
+        },
+      ];
+    });
+    const fees = allocateMarketplaceAmounts(
+      eurValue(orderFee),
+      drafts.map((draft) => ({ own: eurValue(draft.lineFee), weight: eurValue(draft.cost) ?? 0 })),
+    );
+    const shippings = allocateMarketplaceAmounts(
+      eurValue(orderShipping),
+      drafts.map((draft) => ({ own: eurValue(draft.lineShipping), weight: eurValue(draft.cost) ?? 0 })),
+    );
+    drafts.forEach((draft, index) => {
+      const line = draft.line;
+      const cost = draft.cost;
+      const shippingValue = shippings[index] ?? null;
       const paid = money(line.total);
       lines.push({
         orderId,
-        lineItemId,
+        lineItemId: text(line.lineItemId) || `${orderId}:${draft.index}`,
         sku: text(line.sku),
         legacyItemId: text(line.legacyItemId),
         offerId: text(line.offerId),
         title: text(line.title),
         salePriceEur: cost?.value ?? null,
-        shippingEur: shipping?.value ?? null,
-        paidEur: paid?.value ?? (cost && shipping ? round2(cost.value + shipping.value) : cost?.value ?? null),
-        currency: cost?.currency ?? shipping?.currency ?? null,
+        shippingEur: shippingValue,
+        marketplaceFeeEur: fees[index] ?? null,
+        paidEur:
+          paid?.value ??
+          (cost && shippingValue != null ? round2(cost.value + shippingValue) : cost?.value ?? null),
+        currency: cost?.currency ?? draft.lineShipping?.currency ?? null,
         soldAt,
         buyer,
         payable,
@@ -67,6 +92,12 @@ function readBuyer(buyer: unknown): string | null {
     address && typeof address === 'object' ? text((address as { fullName?: unknown }).fullName) : null;
   if (username && name && name.toLowerCase() !== username.toLowerCase()) return `${name} (${username})`;
   return username ?? name;
+}
+
+function eurValue(parsed: { value: number; currency: string | null } | null): number | null {
+  if (!parsed) return null;
+  if (parsed.currency != null && parsed.currency !== 'EUR') return null;
+  return parsed.value;
 }
 
 function money(value: unknown): { value: number; currency: string | null } | null {

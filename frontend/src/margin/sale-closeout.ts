@@ -7,6 +7,9 @@ export interface SaleCloseoutDraft {
   portal: string;
   feeEur: number;
   shippingEur: number;
+  feeSource?: 'estimated' | 'actual' | null;
+  shippingSource?: 'estimated' | 'actual' | null;
+  buyerShippingEur?: number | null;
   paymentMethod: string | null;
   soldOn?: string | null;
   buyer?: string | null;

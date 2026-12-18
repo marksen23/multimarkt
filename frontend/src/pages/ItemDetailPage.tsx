@@ -335,6 +335,7 @@ export function ItemDetailPage() {
           busy={busy}
           run={run}
           onRecordSale={(draft) => run(() => itemsApi.recordSaleCloseout(id, draft))}
+          onChanged={() => void reload()}
         />
       )}
 
@@ -459,7 +460,7 @@ function SoldSheet({
         <div className="space-y-3">
           <p className="text-label font-normal text-ink-muted">
             {proposal
-              ? 'Preis, Datum, Käufer und Versand kommen aus der eBay-Bestellung. Speichern reicht.'
+              ? 'Preis, Datum und Käufer kommen aus der eBay-Bestellung. Die Gebühr ist echt, wenn eBay sie schickt, sonst geschätzt. Versand sind deine Kosten, nicht der Betrag des Käufers.'
               : 'Preis und Kanal sind vorausgefüllt. Speichern reicht, den Rest kannst du offen lassen.'}
           </p>
           {online.length > 0 && (
@@ -473,7 +474,10 @@ function SoldSheet({
             initialPortal={initialPortal}
             initialSoldOn={proposal?.soldOn}
             initialBuyer={proposal?.buyer}
+            initialFee={proposal?.marketplaceFeeEur}
+            initialFeeSource={proposal?.marketplaceFeeEur != null ? 'actual' : null}
             initialShipping={proposal?.shippingEur}
+            buyerShippingEur={proposal?.shippingEur}
             priceByPortal={priceByPortal}
             pickupOnly={detail.item.pickupOnly}
             purchasePriceEur={detail.item.purchasePriceEur}
@@ -869,11 +873,13 @@ function FinishedScreen({
   busy,
   run,
   onRecordSale,
+  onChanged,
 }: {
   detail: ItemDetail;
   busy: boolean;
   run: (fn: () => Promise<unknown>) => Promise<void>;
   onRecordSale: (draft: Parameters<typeof itemsApi.recordSaleCloseout>[1]) => Promise<void>;
+  onChanged: () => void;
 }) {
   const { item, photos, listings } = detail;
   const [saleEvents, setSaleEvents] = useState<SaleEvent[] | null>(null);
@@ -955,7 +961,7 @@ function FinishedScreen({
           </ul>
         </Notice>
       )}
-      {sold && <SaleResultPanel item={item} busy={busy} onRecord={onRecordSale} />}
+      {sold && <SaleResultPanel item={item} busy={busy} onRecord={onRecordSale} onChanged={onChanged} />}
       <ActionBar>
         <ButtonLink to="/new" size="lg" icon="camera">
           Nächsten Artikel erfassen

@@ -87,7 +87,7 @@ describe('SalesOverviewService', () => {
     const file = await service.csv('user-1', 'this_month', now);
     expect(file.filename).toBe('verkaeufe-2026-11-01_2026-11-30.csv');
     expect(file.body.charCodeAt(0)).toBe(0xfeff);
-    expect(file.body).toContain('11.11.2026;"Jacke; Winter";eBay;40,00;4,00;5,00;15,00;16,00');
+    expect(file.body).toContain('11.11.2026;"Jacke; Winter";eBay;40,00;4,00;geschätzt;5,00;geschätzt;;15,00;;;;;16,00');
     expect(file.body).toContain('Max');
 
     const all = await service.csv('user-1', 'all', now);
