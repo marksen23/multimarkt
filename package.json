@@ -1,0 +1,8 @@
+{
+  "name": "multimarkt",
+  "private": true,
+  "description": "Personal Resale OS — Backend, Frontend und Ende-zu-Ende-Lauf",
+  "scripts": {
+    "test:e2e": "bash scripts/run-e2e.sh"
+  }
+}

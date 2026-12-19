@@ -10,7 +10,7 @@ export interface OptimizedPhoto {
 }
 
 /**
- * Orchestriert Bildoptimierung + Speicherung (docs/README.md
+ * Orchestriert Bildoptimierung + Speicherung (docs/archiv/README-plan-multimarkt.md
  * §9e-Ergänzung). Das Ergebnis landet als NEUE, zusätzliche Datei —
  * ersetzt nie das Original (der Aufrufer/Frontend zeigt beides zur Wahl).
  */

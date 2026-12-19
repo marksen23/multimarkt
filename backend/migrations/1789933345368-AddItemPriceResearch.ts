@@ -2,7 +2,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
  * 002_add_item_price_research — dokumentierte Vertragserweiterung
- * (docs/README.md §9e, "Erweiterte Preis-Triangulation & Nachfrage-Signale").
+ * (docs/archiv/README-plan-multimarkt.md §9e, "Erweiterte Preis-Triangulation & Nachfrage-Signale").
  *
  * Rein beratender Preisvorschlags-Cache, KEIN ProductTruth-Attribut: hat
  * bewusst keinen `truth_state` und keine FK-Rolle für den StateGuardService.

@@ -19,7 +19,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
 };
 
 /**
- * Echter Storage-Provider (docs/README.md, LocalDiskStorageProvider-Doku:
+ * Echter Storage-Provider (docs/archiv/README-plan-multimarkt.md, LocalDiskStorageProvider-Doku:
  * "Render-Webservices haben ein flüchtiges Dateisystem"). S3-kompatible
  * API statt AWS-spezifisch — funktioniert unverändert mit Cloudflare R2,
  * Backblaze B2, MinIO usw., nicht nur AWS S3 (nur `S3_ENDPOINT` anpassen).

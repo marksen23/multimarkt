@@ -7,7 +7,7 @@ import {
 
 /**
  * Deterministischer Platzhalter für eine echte Ankaufportal-Anbindung
- * (docs/README.md §9e). Ob momox/reBuy/Zoxs eine automatisierbare
+ * (docs/archiv/README-plan-multimarkt.md §9e). Ob momox/reBuy/Zoxs eine automatisierbare
  * Preis-Abfrage anbieten, ist NICHT web-verifiziert (§9e-Hinweis) — dieser
  * Stub dient nur dazu, den `PriceTriangulationService` und das Interface
  * zu testen, nicht als Behauptung über ein echtes Portal.

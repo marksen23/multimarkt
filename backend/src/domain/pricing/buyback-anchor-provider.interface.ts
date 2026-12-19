@@ -1,5 +1,5 @@
 /**
- * Provider-Abstraktion für Ankaufportale (docs/README.md §9e) — z.B. momox,
+ * Provider-Abstraktion für Ankaufportale (docs/archiv/README-plan-multimarkt.md §9e) — z.B. momox,
  * reBuy, Zoxs. Liefert einen EINZELNEN Ankaufspreis (kein Verteilungs-
  * signal), der als kaltstart-freier Preis-Anker dient. Die Umrechnung
  * Ankaufspreis -> erwarteter Privatverkaufspreis passiert bewusst NICHT im

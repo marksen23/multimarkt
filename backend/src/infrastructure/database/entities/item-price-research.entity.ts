@@ -10,7 +10,7 @@ import { PRICE_RESEARCH_SOURCES, PriceResearchSource } from '../../../domain/pri
 import { numericTransformer } from '../transformers/numeric.transformer';
 import { ItemEntity } from './item.entity';
 
-// PREIS-VORSCHLAGS-CACHE (docs/README.md §9e). Bewusst KEIN ProductTruth-
+// PREIS-VORSCHLAGS-CACHE (docs/archiv/README-plan-multimarkt.md §9e). Bewusst KEIN ProductTruth-
 // Attribut und kein `truth_state`: ein rein beratender, jederzeit neu
 // abrufbarer Vorschlag, der nie automatisch in `items.condition` oder
 // `item_attributes` übernommen wird (§9d Punkt 6: "keine Automatik ohne

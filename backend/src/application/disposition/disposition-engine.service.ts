@@ -16,7 +16,7 @@ import {
 /**
  * Disposition Engine ("Lohnt sich das?", Freeze §10 / Zusammenfassung §3-III).
  * Reine, zustandslose Berechnung — keine DB-Zugriffe. Adaptiert aus
- * `docs/disposition_engine_decision_matrix.md`, an das V2.2-Vokabular
+ * `docs/archiv/disposition_engine_decision_matrix.md`, an das V2.2-Vokabular
  * angepasst (Produktzustand als String passend zu `items.condition`).
  *
  * Feature-Plan 3.5: Versandportale und der Versandabzug kommen aus dem

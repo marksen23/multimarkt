@@ -12,8 +12,6 @@ import { BundlesPage } from './pages/BundlesPage';
 import { NewBundlePage } from './pages/NewBundlePage';
 import { BundleDetailPage } from './pages/BundleDetailPage';
 import { AccountPage } from './pages/AccountPage';
-import { NegotiationDemoPage } from './pages/NegotiationDemoPage';
-import { ConfidenceCenterDemoPage } from './pages/ConfidenceCenterDemoPage';
 import { AnkaufPage } from './pages/AnkaufPage';
 import { NegotiationPage } from './pages/NegotiationPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -46,8 +44,6 @@ function App() {
               <Route path="/einrichtung" element={<EinrichtungPage />} />
               <Route path="/vorlagen" element={<VorlagenPage />} />
               <Route path="/wiedervorlage" element={<WiedervorlagePage />} />
-              {import.meta.env.DEV && <Route path="/demo/negotiation" element={<NegotiationDemoPage />} />}
-              {import.meta.env.DEV && <Route path="/demo/confidence-center" element={<ConfidenceCenterDemoPage />} />}
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </AppShell>

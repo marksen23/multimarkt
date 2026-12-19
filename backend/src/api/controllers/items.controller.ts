@@ -857,7 +857,7 @@ export class ItemsController {
     );
   }
 
-  // Doc04-Erweiterung (docs/README.md §9e): rein lesend/berechnend, kein
+  // Doc04-Erweiterung (docs/archiv/README-plan-multimarkt.md §9e): rein lesend/berechnend, kein
   // StateGuard-Transition — wie `disposition()` unten. Schreibt intern
   // einen Beratungs-Cache (`item_price_research`), nie einen Preis in
   // `canonical_listings`.

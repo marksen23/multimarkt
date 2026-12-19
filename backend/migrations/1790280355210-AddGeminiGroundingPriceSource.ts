@@ -2,7 +2,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
  * 004_add_gemini_grounding_price_source — erweitert das
- * `price_research_source`-Enum (docs/README.md §9e) um eine dritte Quelle:
+ * `price_research_source`-Enum (docs/archiv/README-plan-multimarkt.md §9e) um eine dritte Quelle:
  * Gemini + Google Search Grounding, zusätzlich zu eBay-Angeboten und
  * Ankaufportal-Anker (nie als Ersatz, siehe §9e-Diskussion).
  *
