@@ -1,4 +1,5 @@
 import { Controller, Get, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ReviewQueueService, ReviewQueueView } from '../../application/worklist/review-queue.service';
 import {
   WorklistService,
   WorklistView,
@@ -17,10 +18,19 @@ import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.i
 @UseGuards(ActorContextGuard)
 @UseInterceptors(ResponseEnvelopeInterceptor)
 export class WorklistController {
-  constructor(private readonly worklist: WorklistService) {}
+  constructor(
+    private readonly worklist: WorklistService,
+    private readonly reviewQueue: ReviewQueueService,
+  ) {}
 
   @Get()
   list(@CurrentActor() actor: ActorContext): Promise<WorklistView> {
     return this.worklist.forUser(actor.userId!);
+  }
+
+  /** „Zu prüfen“: Serie, fehlgeschlagene Analysen, Prüfung und Inserat. */
+  @Get('review')
+  review(@CurrentActor() actor: ActorContext): Promise<ReviewQueueView> {
+    return this.reviewQueue.forUser(actor.userId!);
   }
 }

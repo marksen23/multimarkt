@@ -20,6 +20,7 @@ import { PriceTriangulationService } from '../pricing/price-triangulation.servic
 import { StateGuardService } from '../state-guard/state-guard.service';
 import { TitleGapAnalysis, TitleTokenAnalysisService } from '../title-generation/title-token-analysis.service';
 import { applyLogisticsListingText, fulfillmentClause } from '../../domain/logistics/listing-text';
+import { appendListingNotes } from '../../domain/listing/listing-template';
 import { toLogisticsProfile } from '../../domain/logistics/logistics-profile';
 import { finalizeChannelDescription } from '../../domain/listing/channel-description';
 import { VaguePhraseDetectorService, VaguePhraseMatch } from './vague-phrase-detector.service';
@@ -219,7 +220,15 @@ export class CanonicalListingService {
   }
 
   private async suggestDescription(
-    item: Parameters<typeof toLogisticsProfile>[0] & { title: string | null; condition: string | null },
+    item: Parameters<typeof toLogisticsProfile>[0] & {
+      title: string | null;
+      condition: string | null;
+      pickupNote?: string | null;
+      returnPolicyText?: string | null;
+      paymentMethodNote?: string | null;
+      shippingCostEur?: number | null;
+      packageSize?: string | null;
+    },
     attributes: ItemAttributeEntity[],
     comparableListings: ComparableListingRef[],
     salesGoal: SalesGoal | null,
@@ -252,12 +261,15 @@ export class CanonicalListingService {
             logisticsCaptured: profile.captured,
           })
         : suggestion ?? `${item.title ?? 'Artikel'} — Zustand: ${item.condition ?? 'unbekannt'}`;
-    return applyLogisticsListingText({
-      body: base,
-      title: item.title,
-      condition: item.condition,
-      profile,
-    });
+    return appendListingNotes(
+      applyLogisticsListingText({
+        body: base,
+        title: item.title,
+        condition: item.condition,
+        profile,
+      }),
+      item,
+    );
   }
 
   /**

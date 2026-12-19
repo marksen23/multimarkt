@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { markdownApi, type MarkdownTask } from '../api/markdown';
-import type { ItemListEntry, Worklist, WorklistBundleEntry } from '../api/types';
+import { worklistApi } from '../api/worklist';
+import type { ItemListEntry, ReviewQueue, Worklist, WorklistBundleEntry } from '../api/types';
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { ItemRow } from '../components/ItemRow';
+import { ReviewQueueSection } from '../components/ReviewQueueSection';
 import { MarkdownTaskList } from '../components/MarkdownTaskList';
 import { ListSkeleton } from '../components/Skeleton';
 import { useToast } from '../components/Toast';
@@ -18,10 +20,28 @@ export function HeutePage() {
   const [tasks, setTasks] = useState<MarkdownTask[]>([]);
   const [attentionCount, setAttentionCount] = useState(0);
   const [detectedCount, setDetectedCount] = useState(0);
+  const [reviewQueue, setReviewQueue] = useState<ReviewQueue | null>(null);
+
+  const loadReview = () => {
+    worklistApi
+      .review()
+      .then(setReviewQueue)
+      .catch(() => setReviewQueue({ entries: [], counts: { failed: 0, running: 0, review: 0, listing: 0 } }));
+  };
 
   useEffect(() => {
     refresh();
+    loadReview();
   }, [refresh]);
+
+  useEffect(() => {
+    if (!reviewQueue?.counts.running) return;
+    const interval = setInterval(() => {
+      loadReview();
+      refresh();
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [reviewQueue?.counts.running, refresh]);
 
   useEffect(() => {
     let active = true;
@@ -57,9 +77,11 @@ export function HeutePage() {
             ? 'Lädt…'
             : (() => {
                 const analyzing = entries.filter((e) => e.item.status === 'ANALYZING').length;
-                if (todo === 0 && analyzing === 0 && tasks.length === 0 && attentionCount === 0 && detectedCount === 0) return 'Nichts zu tun.';
+                const reviewOpen = reviewQueue?.entries.length ?? 0;
+                if (todo === 0 && analyzing === 0 && tasks.length === 0 && attentionCount === 0 && detectedCount === 0 && reviewOpen === 0) return 'Nichts zu tun.';
                 const parts: string[] = [];
                 if (detectedCount > 0) parts.push(`${detectedCount} ${detectedCount === 1 ? 'Verkauf erkannt' : 'Verkäufe erkannt'}`);
+                if (reviewOpen > 0) parts.push(`${reviewOpen} zu prüfen`);
                 if (todo > 0) parts.push(`${todo} ${todo === 1 ? 'Artikel wartet' : 'Artikel warten'}`);
                 if (tasks.length > 0) parts.push(`${tasks.length} ${tasks.length === 1 ? 'Preis' : 'Preise'}`);
                 if (attentionCount > 0) parts.push('Wiedervorlage');
@@ -72,6 +94,16 @@ export function HeutePage() {
       {error && <Notice tone="danger">{error}</Notice>}
 
       <DetectedSalesSection onCount={setDetectedCount} onChanged={refresh} />
+
+      {reviewQueue && (
+        <ReviewQueueSection
+          queue={reviewQueue}
+          onRetry={() => {
+            loadReview();
+            refresh();
+          }}
+        />
+      )}
 
       {entries === null && !error && <ListSkeleton />}
 
@@ -115,7 +147,7 @@ export function HeutePage() {
         </section>
       ))}
 
-      {entries && entries.length > 0 && todo === 0 && tasks.length === 0 && attentionCount === 0 && detectedCount === 0 && (
+      {entries && entries.length > 0 && todo === 0 && tasks.length === 0 && attentionCount === 0 && detectedCount === 0 && (reviewQueue?.entries.length ?? 0) === 0 && (
         <EmptyState
           icon="check"
           title="Alles erledigt"
@@ -131,9 +163,11 @@ function buildSections(worklist: Worklist, entries: ItemListEntry[]) {
   const groups = new Map(worklist.groups.map((g) => [g.id as TodoSlot, g.entries]));
   return TODO_ORDER.map((slot) => {
     const title = slotTitle(slot, worklist.staleOnlineDays);
-    if (slot === 'PHOTOS' || slot === 'ANALYZING') {
-      const action = slot === 'PHOTOS' ? 'Fotos' : undefined;
-      const rows = localSlotEntries(slot, entries).map((e) => <ItemRow key={e.item.id} entry={e} action={action} />);
+    if (slot === 'AWAITING_CONFIRMATION' || slot === 'PRICE_MISSING' || slot === 'ANALYZING') {
+      return { slot, title, rows: [] };
+    }
+    if (slot === 'PHOTOS') {
+      const rows = localSlotEntries('PHOTOS', entries).map((e) => <ItemRow key={e.item.id} entry={e} action="Fotos" />);
       return { slot, title, rows };
     }
     const rows = (groups.get(slot) ?? []).map((e) =>

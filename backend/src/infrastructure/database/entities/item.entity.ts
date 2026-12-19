@@ -214,6 +214,45 @@ export class ItemEntity {
   @Column({ name: 'logistics_captured', type: 'boolean', default: false })
   logisticsCaptured: boolean;
 
+  /** queued | running | ready | failed. Unabhängig vom Lifecycle-Status. */
+  @Column({ name: 'analysis_status', type: 'text', nullable: true })
+  analysisStatus: string | null;
+
+  @Column({ name: 'analysis_error', type: 'text', nullable: true })
+  analysisError: string | null;
+
+  @Column({ name: 'analysis_hint', type: 'text', nullable: true })
+  analysisHint: string | null;
+
+  @Column({ name: 'pickup_note', type: 'text', nullable: true })
+  pickupNote: string | null;
+
+  @Column({ name: 'return_policy_text', type: 'text', nullable: true })
+  returnPolicyText: string | null;
+
+  @Column({ name: 'payment_method_note', type: 'text', nullable: true })
+  paymentMethodNote: string | null;
+
+  @Column({
+    name: 'shipping_cost_eur',
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    nullable: true,
+    transformer: numericTransformer,
+  })
+  shippingCostEur: number | null;
+
+  @Column({ name: 'package_size', type: 'text', nullable: true })
+  packageSize: string | null;
+
+  @Column({ name: 'listing_template_id', type: 'uuid', nullable: true })
+  listingTemplateId: string | null;
+
+  /** Felder, die der Mensch selbst gesetzt hat. Vorlagen überschreiben sie nicht. */
+  @Column({ name: 'listing_fields_manual', type: 'jsonb', default: () => "'[]'" })
+  listingFieldsManual: string[];
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

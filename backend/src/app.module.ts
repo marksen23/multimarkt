@@ -15,6 +15,7 @@ import { BackupWorkerModule } from './application/backup/backup-worker.module';
 import { EbayOrderSyncWorkerModule } from './application/ebay-orders/ebay-order-sync-worker.module';
 import { EbayOfferSyncWorkerModule } from './application/ebay-offers/ebay-offer-sync-worker.module';
 import { PhotoEnhancementWorkerModule } from './application/photo-enhancement/photo-enhancement-worker.module';
+import { ProductAnalysisWorkerModule } from './application/product-analysis/product-analysis-worker.module';
 import { ApiModule } from './api/api.module';
 import { HealthModule } from './health/health.module';
 
@@ -44,6 +45,7 @@ import { HealthModule } from './health/health.module';
     SaleConflictWorkerModule,
     MarkdownWorkerModule,
     PhotoEnhancementWorkerModule,
+    ProductAnalysisWorkerModule,
     BackupWorkerModule,
     EbayOrderSyncWorkerModule,
     EbayOfferSyncWorkerModule,

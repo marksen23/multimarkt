@@ -63,6 +63,16 @@ export interface Item {
   shippingPossible: boolean;
   postalCode: string | null;
   logisticsCaptured: boolean;
+  analysisStatus: 'queued' | 'running' | 'ready' | 'failed' | null;
+  analysisError: string | null;
+  analysisHint: string | null;
+  pickupNote: string | null;
+  returnPolicyText: string | null;
+  paymentMethodNote: string | null;
+  shippingCostEur: number | null;
+  packageSize: string | null;
+  listingTemplateId: string | null;
+  listingFieldsManual: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -202,6 +212,59 @@ export interface Worklist {
   staleOnlineDays: number;
   groups: WorklistGroup[];
   otherItems: Omit<ItemListEntry, 'soldPrice'>[];
+}
+
+export type ReviewQueueKind = 'failed' | 'running' | 'review' | 'listing';
+
+export interface ReviewQueueEntry {
+  kind: ReviewQueueKind;
+  analysisStatus: string | null;
+  analysisError: string | null;
+  statusLabel: string;
+  item: Item;
+  listings: ListingSummary[];
+  thumbnailUrl: string | null;
+}
+
+export interface ReviewQueue {
+  entries: ReviewQueueEntry[];
+  counts: Record<ReviewQueueKind, number>;
+}
+
+export type DeliveryMode = 'shipping' | 'pickup' | 'both';
+
+export interface ListingTemplate {
+  id: string;
+  userId: string;
+  name: string;
+  categoryFilter: string | null;
+  deliveryMode: DeliveryMode;
+  weightGrams: number | null;
+  lengthCm: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
+  logisticsBulky: boolean;
+  shippingCostEur: number | null;
+  packageSize: string | null;
+  pickupNote: string | null;
+  returnPolicyText: string | null;
+  paymentMethodNote: string | null;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SuggestedTemplate {
+  category: string | null;
+  template: ListingTemplate | null;
+  templates: ListingTemplate[];
+}
+
+export interface ApplyTemplateResult {
+  item: Item;
+  template: ListingTemplate;
+  applied: string[];
+  skipped: string[];
 }
 
 export type BundleMatchDimension = 'category' | 'size' | 'brand';

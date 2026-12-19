@@ -7,6 +7,7 @@ import { Card, Icon, PageHeader, type IconName } from '../ui';
 
 const LINKS: { to: string; icon: IconName; title: string; text: string }[] = [
   { to: '/einrichtung', icon: 'key', title: 'Einrichtung', text: 'Welche Dienste eingerichtet sind und was noch fehlt' },
+  { to: '/vorlagen', icon: 'tag', title: 'Vorlagen', text: 'Standardwerte für Versand, Abholung, Rückgabe und Zahlung' },
   { to: '/wiedervorlage', icon: 'inbox', title: 'Wiedervorlage', text: 'Artikel, die lange online sind und nicht verkauft wurden' },
   { to: '/bundles', icon: 'package', title: 'Bundles', text: 'Mehrere Artikel als Paket verkaufen' },
   { to: '/verkaeufe', icon: 'euro', title: 'Verkäufe & Gewinn', text: 'Zeitraum, Gewinn, Plattform-Zähler und CSV' },

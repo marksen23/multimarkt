@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { copyText } from '../lib/clipboard';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useToast } from '../components/Toast';
 import { followUpsApi, type ItemFollowUp } from '../api/follow-ups';
 import { itemsApi } from '../api/items';
+import { worklistApi } from '../api/worklist';
 import { listingsApi } from '../api/listings';
 import { systemApi, type DetectedSale } from '../api/system';
 import { ApiRequestError } from '../api/client';
@@ -23,6 +24,8 @@ import { SaleCloseoutForm } from '../components/SaleCloseoutForm';
 import { SaleResultPanel } from '../components/SaleResultPanel';
 import { CaptureProgress } from '../components/CaptureProgress';
 import { PhotoCapture } from '../components/PhotoCapture';
+import { TemplateApplyCard } from '../components/TemplateApplyCard';
+import { nextReviewId } from '../lib/batch-session';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { PhotoQualityPanel } from '../components/PhotoQualityPanel';
 import { PriceResearchPanel } from '../components/PriceResearchPanel';
@@ -58,6 +61,9 @@ export function ItemDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const reviewMode = searchParams.get('review') === '1';
+  const [nextReviewItemId, setNextReviewItemId] = useState<string | null>(null);
   const toast = useToast();
   const { refresh: refreshItems } = useItems();
   const [detail, setDetail] = useState<ItemDetail | null>(null);
@@ -88,6 +94,29 @@ export function ItemDetailPage() {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    if (!reviewMode || !id) {
+      setNextReviewItemId(null);
+      return;
+    }
+    let active = true;
+    worklistApi
+      .review()
+      .then((queue) => {
+        if (!active) return;
+        const ids = queue.entries
+          .filter((entry) => entry.kind === 'review' || entry.kind === 'listing' || entry.kind === 'failed')
+          .map((entry) => entry.item.id);
+        setNextReviewItemId(nextReviewId(ids, id));
+      })
+      .catch(() => {
+        if (active) setNextReviewItemId(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reviewMode, id, detail?.item.status]);
 
   const status = detail?.item.status;
 
@@ -233,14 +262,18 @@ export function ItemDetailPage() {
       {(item.status === 'NEW' || item.status === 'ANALYZING') && (
         <AnalyzeStep
           itemId={id}
-          analyzing={item.status === 'ANALYZING'}
+          analyzing={item.status === 'ANALYZING' && item.analysisStatus !== 'failed'}
+          failed={item.analysisStatus === 'failed'}
+          analysisError={item.analysisError}
           busy={busy}
           onAnalyze={(files, onProgress) => run(() => itemsApi.analyze(id, files, onProgress))}
+          onRetry={() => run(() => itemsApi.retryAnalysis(id))}
         />
       )}
 
       {item.status === 'READY' && (
         <>
+          <TemplateApplyCard item={item} busy={busy} onApplied={() => { void reload(); refreshItems(); }} />
           <LogisticsProfileForm
             key={[
               item.logisticsCaptured,
@@ -327,6 +360,20 @@ export function ItemDetailPage() {
           text="Der Artikel ist gesperrt, bis das Bundle verkauft oder aufgelöst wird."
           action={<ButtonLink to="/bundles" variant="secondary">Bundles verwalten</ButtonLink>}
         />
+      )}
+
+      {reviewMode && (item.status === 'READY' || item.analysisStatus === 'failed') && (
+        <ActionBar>
+          {nextReviewItemId ? (
+            <Button size="lg" onClick={() => navigate(`/items/${nextReviewItemId}?review=1`)}>
+              Weiter zum nächsten
+            </Button>
+          ) : (
+            <Button size="lg" variant="secondary" onClick={() => navigate('/')}>
+              Zurück zu Heute
+            </Button>
+          )}
+        </ActionBar>
       )}
 
       {FINISHED.has(item.status) && (
@@ -522,13 +569,19 @@ function CopyDescriptionButton({ text }: { text: string }) {
 function AnalyzeStep({
   itemId,
   analyzing,
+  failed,
+  analysisError,
   busy,
   onAnalyze,
+  onRetry,
 }: {
   itemId: string;
   analyzing: boolean;
+  failed?: boolean;
+  analysisError?: string | null;
   busy: boolean;
   onAnalyze: (files: File[], onProgress?: (fraction: number) => void) => Promise<void>;
+  onRetry?: () => Promise<void>;
 }) {
   const [photos, setPhotos] = useState<File[]>([]);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -542,6 +595,17 @@ function AnalyzeStep({
       if (fraction >= 0.999) setUploaded(true);
     });
   };
+
+  if (failed) {
+    return (
+      <section aria-label="Analyse fehlgeschlagen" className="space-y-3">
+        <Notice tone="danger">{analysisError ?? 'Die Analyse ist fehlgeschlagen. Der Artikel bleibt erhalten.'}</Notice>
+        <Button size="lg" block loading={busy} onClick={() => void onRetry?.()}>
+          Erneut analysieren
+        </Button>
+      </section>
+    );
+  }
 
   if (analyzing) {
     return <CaptureProgress stage="analyzing" leaveHint />;

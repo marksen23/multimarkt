@@ -26,6 +26,29 @@ export const itemsApi = {
   list: (status?: ItemLifecycleState) =>
     api.get<ItemListEntry[]>(status ? `/items?status=${status}` : '/items'),
   create: (title?: string) => api.post<Item>('/items', { title }),
+  batchCapture: (
+    files: File[],
+    options?: { hint?: string; title?: string; purchasePriceEur?: number | null },
+    onProgress?: (fraction: number) => void,
+  ) => {
+    const form = new FormData();
+    files.forEach((file) => form.append('files', file));
+    if (options?.hint?.trim()) form.append('hint', options.hint.trim());
+    if (options?.title?.trim()) form.append('title', options.title.trim());
+    if (options?.purchasePriceEur != null) form.append('purchasePriceEur', String(options.purchasePriceEur));
+    return api.postForm<Item>('/items/batch-capture', form, onProgress);
+  },
+  retryAnalysis: (id: string) => api.post<Item>(`/items/${id}/retry-analysis`),
+  updateListingNotes: (
+    id: string,
+    body: {
+      pickupNote?: string | null;
+      returnPolicyText?: string | null;
+      paymentMethodNote?: string | null;
+      shippingCostEur?: number | null;
+      packageSize?: string | null;
+    },
+  ) => api.patch<Item>(`/items/${id}/listing-notes`, body),
   createFromPurchase: (body: {
     title: string;
     price: number;

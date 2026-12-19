@@ -159,3 +159,17 @@ Keine dieser Variablen ist Pflicht. `false`, `0`, `off` oder `no` schaltet nur d
 | --- | --- | --- |
 | `EBAY_OFFER_SYNC_ENABLED` | an | Zeitplan aus, wenn `false`, `0`, `off` oder `no` |
 | `EBAY_OFFER_SYNC_INTERVAL_MS` | `1800000` | Abstand, 1 Minute bis 24 Stunden |
+
+### Serienerfassung und Vorlagen
+
+Unter **Erfassen** schaltest du **Serienerfassung** ein. **Speichern & nächster Artikel** legt den Artikel an, speichert die Fotos und startet die Gemini-Analyse im Hintergrund (BullMQ-Queue `product-analysis`). Die Maske ist sofort wieder leer. Fehlgeschlagene Analysen bleiben am Artikel und lassen sich mit **Erneut analysieren** wiederholen.
+
+Auf **Heute** steht die Liste **Zu prüfen**: laufende und fehlgeschlagene Analysen, Zustandsprüfung, Preis und Inserat. Beim Prüfen aus dieser Liste führt **Weiter zum nächsten** zum folgenden Artikel.
+
+**Vorlagen** liegen unter Einrichtung und Mehr. Eine Vorlage speichert Lieferart, Maße, Versandkosten, Paketgröße, Abholhinweis, Rückgabe-Text und Zahlungsart, optional je Kategorie. **Vorlage anwenden** füllt nur leere Felder. **Alles ersetzen** überschreibt auch schon geänderte Werte.
+
+Keine dieser Variablen ist Pflicht.
+
+| Variable | Standard | Bedeutung |
+| --- | --- | --- |
+| `PRODUCT_ANALYSIS_ATTEMPTS` | `3` | Versuche der Hintergrund-Analyse, 1 bis 8 |
