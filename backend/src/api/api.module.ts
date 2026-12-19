@@ -28,6 +28,10 @@ import { BackupExportModule } from '../application/export/backup-export.module';
 import { SalesModule } from '../application/sales/sales.module';
 import { StateGuardModule } from '../application/state-guard/state-guard.module';
 import { WorklistModule } from '../application/worklist/worklist.module';
+import { BatchCaptureModule } from '../application/batch-capture/batch-capture.module';
+import { ProductAnalysisQueueModule } from '../application/product-analysis/product-analysis-queue.module';
+import { ListingTemplateModule } from '../application/listing/listing-template.module';
+import { ListingTemplatesController } from './controllers/listing-templates.controller';
 import { MarkdownModule } from '../application/markdown/markdown.module';
 import { EbaySetupModule } from '../application/ebay/ebay-setup.module';
 import { EbayOrderSyncModule } from '../application/ebay-orders/ebay-order-sync.module';
@@ -83,6 +87,9 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     WebhooksModule,
     StorageModule,
     WorklistModule,
+    BatchCaptureModule,
+    ListingTemplateModule,
+    ProductAnalysisQueueModule,
     MarkdownModule,
     EbaySetupModule,
     EbayOrderSyncModule,
@@ -103,6 +110,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     AccountController,
     AnkaufController,
     WorklistController,
+    ListingTemplatesController,
     SystemController,
     EbaySetupController,
     EbayOrdersController,

@@ -20,6 +20,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { SalesPage } from './pages/SalesPage';
 import { SicherungPage } from './pages/SicherungPage';
 import { EinrichtungPage } from './pages/EinrichtungPage';
+import { VorlagenPage } from './pages/VorlagenPage';
 import { WiedervorlagePage } from './pages/WiedervorlagePage';
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
               <Route path="/bundles/:id" element={<BundleDetailPage />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/einrichtung" element={<EinrichtungPage />} />
+              <Route path="/vorlagen" element={<VorlagenPage />} />
               <Route path="/wiedervorlage" element={<WiedervorlagePage />} />
               {import.meta.env.DEV && <Route path="/demo/negotiation" element={<NegotiationDemoPage />} />}
               {import.meta.env.DEV && <Route path="/demo/confidence-center" element={<ConfidenceCenterDemoPage />} />}

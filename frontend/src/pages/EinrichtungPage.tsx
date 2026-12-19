@@ -7,7 +7,7 @@ import { BackupCard } from '../components/BackupCard';
 import { OpsStatusCard } from '../components/OpsStatusCard';
 import { ListSkeleton } from '../components/Skeleton';
 import { einrichtungOpenCount, setupRows, type SetupState } from '../lib/setup-status';
-import { Card, Icon, Notice, PageHeader } from '../ui';
+import { ButtonLink, Card, Icon, Notice, PageHeader } from '../ui';
 
 const PILL: Record<SetupState, string> = {
   ready: 'bg-accent-soft text-accent',
@@ -97,6 +97,16 @@ export function EinrichtungPage() {
       )}
 
       <BackupCard />
+
+      <Card className="p-4 space-y-2">
+        <h2 className="text-title text-ink">Vorlagen</h2>
+        <p className="text-body text-ink-muted">
+          Versand, Abholhinweis, Rückgabe und Zahlungsart einmal festlegen und beim Inserieren übernehmen.
+        </p>
+        <ButtonLink to="/vorlagen" variant="secondary" block>
+          Vorlagen bearbeiten
+        </ButtonLink>
+      </Card>
 
       {rows.length > 0 && (
         <ul className="space-y-3" aria-label="Integrationen">

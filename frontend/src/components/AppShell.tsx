@@ -27,6 +27,7 @@ const SIDEBAR_NAV: NavItem[] = [
   { to: '/sicherung', label: 'Sicherung', icon: 'download' },
   { to: '/wiedervorlage', label: 'Wiedervorlage', icon: 'refresh' },
   { to: '/einrichtung', label: 'Einrichtung', icon: 'key' },
+  { to: '/vorlagen', label: 'Vorlagen', icon: 'tag' },
   { to: '/account', label: 'Konto', icon: 'user' },
 ];
 
@@ -36,7 +37,7 @@ const BOTTOM_LEFT: NavItem[] = [
 ];
 const BOTTOM_RIGHT: NavItem[] = [
   { to: '/ankauf', label: 'Ankauf', icon: 'search' },
-  { to: '/mehr', label: 'Mehr', icon: 'grid', alsoActive: ['/bundles', '/account', '/verkaeufe', '/sicherung', '/einrichtung', '/wiedervorlage'] },
+  { to: '/mehr', label: 'Mehr', icon: 'grid', alsoActive: ['/bundles', '/account', '/verkaeufe', '/sicherung', '/einrichtung', '/vorlagen', '/wiedervorlage'] },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

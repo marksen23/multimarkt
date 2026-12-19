@@ -37,6 +37,7 @@ import {
   SaveChannelPackageDto,
   UpdateTitleDto,
 } from '../dto/items.dto';
+import { ApplyListingTemplateDto, UpdateListingNotesDto } from '../dto/listing-template.dto';
 import { CreateFromPurchaseDto, UpdatePurchaseDto } from '../dto/purchase.dto';
 import { UpdateLogisticsProfileDto } from '../dto/logistics-profile.dto';
 import { SuggestNegotiationDto } from '../dto/negotiation.dto';
@@ -83,6 +84,9 @@ import {
 } from '../../domain/pricing/expected-margin';
 import { ItemAttributeConfirmationService } from '../../application/product-analysis/item-attribute-confirmation.service';
 import { ProductAnalysisService } from '../../application/product-analysis/product-analysis.service';
+import { ProductAnalysisQueueService } from '../../application/product-analysis/product-analysis-queue.service';
+import { BatchCaptureService } from '../../application/batch-capture/batch-capture.service';
+import { ListingTemplateService } from '../../application/listing/listing-template.service';
 import {
   ImageOptimizationService,
   OptimizedPhoto,
@@ -161,6 +165,9 @@ export class ItemsController {
     private readonly negotiation: NegotiationService,
     @Inject(STORAGE_PROVIDER) private readonly storage: StorageProvider,
     private readonly marketplaceRecommender: MarketplaceRecommenderService,
+    private readonly batchCaptureService: BatchCaptureService,
+    private readonly listingTemplates: ListingTemplateService,
+    private readonly analysisQueue: ProductAnalysisQueueService,
   ) {}
 
   @Post()
@@ -195,6 +202,37 @@ export class ItemsController {
       purchaseCondition: blankToNull(dto.condition),
       purchaseUrl: blankToNull(dto.url),
     });
+  }
+
+  /**
+   * Serienerfassung: Fotos speichern und Gemini im Hintergrund starten.
+   * Die Antwort kommt, sobald der Artikel und die Fotos liegen.
+   */
+  @Post('batch-capture')
+  @UseInterceptors(
+    FilesInterceptor('files', MAX_PHOTOS_PER_UPLOAD, {
+      storage: memoryStorage(),
+      limits: { fileSize: MAX_PHOTO_SIZE_BYTES },
+    }),
+  )
+  async batchCapture(
+    @UploadedFiles() files: Express.Multer.File[],
+    @CurrentActor() actor: ActorContext,
+    @Body('hint') hint?: string,
+    @Body('title') title?: string,
+    @Body('purchasePriceEur') purchasePriceRaw?: string,
+  ): Promise<ItemEntity> {
+    assertPhotoFiles(files);
+    const purchasePriceEur = parseOptionalPrice(purchasePriceRaw);
+    return this.batchCaptureService.capture(
+      actor,
+      files.map((file) => ({
+        buffer: file.buffer,
+        mimeType: file.mimetype,
+        originalName: file.originalname,
+      })),
+      { title, hint, purchasePriceEur },
+    );
   }
 
   /**
@@ -285,20 +323,14 @@ export class ItemsController {
     @CurrentActor() actor: ActorContext,
     @Body('hint') hint?: string,
   ): Promise<ItemEntity> {
-    if (!files?.length) {
-      throw new BadRequestException(
-        'At least one photo is required (field "files")',
-      );
-    }
-    for (const file of files) {
-      if (!ALLOWED_PHOTO_MIME_TYPES.has(file.mimetype)) {
-        throw new BadRequestException(
-          `Unsupported image type: ${file.mimetype}`,
-        );
-      }
-    }
+    assertPhotoFiles(files);
 
     await this.stateGuard.transitionItem(id, { type: 'UPLOAD_PHOTO', actor });
+    await this.dataSource.manager.update(
+      ItemEntity,
+      { id },
+      { analysisStatus: 'running', analysisError: null, analysisHint: hint?.trim() ? hint.trim().slice(0, 200) : null },
+    );
 
     const uploaded = await Promise.all(
       files.map((file) =>
@@ -319,12 +351,55 @@ export class ItemsController {
       null,
     );
 
-    return this.productAnalysis.analyze(
-      id,
-      uploaded.map((f) => f.url),
-      { type: 'SYSTEM' },
-      { hint },
-    );
+    try {
+      const analyzed = await this.productAnalysis.analyze(
+        id,
+        uploaded.map((f) => f.url),
+        { type: 'SYSTEM' },
+        { hint },
+      );
+      await this.analysisQueue.markReady(id);
+      return analyzed;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Die Analyse ist fehlgeschlagen.';
+      await this.analysisQueue.markFailed(id, message);
+      throw error;
+    }
+  }
+
+  /** Fehlgeschlagene oder hängende Analyse erneut in die Warteschlange legen. */
+  @Post(':id/retry-analysis')
+  async retryAnalysis(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: ActorContext,
+  ): Promise<ItemEntity> {
+    return this.batchCaptureService.retry(id, actor);
+  }
+
+  @Get(':id/suggested-template')
+  suggestedTemplate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: ActorContext,
+  ) {
+    return this.listingTemplates.suggest(actor.userId!, id);
+  }
+
+  @Post(':id/apply-template')
+  applyTemplate(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: ActorContext,
+    @Body() dto: ApplyListingTemplateDto,
+  ) {
+    return this.listingTemplates.apply(actor.userId!, id, dto.templateId, dto.overwrite === true);
+  }
+
+  @Patch(':id/listing-notes')
+  updateListingNotes(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: ActorContext,
+    @Body() dto: UpdateListingNotesDto,
+  ) {
+    return this.listingTemplates.updateListingNotes(actor.userId!, id, dto);
   }
 
   /**
@@ -729,6 +804,7 @@ export class ItemsController {
     item.shippingPossible = dto.shippingPossible;
     item.postalCode = blankToNull(dto.postalCode);
     item.logisticsCaptured = true;
+    this.listingTemplates.markLogisticsManual(item);
     return this.dataSource.manager.save(item);
   }
 
@@ -1048,4 +1124,24 @@ function blankToNull(value: string | null | undefined): string | null {
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
+}
+
+function assertPhotoFiles(files: Express.Multer.File[] | undefined): asserts files is Express.Multer.File[] {
+  if (!files?.length) {
+    throw new BadRequestException('At least one photo is required (field "files")');
+  }
+  for (const file of files) {
+    if (!ALLOWED_PHOTO_MIME_TYPES.has(file.mimetype)) {
+      throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
+    }
+  }
+}
+
+function parseOptionalPrice(raw: string | undefined): number | null {
+  if (raw == null || raw.trim() === '') return null;
+  const value = Number(String(raw).replace(',', '.'));
+  if (!Number.isFinite(value) || value < 0 || value > 1_000_000) {
+    throw new BadRequestException('Der Einkaufspreis ist ungültig.');
+  }
+  return value;
 }

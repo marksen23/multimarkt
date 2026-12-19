@@ -5,6 +5,7 @@ import { QueueModule } from './infrastructure/queue/bullmq.module';
 import { SaleConflictWorkerModule } from './application/sale-conflict/sale-conflict-worker.module';
 import { MarkdownWorkerModule } from './application/markdown/markdown-worker.module';
 import { PhotoEnhancementWorkerModule } from './application/photo-enhancement/photo-enhancement-worker.module';
+import { ProductAnalysisWorkerModule } from './application/product-analysis/product-analysis-worker.module';
 import { BackupWorkerModule } from './application/backup/backup-worker.module';
 import { EbayOrderSyncWorkerModule } from './application/ebay-orders/ebay-order-sync-worker.module';
 import { EbayOfferSyncWorkerModule } from './application/ebay-offers/ebay-offer-sync-worker.module';
@@ -24,6 +25,7 @@ import { EbayOfferSyncWorkerModule } from './application/ebay-offers/ebay-offer-
     SaleConflictWorkerModule,
     MarkdownWorkerModule,
     PhotoEnhancementWorkerModule,
+    ProductAnalysisWorkerModule,
     BackupWorkerModule,
     EbayOrderSyncWorkerModule,
     EbayOfferSyncWorkerModule,

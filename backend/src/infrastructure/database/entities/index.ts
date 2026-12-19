@@ -22,3 +22,4 @@ export * from './item-price-research.entity';
 export * from './item-photo.entity';
 export * from './backup-run.entity';
 export * from './job-run.entity';
+export * from './listing-template.entity';
