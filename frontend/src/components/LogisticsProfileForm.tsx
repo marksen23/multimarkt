@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Item } from '../api/types';
 import { handoverFlags, handoverFrom, type Handover } from '../logistics/handover';
 import { shippingCostEur, shippingPortalsAllowed, type LogisticsDraft, type LogisticsProfile } from '../logistics/profile';
-import { Button, Card, Notice, inputClass } from '../ui';
+import { Button, Card, Notice, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
 function parseGrams(raw: string): number | null {
   const trimmed = raw.trim();
@@ -64,6 +64,7 @@ export function LogisticsProfileForm({
   const postalOk = postalCode.trim() === '' || /^\d{5}$/.test(postalCode.trim());
   const choice = bulky || pickupOnly || shippingPossible;
   const handover = handoverFrom({ bulky, pickupOnly, shippingPossible });
+  const handoverGroup = useSegmentIndicator<HTMLDivElement>(handover);
 
   const choose = (mode: Handover) => {
     const next = handoverFlags(mode);
@@ -112,30 +113,31 @@ export function LogisticsProfileForm({
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Abholung oder Versand">
+      <div ref={handoverGroup} className="relative grid grid-cols-2 gap-2" role="group" aria-label="Abholung oder Versand">
+        <SegmentIndicator className="border-accent bg-accent" />
         <button
           type="button"
           aria-pressed={handover === 'pickup' || handover === 'bulky'}
           onClick={() => choose(bulky ? 'bulky' : 'pickup')}
-          className={`h-11 rounded-control border text-body font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`tw-seg h-11 rounded-control border text-body font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             handover === 'pickup' || handover === 'bulky'
-              ? 'bg-accent text-accent-ink border-accent'
+              ? 'text-accent-ink border-transparent'
               : 'bg-surface text-ink-muted border-line'
           }`}
         >
-          Abholung
+          <span className="tw-seg-label inline-block">Abholung</span>
         </button>
         <button
           type="button"
           aria-pressed={handover === 'shipping'}
           onClick={() => choose('shipping')}
-          className={`h-11 rounded-control border text-body font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`tw-seg h-11 rounded-control border text-body font-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             handover === 'shipping'
-              ? 'bg-accent text-accent-ink border-accent'
+              ? 'text-accent-ink border-transparent'
               : 'bg-surface text-ink-muted border-line'
           }`}
         >
-          Versand
+          <span className="tw-seg-label inline-block">Versand</span>
         </button>
       </div>
       <label className="flex items-center gap-2 text-body text-ink-muted">
