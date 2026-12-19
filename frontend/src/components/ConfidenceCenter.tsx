@@ -116,7 +116,7 @@ export function ConfidenceCenter({
                       isConfirmed
                         ? 'border-transparent text-accent-ink'
                         : isSelected
-                          ? 'border-transparent text-white'
+                          ? 'border-transparent text-danger-ink'
                           : 'bg-surface border-line text-ink-muted hover:bg-surface-hover'
                     }`}
                   >

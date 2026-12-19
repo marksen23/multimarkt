@@ -12,7 +12,7 @@ const VARIANT: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink border-hairline [--tw-hover-fill:var(--color-accent-hover)]',
   secondary: 'bg-surface text-ink border-line hover:border-ink-faint/40 [--tw-hover-fill:var(--color-surface-hover)]',
   ghost: 'border-transparent text-ink-muted hover:text-ink [--tw-hover-fill:var(--color-surface-hover)]',
-  danger: 'bg-danger text-white border-hairline [--tw-hover-fill:var(--color-overlay-hover)]',
+  danger: 'bg-danger text-danger-ink border-hairline [--tw-hover-fill:var(--color-overlay-hover)]',
 };
 
 const SIZE: Record<Size, string> = {

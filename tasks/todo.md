@@ -1,3 +1,16 @@
+# Kontrast: Text auf gefüllten Flächen
+
+Status: **Umgesetzt** auf Branch `claude/danger-ink`
+
+- [x] Token `--color-danger-ink` (hell `#ffffff` 6,47:1 auf `#b91c1c`; dunkel `#450a0a` 8,51:1 auf `#fca5a5` — vorher Weiß 1,9:1). Button `danger`, ConfidenceCenter, PhotoCapture-„Entfernen?“.
+- [x] PhotoGallery „Als Titelbild“: `text-white` auf `bg-accent` → `text-accent-ink` (dunkel vorher ≈ 1,9:1).
+- [x] PhotoGallery Original/Verbessert: `bg-ink text-white` → `bg-ink text-bg` (dunkel vorher Weiß auf `#f4f4f5`, ≈ 1,1:1).
+- [x] Foto-Overlays (`bg-ink/70 text-white`) → `bg-black/60`: im Dunkel-Modus war `ink` hell, das Overlay also hell unter weißer Schrift.
+
+Review: auf `main@a6788d5` rebased; `npm run build` grün, `npm test` 45/45, `oxlint` 12 (identisch mit `main`). Neuer Code aus #49–#52 enthält keine weitere weiße Schrift auf Token-Flächen und keine Transitions.
+
+---
+
 # Interaktion — „Tactile Weightlessness“
 
 Status: **Umgesetzt** auf Branch `claude/tactile-weightlessness` (lokal, nicht gepusht)

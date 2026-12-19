@@ -20,6 +20,8 @@
   --color-accent-ink: #ffffff;
 
   --color-danger: #b91c1c;
+  /* Text auf gefüllten danger-Flächen (Button, Bestätigungs-Chips): ≥ 4.5:1 in beiden Themes. */
+  --color-danger-ink: #ffffff;
   --color-danger-soft: #fee2e2;
   --color-warning: #b45309;
   --color-warning-soft: #fef3c7;
@@ -111,6 +113,7 @@
     --color-accent-soft: rgb(52 211 153 / 0.16);
     --color-accent-ink: #052e21;
     --color-danger: #fca5a5;
+    --color-danger-ink: #450a0a;
     --color-danger-soft: rgb(248 113 113 / 0.18);
     --color-warning: #fcd34d;
     --color-warning-soft: rgb(251 191 36 / 0.16);
@@ -146,6 +149,7 @@
   --color-accent-soft: rgb(52 211 153 / 0.16);
   --color-accent-ink: #052e21;
   --color-danger: #fca5a5;
+  --color-danger-ink: #450a0a;
   --color-danger-soft: rgb(248 113 113 / 0.18);
   --color-warning: #fcd34d;
   --color-warning-soft: rgb(251 191 36 / 0.16);
