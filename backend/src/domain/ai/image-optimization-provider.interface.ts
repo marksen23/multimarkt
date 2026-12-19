@@ -1,5 +1,5 @@
 /**
- * Provider-Abstraktion für Bildoptimierung (docs/README.md §9e-Ergänzung,
+ * Provider-Abstraktion für Bildoptimierung (docs/archiv/README-plan-multimarkt.md §9e-Ergänzung,
  * September 2026: "Nano Banana"-Bildgenerierung/-bearbeitung). Bewusst
  * eigenständige Aktion, kein automatischer Ersatz des Originalfotos — der
  * Nutzer sieht Vorher/Nachher und entscheidet (§9d-Prinzip "keine

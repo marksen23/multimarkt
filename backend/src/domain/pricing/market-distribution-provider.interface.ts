@@ -1,5 +1,5 @@
 /**
- * Provider-Abstraktion für Markt-Verteilungs-Quellen (docs/README.md §9e,
+ * Provider-Abstraktion für Markt-Verteilungs-Quellen (docs/archiv/README-plan-multimarkt.md §9e,
  * §9d) — z.B. eBay Browse API. Liefert eine Preis-VERTEILUNG (Median +
  * Perzentile aus mehreren aktiven Angeboten), im Unterschied zum
  * `BuybackAnchorProvider`, der einen EINZELNEN Ankaufspreis liefert.

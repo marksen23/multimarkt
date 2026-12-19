@@ -1,5 +1,5 @@
 /**
- * Provider-Abstraktion für Beschreibungs-Generierung (docs/README.md §9b).
+ * Provider-Abstraktion für Beschreibungs-Generierung (docs/archiv/README-plan-multimarkt.md §9b).
  * Bewusst nur ein VORSCHLAG: der Aufrufer (Controller/Frontend) zeigt den
  * Text in einem editierbaren Feld, nie eine stille Direktübernahme in
  * `canonical_listings` ohne die Möglichkeit, ihn vorher zu sehen/ändern.

@@ -37,7 +37,7 @@ const EBAY_PLACEHOLDER_KEY = 'unused-mock-provider-active';
   providers: [
     PriceTriangulationService,
     PriceRecommendationService,
-    // Austauschbare Provider (docs/README.md §9e, Umsetzungsplan Phase 4/5):
+    // Austauschbare Provider (docs/archiv/README-plan-multimarkt.md §9e, Umsetzungsplan Phase 4/5):
     // für die echten Anbindungen wird hier nur das Binding ersetzt, kein
     // Aufrufer-Code (Service/Controller) ändert sich.
     // Wie GEMINI_GROUNDING_PROVIDER: echter eBay-Provider nur, wenn

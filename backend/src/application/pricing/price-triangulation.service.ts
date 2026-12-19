@@ -31,7 +31,7 @@ import {
 import { PriceRecommendationService } from './price-recommendation.service';
 
 /**
- * Preis-Triangulation (docs/README.md §9e) — kombiniert eBay-Browse-
+ * Preis-Triangulation (docs/archiv/README-plan-multimarkt.md §9e) — kombiniert eBay-Browse-
  * Verteilung, Gemini+Google-Search-Grounding und Ankaufportal-Anker zu
  * MEHREREN, getrennt ausgewiesenen Preissignalen. Vermischt Quellen
  * bewusst NIE zu einer Blackbox-Zahl (§9d Punkt 3) und schreibt nie

@@ -1,11 +1,14 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState } from 'react';
 import { ApiRequestError } from '../api/client';
 import { itemsApi } from '../api/items';
 import type { ItemDetail } from '../api/types';
-import { RESALE_CATEGORIES, categoryGaps, factLabel } from '../category/taxonomy';
-import { ActionBar, Button, Card, Field, Icon, Notice, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
-
-const CONDITION_OPTIONS = ['Neu', 'Wie neu', 'Gut', 'Gebraucht', 'Defekt'];
+import { categoryGaps, factLabel } from '../category/taxonomy';
+import { ActionBar, Button, Card, Field, Icon, Notice, inputClass, useSegmentIndicator } from '../ui';
+import { ConditionPicker } from './smart-review/ConditionPicker';
+import { InferredAttributeList } from './smart-review/InferredAttributeList';
+import { MissingFacts } from './smart-review/MissingFacts';
+import { PhotosAndReanalyze } from './smart-review/PhotosAndReanalyze';
+import { ReviewHeader } from './smart-review/ReviewHeader';
 
 // Maps AI condition values (English enum from Gemini prompt) to display labels
 const CONDITION_MAP: Record<string, string> = {
@@ -211,102 +214,26 @@ export function SmartReviewPanel({
 
   return (
     <div>
-      <header className="bg-surface/90 backdrop-blur p-4 border-b border-line sticky top-0 z-10">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-title text-ink">
-              {isOneTap ? 'Fast fertig!' : 'Kurze Fragen'}
-            </h1>
-            <p aria-live="polite" className="text-label font-normal text-ink-muted mt-0.5">
-              {isOneTap
-                ? 'KI hat alles erkannt — nur Zustand bestätigen'
-                : `${missingCount + inferred.length + 1} Angabe${missingCount + inferred.length + 1 !== 1 ? 'n' : ''} nötig`}
-            </p>
-          </div>
-          {autoConfirmed.length > 0 && (
-            <span className="inline-flex items-center gap-1 text-label bg-accent-soft text-accent px-2 py-1 rounded-full">
-              {autoConfirmed.length} erkannt <Icon name="check" size={12} strokeWidth={3} />
-            </span>
-          )}
-        </div>
-        {detail.attributes.some((attribute) => attribute.source.startsWith('mock-gemini')) && (
-          <Notice tone="warning">
-            Die Fotos wurden nicht gelesen. Ohne GEMINI_API_KEY bleibt die Erkennung leer — Kategorie und Merkmale
-            trägst du hier selbst ein.
-          </Notice>
-        )}
-        {detail.attributes.some((attribute) => attribute.source.endsWith(':auto')) && (
-          <Notice tone="warning">
-            Einige Angaben wurden früher ohne deine Prüfung als bestätigt gespeichert. „KI-Analyse wiederholen“ setzt
-            sie zurück.
-          </Notice>
-        )}
-        {reanalyzeError && (
-          <Notice tone="danger">{reanalyzeError}</Notice>
-        )}
-        {/* Progress bar */}
-        <div
-          role="progressbar"
-          aria-valuenow={totalQuestions > 0 ? Math.round((answeredQuestions / totalQuestions) * 100) : 0}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label="Fortschritt"
-          className="tw-progress mt-3 h-1.5 bg-line rounded-full"
-          style={{ '--tw-progress': totalQuestions > 0 ? answeredQuestions / totalQuestions : 0 } as CSSProperties}
-        >
-          <div className="h-full bg-accent rounded-full" />
-        </div>
-      </header>
+      <ReviewHeader
+        isOneTap={isOneTap}
+        missingCount={missingCount}
+        inferredCount={inferred.length}
+        autoConfirmedCount={autoConfirmed.length}
+        attributes={detail.attributes}
+        reanalyzeError={reanalyzeError}
+        totalQuestions={totalQuestions}
+        answeredQuestions={answeredQuestions}
+      />
 
       <div className="p-4 space-y-4">
-        <div
-          className={`p-4 rounded-card border-2 ${
-            isConditionConfirmed
-              ? 'bg-surface border-accent/30'
-              : aiConditionMapped
-                ? 'bg-accent-soft/30 border-accent/40'
-                : 'bg-danger/5 border-danger/30'
-          }`}
-        >
-          <div className="flex items-start justify-between mb-3">
-            <div>
-              <label className="block text-body font-bold text-ink">Wie ist der Zustand?</label>
-              {aiConditionMapped && !isConditionConfirmed && (
-                <p className={`text-label font-normal mt-0.5 ${isUncertain(aiConditionAttr?.confidence) ? 'text-warning' : 'text-accent'}`}>
-                  KI-Vorschlag: <strong>{aiConditionMapped}</strong>
-                  {isUncertain(aiConditionAttr?.confidence) ? ' — unsicher, bitte prüfen' : ' — bitte bestätigen'}
-                </p>
-              )}
-            </div>
-            {isConditionConfirmed && (
-              <span className="inline-flex items-center gap-1 text-label text-accent bg-accent-soft px-2 py-0.5 rounded-full">
-                <Icon name="check" size={12} strokeWidth={3} />
-                Bestätigt
-              </span>
-            )}
-          </div>
-          <div ref={conditionGroup} className="relative grid grid-cols-3 gap-2" role="tablist" aria-label="Zustand auswählen">
-            <SegmentIndicator className="border-accent bg-accent" />
-            {CONDITION_OPTIONS.map((cond) => (
-              <button
-                key={cond}
-                type="button"
-                role="tab"
-                aria-selected={selectedCondition === cond}
-                onClick={() => setSelectedCondition(cond)}
-                className={`tw-seg py-2.5 px-1 text-body rounded-control border font-bold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                  selectedCondition === cond
-                    ? 'border-transparent text-accent-ink'
-                    : cond === aiConditionMapped && !isConditionConfirmed
-                      ? 'bg-accent-soft border-accent/30 text-accent'
-                      : 'bg-surface border-line text-ink-muted hover:bg-surface-hover'
-                }`}
-              >
-                <span className="tw-seg-label inline-block">{cond}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+        <ConditionPicker
+          isConditionConfirmed={isConditionConfirmed}
+          aiConditionMapped={aiConditionMapped}
+          aiUncertain={isUncertain(aiConditionAttr?.confidence)}
+          selectedCondition={selectedCondition}
+          onSelect={setSelectedCondition}
+          conditionGroup={conditionGroup}
+        />
 
         <Card className="p-4 space-y-4">
           {showUncertainNote && (
@@ -374,180 +301,29 @@ export function SmartReviewPanel({
           </Field>
         </Card>
 
-        {gapKeys.map((key) => (
-          <div key={key} className="bg-danger/5 p-4 rounded-card border border-danger/20 space-y-2">
-            <label className="block text-body font-bold text-ink">
-              {key === 'category'
-                ? 'Welche Kategorie passt?'
-                : key === 'functionChecked'
-                  ? 'Funktioniert der Artikel?'
-                  : `${factLabel(key)}?`}
-            </label>
-            <p className="text-label font-normal text-ink-muted">
-              Pflichtangabe dieser Kategorie — auf dem Foto nicht erkennbar
-            </p>
-            {key === 'functionChecked' ? (
-              <div className="grid grid-cols-2 gap-2">
-                {(['ja', 'nein'] as const).map((answer) => (
-                  <Button
-                    key={answer}
-                    variant="secondary"
-                    disabled={anyActionInProgress}
-                    loading={savingKey === key}
-                    onClick={() => confirmAttr(key, answer)}
-                  >
-                    {answer === 'ja' ? 'Ja' : 'Nein'}
-                  </Button>
-                ))}
-              </div>
-            ) : (
-              <div className="flex gap-2">
-                {key === 'category' ? (
-                  <select
-                    value={missingDrafts.category ?? ''}
-                    aria-label="Kategorie"
-                    onChange={(e) => setMissingDrafts((prev) => ({ ...prev, category: e.target.value }))}
-                    className={`${inputClass} flex-1 min-w-0`}
-                  >
-                    <option value="">Kategorie wählen…</option>
-                    {RESALE_CATEGORIES.map((category) => (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    aria-label={factLabel(key)}
-                    placeholder={`${factLabel(key)} eingeben…`}
-                    value={missingDrafts[key] ?? ''}
-                    onChange={(e) => setMissingDrafts((prev) => ({ ...prev, [key]: e.target.value }))}
-                    className={`${inputClass} flex-1 min-w-0`}
-                  />
-                )}
-                <Button
-                  disabled={anyActionInProgress || !missingDrafts[key]?.trim()}
-                  loading={savingKey === key}
-                  onClick={() => confirmAttr(key, missingDrafts[key])}
-                >
-                  OK
-                </Button>
-              </div>
-            )}
-          </div>
-        ))}
+        <MissingFacts
+          gapKeys={gapKeys}
+          extraMissing={extraMissing}
+          missingDrafts={missingDrafts}
+          savingKey={savingKey}
+          anyActionInProgress={anyActionInProgress}
+          onDraft={(key, value) => setMissingDrafts((prev) => ({ ...prev, [key]: value }))}
+          onConfirm={(key, value) => void confirmAttr(key, value)}
+        />
 
-        {/* UNKNOWN attributes outside the category taxonomy */}
-        {extraMissing.map((a) => (
-          <div key={a.id} className="bg-danger/5 p-4 rounded-card border border-danger/20 space-y-2">
-            <div className="flex items-start gap-2">
-              <span className="mt-0.5 w-4 h-4 rounded-full bg-danger/20 flex items-center justify-center shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-danger" />
-              </span>
-              <div className="flex-1 min-w-0">
-                <label className="block text-body font-bold text-ink">
-                  {factLabel(a.attributeKey)}?
-                </label>
-                <p className="text-label font-normal text-ink-muted mt-0.5">
-                  Auf dem Foto nicht erkennbar — bitte ergänzen
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                aria-label={factLabel(a.attributeKey)}
-                placeholder={`${factLabel(a.attributeKey)} eingeben…`}
-                value={missingDrafts[a.attributeKey] ?? ''}
-                onChange={(e) =>
-                  setMissingDrafts((prev) => ({ ...prev, [a.attributeKey]: e.target.value }))
-                }
-                className={`${inputClass} flex-1 min-w-0`}
-              />
-              <Button
-                disabled={
-                  anyActionInProgress ||
-                  !missingDrafts[a.attributeKey]?.trim()
-                }
-                loading={savingKey === a.attributeKey}
-                onClick={() => confirmAttr(a.attributeKey, missingDrafts[a.attributeKey])}
-              >
-                OK
-              </Button>
-            </div>
-          </div>
-        ))}
-
-        {/* INFERRED attributes — AI guessed, needs confirmation */}
-        {inferred.length > 0 && (
-          <Card className="overflow-hidden">
-            <div className="px-4 py-2.5 bg-warning/5 border-b border-warning/20 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-warning" />
-              <span className="text-micro uppercase text-warning">
-                KI-Vorschläge — bitte prüfen
-              </span>
-            </div>
-            <div className="divide-y divide-line">
-              {inferred.map((a) => (
-                <div key={a.id} className={`p-3 space-y-2 ${isUncertain(a.confidence) ? 'bg-warning/10' : ''}`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <span className="text-micro uppercase capitalize text-ink-faint block">
-                        {factLabel(a.attributeKey)}
-                        {isUncertain(a.confidence) && (
-                          <span className="ml-2 normal-case text-warning">Unsicher</span>
-                        )}
-                      </span>
-                      <span className="font-semibold text-ink text-body truncate block">
-                        {a.attributeValue}
-                      </span>
-                    </div>
-                    <div className="flex gap-2 shrink-0">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={anyActionInProgress}
-                        onClick={() => {
-                          setEditingKey(editingKey === a.attributeKey ? null : a.attributeKey);
-                          setEditValue(a.attributeValue ?? '');
-                        }}
-                      >
-                        Ändern
-                      </Button>
-                      <Button
-                        size="sm"
-                        icon="check"
-                        aria-label="Stimmt"
-                        disabled={anyActionInProgress}
-                        loading={savingKey === a.attributeKey}
-                        onClick={() => confirmAttr(a.attributeKey)}
-                      />
-                    </div>
-                  </div>
-                  {editingKey === a.attributeKey && (
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        aria-label={factLabel(a.attributeKey)}
-                        value={editValue}
-                        onChange={(e) => setEditValue(e.target.value)}
-                        className={`${inputClass} flex-1 min-w-0`}
-                      />
-                      <Button
-                        disabled={!editValue.trim() || anyActionInProgress}
-                        loading={savingKey === a.attributeKey}
-                        onClick={() => confirmAttr(a.attributeKey, editValue)}
-                      >
-                        OK
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
+        <InferredAttributeList
+          inferred={inferred}
+          editingKey={editingKey}
+          editValue={editValue}
+          savingKey={savingKey}
+          anyActionInProgress={anyActionInProgress}
+          onEdit={(key, value) => {
+            setEditingKey(key);
+            setEditValue(value);
+          }}
+          onEditValue={setEditValue}
+          onConfirm={(key, value) => void confirmAttr(key, value)}
+        />
 
         {/* Auto-confirmed summary */}
         {autoConfirmed.length > 0 && (
@@ -651,94 +427,3 @@ export function SmartReviewPanel({
   );
 }
 
-function PhotosAndReanalyze({
-  newPhotos,
-  uploadingPhotos,
-  uploadProgress,
-  reanalyzing,
-  anyActionInProgress,
-  onNewPhotos,
-  onUpload,
-  onReanalyze,
-  hint,
-  onHint,
-}: {
-  newPhotos: File[];
-  uploadingPhotos: boolean;
-  uploadProgress: number;
-  reanalyzing: boolean;
-  anyActionInProgress: boolean;
-  onNewPhotos: (fn: (prev: File[]) => File[]) => void;
-  onUpload: () => void;
-  onReanalyze: () => void;
-  hint: string;
-  onHint: (value: string) => void;
-}) {
-  return (
-    <>
-      <div className="space-y-2">
-        <label className="flex items-center justify-center gap-2 w-full py-2 border border-dashed border-line rounded-control text-label text-ink-muted hover:bg-surface-hover cursor-pointer">
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/heic"
-            multiple
-            className="sr-only"
-            onChange={(e) => {
-              const files = Array.from(e.target.files ?? []);
-              onNewPhotos((prev) => [...prev, ...files]);
-              e.target.value = '';
-            }}
-          />
-          <Icon name="plus" size={15} />
-          Fotos hinzufügen
-        </label>
-        {newPhotos.length > 0 && (
-          <div className="flex items-center gap-2">
-            <span className="flex-1 text-label font-normal text-ink-muted truncate">
-              {newPhotos.length} Foto{newPhotos.length !== 1 ? 's' : ''} ausgewählt
-            </span>
-            <button
-              type="button"
-              onClick={() => onNewPhotos(() => [])}
-              aria-label="Auswahl verwerfen"
-              className="text-ink-faint hover:text-danger"
-            >
-              <Icon name="x" size={15} />
-            </button>
-            <Button
-              size="sm"
-              loading={uploadingPhotos}
-              disabled={uploadingPhotos || anyActionInProgress}
-              onClick={onUpload}
-            >
-              {uploadingPhotos && uploadProgress > 0
-                ? `${Math.round(uploadProgress * 100)} %`
-                : 'Hochladen & neu analysieren'}
-            </Button>
-          </div>
-        )}
-      </div>
-      <Field label="Hinweis für die nächste Analyse" hint="Optional, z.B. Marke oder Modell. Was nicht auf dem Foto steht, bleibt unsicher.">
-        <input
-          value={hint}
-          onChange={(event) => onHint(event.target.value)}
-          placeholder="z.B. es ist eine Bosch Bohrmaschine"
-          aria-label="Hinweis für die KI"
-          maxLength={200}
-          className={inputClass}
-        />
-      </Field>
-      <Button
-        variant="secondary"
-        size="sm"
-        block
-        icon="refresh"
-        loading={reanalyzing}
-        disabled={reanalyzing || anyActionInProgress}
-        onClick={onReanalyze}
-      >
-        KI-Analyse wiederholen
-      </Button>
-    </>
-  );
-}

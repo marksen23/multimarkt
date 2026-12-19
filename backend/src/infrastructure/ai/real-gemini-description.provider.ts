@@ -41,7 +41,7 @@ const CHANNEL_INSTRUCTIONS: Record<DescriptionChannel, string> = {
 };
 
 /**
- * Echte Beschreibungs-Generierung (docs/README.md §9b/§9e). Nutzt nur, was
+ * Echte Beschreibungs-Generierung (docs/archiv/README-plan-multimarkt.md §9b/§9e). Nutzt nur, was
  * der Mensch im Confidence Center gesehen hat (Item-Attribute + bestätigter
  * Zustand) — erfindet keine neuen FAKTEN über das eigene Produkt, formuliert
  * nur einen Verkaufstext aus vorhandenen Werten. Bleibt trotzdem ein

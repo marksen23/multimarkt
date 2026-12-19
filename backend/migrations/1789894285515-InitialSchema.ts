@@ -2,7 +2,7 @@ import { MigrationInterface, QueryRunner } from 'typeorm';
 
 /**
  * 001_initial_schema — wörtliche Übernahme des eingefrorenen Architekturvertrags
- * (Doc 01, finale Fassung `docs/initiale_datenbankmigration.sql`).
+ * (Doc 01, finale Fassung `docs/archiv/initiale_datenbankmigration.sql`).
  *
  * Diese Migration ist die einzige Quelle der Wahrheit für das DB-Schema.
  * TypeORM `synchronize` ist global deaktiviert (siehe database.module.ts) —

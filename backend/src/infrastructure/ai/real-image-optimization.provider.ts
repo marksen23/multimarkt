@@ -17,7 +17,7 @@ Hintergrund neutral und aufgeräumt (hell, keine Ablenkung), Produkt füllt den 
 WICHTIG: Verändere das Produkt selbst NICHT — keine anderen Farben, keine anderen Details, keine Mängel oder Beschädigungen entfernen, verwischen oder hinzufügen. Nur Beleuchtung/Hintergrund/Bildausschnitt verbessern. Das Foto muss den echten Zustand des Artikels wahrheitsgetreu zeigen.`;
 
 /**
- * Echte Bildoptimierung über Gemini ("Nano Banana", docs/README.md
+ * Echte Bildoptimierung über Gemini ("Nano Banana", docs/archiv/README-plan-multimarkt.md
  * §9e-Ergänzung). Bewusst NICHT automatisch anstelle des Originalfotos
  * verwendet — der Aufrufer (Controller) speichert das Ergebnis als
  * ZUSÄTZLICHES Bild, der Mensch entscheidet, welches er nutzt.

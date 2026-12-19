@@ -2,7 +2,7 @@
 
 Einzelverkäufer-Werkzeug: ein Zugangstoken, ein Nutzer, eine Wahrheit pro Artikel. NestJS-Backend, React/Vite-Frontend, PostgreSQL und Redis. Im Betrieb liefert das Backend das gebaute Frontend mit aus.
 
-Der Code ist der aktuelle Stand. Die kopierten Entwürfe unter `docs/` sind nicht die Quelle, nach der gebaut wird.
+Der Code ist der aktuelle Stand. Historische Entwürfe liegen unter `docs/archiv/` und sind nicht die Quelle, nach der gebaut wird.
 
 ## Start
 
@@ -173,3 +173,82 @@ Keine dieser Variablen ist Pflicht.
 | Variable | Standard | Bedeutung |
 | --- | --- | --- |
 | `PRODUCT_ANALYSIS_ATTEMPTS` | `3` | Versuche der Hintergrund-Analyse, 1 bis 8 |
+
+## Betrieb
+
+Kurzer Überblick für den laufenden Betrieb. Ausführliche Coolify-Schritte stehen in [docs/DEPLOY-COOLIFY.md](docs/DEPLOY-COOLIFY.md).
+
+### Lokaler Start
+
+Windows: einmal `setup.ps1`, danach `start.ps1` ([STARTANLEITUNG.md](STARTANLEITUNG.md)).
+
+Entwicklung mit Node.js 20, Postgres und Redis:
+
+```bash
+cd backend && cp .env.example .env && npm install && npm run migration:run && npm run start:dev
+cd frontend && npm install && npm run dev
+```
+
+Vite leitet `/api` an Port 3000 weiter. Zugang ist der Wert von `APP_ACCESS_TOKEN`.
+
+Ende-zu-Ende im Browser, ohne echte Gemini- oder eBay-Schlüssel:
+
+```bash
+npm run test:e2e
+```
+
+Der Befehl baut Frontend und Backend, wendet Migrationen an, startet die App gegen Postgres und Redis und fährt Playwright. Die Analyse kommt vom Stub `E2E_GEMINI_STUB=true`.
+
+### Coolify-Deploy
+
+In Coolify eine Compose-Ressource aus diesem Repo anlegen, Datei `docker-compose.coolify.yml`. Beim Start laufen die Migrationen, danach Nest. Schlüssel nur als Environment Variables in Coolify, nicht in Git. Details: [docs/DEPLOY-COOLIFY.md](docs/DEPLOY-COOLIFY.md).
+
+### Datenbank-Migrationen
+
+Das Schema kommt nur über TypeORM-Migrationen:
+
+```bash
+cd backend && npm run migration:run
+```
+
+Kein Auto-Sync und kein stilles Migrieren im Nest-Prozess. Im Container startet `docker/entrypoint.sh` denselben Befehl vor `node dist/main`.
+
+### Nacht-Sicherung und Restore
+
+Standard: jede Nacht 03:00 Europe/Berlin nach `BACKUP_DIR` (im Container `/data/backups`). Auf der Seite Einrichtung siehst du den letzten Lauf und kannst **Jetzt sichern**. Restore nur in eine **leere** Datenbank, App vorher anhalten, `pg_restore` Version 16:
+
+```bash
+cd backend
+DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/resale_leer \
+UPLOAD_DIR=/pfad/zu/leerem/upload-ordner \
+npm run backup:restore -- /pfad/zur/resaleos-YYYYMMDDTHHMMSSZ.tar.gz
+```
+
+`GET /api/export/download` ist die lesbare Abschrift, kein Datenbank-Restore.
+
+### Betriebsstatus
+
+`GET /api/system/status` (gleicher Zugang wie die anderen System-Routen) und die Karte oben auf **Einrichtung**. Die Antwort enthält Kennzahlen und `warnings` mit `info`, `warn` oder `error`.
+
+### eBay-OAuth-Scopes
+
+Neue Verbindungen fragen an:
+
+- `sell.inventory`
+- `sell.account`
+- `commerce.identity.readonly`
+- `sell.fulfillment.readonly`
+
+`sell.fulfillment.readonly` braucht der Bestellabgleich. Eine ältere Verbindung ohne diesen Scope bleibt fürs Einstellen nutzbar; Einrichtung und Betriebsstatus bitten dann um **Neu verbinden**.
+
+### CI-Prüfungen
+
+GitHub Actions fährt sieben getrennte Jobs:
+
+1. **Backend** — Lint, Typprüfung, Unit-Tests, Produktions-Compile
+2. **Frontend** — Lint, Vitest, Typecheck und Vite-Build
+3. **Migrationen** — Postgres 16, `migration:run` zweimal
+4. **Start** — Postgres und Redis, `/healthz` und `/ready`
+5. **Docker-Image** — Coolify-Image bauen und starten
+6. **Sicherung** — Backup und Restore mit `pg_dump` 16
+7. **Ende-zu-Ende** — Playwright gegen die laufende App, Gemini nur als Stub. Bei Fehler liegen Trace und Report als Artifact.

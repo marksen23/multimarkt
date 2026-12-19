@@ -14,7 +14,7 @@ const MODEL_ID = 'gemini-flash-latest';
 
 /**
  * Echte Preisrecherche über Gemini + Google Search Grounding
- * (docs/README.md §9e). Bewusst EINE Quelle unter mehreren im
+ * (docs/archiv/README-plan-multimarkt.md §9e). Bewusst EINE Quelle unter mehreren im
  * PriceTriangulationService, kein Ersatz für die eBay-Browse-API-Quelle
  * — siehe die ausführliche Risiko-Abwägung dort (kein Sold-Price-Zugriff,
  * Scheingenauigkeits-Gefahr, Kosten).

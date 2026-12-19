@@ -1,12 +1,13 @@
 # CI für Pull Requests und für Pushes auf main.
 #
-# Sechs getrennte Checks, damit ein roter Haken schon sagt, wo es klemmt:
+# Sieben getrennte Checks, damit ein roter Haken schon sagt, wo es klemmt:
 #   Backend        Lint, Typprüfung, Unit-Tests, Produktions-Compile
 #   Frontend       Lint, Vitest, tsc und Vite-Build
 #   Migrationen    Postgres 16, migration:run zweimal, Anzahl = Dateien
 #   Start          Postgres 16 + Redis 7, node dist/main, /healthz und /ready
 #   Docker-Image   Coolify-Dockerfile bauen und den Container starten
 #   Sicherung      pg_dump 16 (PGDG, falls die Ubuntu-Version keinen Client 16 hat), Backup und Restore
+#   Ende-zu-Ende   Playwright gegen die laufende App, Gemini nur als Stub
 #
 # Keine echten API-Schlüssel. Leere Anbieter-Variablen lassen Gemini, eBay
 # und S3 aus. Es werden keine Beispielpreise oder Anzeigen erfunden.
@@ -336,3 +337,85 @@ jobs:
 
       - name: Sichern und in eine leere Datenbank zurückspielen
         run: bash scripts/ci-backup-roundtrip.sh
+
+  ende-zu-ende:
+    name: Ende-zu-Ende
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      DATABASE_URL: postgres://resale:resale@127.0.0.1:5432/resale_os
+      REDIS_URL: redis://127.0.0.1:6379
+      PORT: "3000"
+      APP_USER_ID: "00000000-0000-0000-0000-000000000000"
+      APP_ACCESS_TOKEN: e2e-not-a-secret
+      JWT_SECRET: e2e-not-a-secret
+      INTERNAL_SERVICE_TOKEN: e2e-not-a-secret
+      WEBHOOK_SECRET_KLEINANZEIGEN: e2e-not-a-secret
+      PUBLIC_BASE_URL: http://127.0.0.1:3000
+      UPLOAD_DIR: uploads
+      SALE_CONFLICT_DEBOUNCE_MS: "15000"
+      E2E_GEMINI_STUB: "true"
+      CI: "true"
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: resale
+          POSTGRES_PASSWORD: resale
+          POSTGRES_DB: resale_os
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U resale -d resale_os"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Node.js 20.20.2
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20.20.2
+
+      - name: Abhängigkeiten Backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Abhängigkeiten Frontend
+        working-directory: frontend
+        run: npm ci
+
+      - name: Abhängigkeiten Playwright
+        working-directory: e2e
+        run: npm ci
+
+      - name: Chromium für Playwright
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+
+      - name: Ende-zu-Ende-Lauf
+        run: bash scripts/run-e2e.sh
+
+      - name: Playwright-Report und Trace
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-ende-zu-ende
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7
