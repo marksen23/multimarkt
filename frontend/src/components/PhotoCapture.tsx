@@ -101,8 +101,8 @@ export function PhotoCapture({
                   onClick={() => requestRemove(i)}
                   className={
                     confirmRemoveIndex === i
-                      ? 'absolute top-1 right-1 h-6 px-2 rounded-full bg-danger text-white text-label flex items-center justify-center backdrop-blur'
-                      : 'absolute top-1 right-1 w-7 h-7 rounded-full bg-ink/70 text-white flex items-center justify-center backdrop-blur'
+                      ? 'absolute top-1 right-1 h-6 px-2 rounded-full bg-danger text-danger-ink text-label flex items-center justify-center backdrop-blur'
+                      : 'absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 text-white flex items-center justify-center backdrop-blur'
                   }
                   aria-label={confirmRemoveIndex === i ? `Foto ${i + 1} wirklich entfernen?` : `Foto ${i + 1} entfernen`}
                 >
@@ -113,7 +113,7 @@ export function PhotoCapture({
                     type="button"
                     onClick={() => optimize(i)}
                     disabled={optimizingIndex === i}
-                    className="absolute bottom-1 left-1 right-1 py-1 rounded-control bg-ink/70 text-white text-label flex items-center justify-center gap-1 disabled:opacity-60 backdrop-blur"
+                    className="absolute bottom-1 left-1 right-1 py-1 rounded-control bg-black/60 text-white text-label flex items-center justify-center gap-1 disabled:opacity-60 backdrop-blur"
                   >
                     {optimizingIndex === i ? <Spinner /> : <Icon name="sparkle" size={13} />}
                     {optimizingIndex === i ? 'Optimiert…' : 'Optimieren'}

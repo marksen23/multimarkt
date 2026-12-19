@@ -91,7 +91,7 @@ export function PhotoGallery({
             type="button"
             disabled={busy}
             onClick={() => onMakeCover(photos[suggestedIndex].id)}
-            className="shrink-0 px-2.5 py-1.5 rounded-control bg-accent text-white text-label font-semibold disabled:opacity-60"
+            className="shrink-0 px-2.5 py-1.5 rounded-control bg-accent text-accent-ink text-label font-semibold disabled:opacity-60"
           >
             Als Titelbild
           </button>
@@ -116,7 +116,7 @@ export function PhotoGallery({
           >
             <img src={shownPhotoUrl(photo)} alt="" className="w-full h-full object-cover" />
             {i === 0 && (
-              <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-full bg-ink/70 text-white text-micro">
+              <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded-full bg-black/60 text-white text-micro">
                 Titelbild
               </span>
             )}
@@ -134,7 +134,7 @@ export function PhotoGallery({
                 disabled={busy || !enhanced}
                 aria-pressed={!enhanced}
                 onClick={() => onPrefer(photo.id, false)}
-                className={`h-8 rounded-control text-micro normal-case tracking-normal ${enhanced ? 'border border-line text-ink-muted' : 'bg-ink text-white'}`}
+                className={`h-8 rounded-control text-micro normal-case tracking-normal ${enhanced ? 'border border-line text-ink-muted' : 'bg-ink text-bg'}`}
               >
                 Original
               </button>
@@ -143,7 +143,7 @@ export function PhotoGallery({
                 disabled={busy || enhanced}
                 aria-pressed={enhanced}
                 onClick={() => onPrefer(photo.id, true)}
-                className={`h-8 rounded-control text-micro normal-case tracking-normal ${enhanced ? 'bg-ink text-white' : 'border border-line text-ink-muted'}`}
+                className={`h-8 rounded-control text-micro normal-case tracking-normal ${enhanced ? 'bg-ink text-bg' : 'border border-line text-ink-muted'}`}
               >
                 Verbessert
               </button>
