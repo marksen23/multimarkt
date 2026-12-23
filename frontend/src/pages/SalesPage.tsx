@@ -107,7 +107,7 @@ export function SalesPage() {
         }
       />
 
-      <div role="tablist" aria-label="Zeitraum" className="flex gap-1 overflow-x-auto">
+      <div role="tablist" aria-label="Zeitraum" className="flex gap-1 overflow-x-auto"> {/* tw-ok: Filter-Pills unterschiedlicher Breite, scrollbar – Farbe wechselt sofort, kein gleitender Indikator */}
         {SALES_PERIODS.map((option) => {
           const selected = period === option.id;
           return (

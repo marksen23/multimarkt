@@ -1,6 +1,18 @@
+# Interaktion — Nachzügler und Wächter
+
+Status: **Umgesetzt** auf Branch `claude/interaction-guard`
+
+- [x] `useSegmentIndicator` erkennt auch `aria-pressed` (Umschalter mit `role="group"`).
+- [x] Gleitender Indikator für drei Umschalter, die #48 nicht erfasst hat: Erfassungsart (Einzeln / Serie, neu aus #52), Abholung / Versand, Original / Verbessert pro Foto (dafür `VersionToggle` aus `PhotoGallery` herausgelöst, weil die Hook pro Gruppe läuft).
+- [x] „Zurück“ in der Erfassung mit `.tw-press`.
+- [x] `npm run check:interaction` (`scripts/check-interaction.mjs`), in der CI nach dem Lint: verbietet Transitions auf anderes als transform/opacity, `active:scale-*`, `text-white` auf `bg-accent|danger|ink`, Segment-Gruppen ohne `<SegmentIndicator>`. Ausnahme per Kommentar `tw-ok: <Grund>` in derselben oder der Zeile davor.
+- [x] Die fünf Filter-Pill-Gruppen (Ankauf, Bestand ×2, Bundles, Verkäufe) als begründete Ausnahme markiert.
+
+---
+
 # Kontrast: Text auf gefüllten Flächen
 
-Status: **Umgesetzt** auf Branch `claude/danger-ink`
+Status: **Gemergt** (#53)
 
 - [x] Token `--color-danger-ink` (hell `#ffffff` 6,47:1 auf `#b91c1c`; dunkel `#450a0a` 8,51:1 auf `#fca5a5` — vorher Weiß 1,9:1). Button `danger`, ConfidenceCenter, PhotoCapture-„Entfernen?“.
 - [x] PhotoGallery „Als Titelbild“: `text-white` auf `bg-accent` → `text-accent-ink` (dunkel vorher ≈ 1,9:1).
@@ -13,7 +25,7 @@ Review: auf `main@a6788d5` rebased; `npm run build` grün, `npm test` 45/45, `ox
 
 # Interaktion — „Tactile Weightlessness“
 
-Status: **Umgesetzt** auf Branch `claude/tactile-weightlessness` (lokal, nicht gepusht)
+Status: **Gemergt** (#48)
 
 ## Ziel
 Jede Bedienung reagiert beim Drücken (nicht beim Loslassen), federt ohne Nachwippen zurück, animiert nur `transform`/`opacity`, ohne Layout-Shift. Marke, Typo, Props unverändert.

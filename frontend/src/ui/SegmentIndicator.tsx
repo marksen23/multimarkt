@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 /**
  * Gleitender Aktiv-Hintergrund für Segment-Gruppen mit gleich breiten Optionen
- * (role="tablist" oder "radiogroup"). Die Gruppe braucht `relative`, die
+ * (role="tablist" / "radiogroup", oder role="group" mit aria-pressed).
+ * Die Gruppe braucht `relative`, die
  * Optionen `tw-seg` und ihr Inhalt `tw-seg-label`; die Optik des gewählten
  * Zustands (Fläche + Rand) trägt der Indikator, die Textfarbe wechselt die
  * Option selbst sofort.
@@ -23,7 +24,7 @@ export function useSegmentIndicator<T extends HTMLElement>(selected: unknown) {
       if (!group) return;
       const ind = group.querySelector<HTMLElement>(':scope > [data-indicator]');
       const sel = group.querySelector<HTMLElement>(
-        ':scope > [aria-selected="true"], :scope > [aria-checked="true"]',
+        ':scope > [aria-selected="true"], :scope > [aria-checked="true"], :scope > [aria-pressed="true"]',
       );
       if (!ind) return;
       if (!sel) {

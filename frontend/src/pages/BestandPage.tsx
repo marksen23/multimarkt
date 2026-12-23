@@ -150,7 +150,7 @@ export function BestandPage() {
               </select>
             </label>
           </div>
-          <div className="-mx-4 px-4 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="tablist" aria-label="Kanal filtern">
+          <div className="-mx-4 px-4 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="tablist" aria-label="Kanal filtern"> {/* tw-ok: Filter-Pills unterschiedlicher Breite, scrollbar – Farbe wechselt sofort, kein gleitender Indikator */}
             {CHANNEL_FILTERS.map(({ key, label }) => {
               const active = channel === key;
               return (
@@ -171,7 +171,7 @@ export function BestandPage() {
               );
             })}
           </div>
-          <div className="-mx-4 px-4 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="tablist" aria-label="Artikel filtern">
+          <div className="-mx-4 px-4 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="tablist" aria-label="Artikel filtern"> {/* tw-ok: Filter-Pills unterschiedlicher Breite, scrollbar – Farbe wechselt sofort, kein gleitender Indikator */}
               {FILTERS.map(({ key, label }) => {
                 const count = inChannel.filter((e) => matches(e, key)).length;
                 const active = filter === key;

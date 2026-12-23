@@ -13,7 +13,7 @@ import {
   showingEnhanced,
   shownPhotoUrl,
 } from '../lib/photo-display';
-import { Icon } from '../ui';
+import { Icon, SegmentIndicator, useSegmentIndicator } from '../ui';
 
 /**
  * Fotogalerie pro Artikel. Sobald die Kategorie feststeht, trägt jedes
@@ -128,26 +128,12 @@ export function PhotoGallery({
             <p className="text-micro normal-case tracking-normal text-ink-faint text-center">Original bleibt</p>
           )}
           {photo.enhancementStatus === 'ready' && photo.enhancedUrl && onPrefer && (
-            <div className="flex flex-col gap-1" role="group" aria-label={`Version für Foto ${i + 1}`}>
-              <button
-                type="button"
-                disabled={busy || !enhanced}
-                aria-pressed={!enhanced}
-                onClick={() => onPrefer(photo.id, false)}
-                className={`h-8 rounded-control text-micro normal-case tracking-normal ${enhanced ? 'border border-line text-ink-muted' : 'bg-ink text-bg'}`}
-              >
-                Original
-              </button>
-              <button
-                type="button"
-                disabled={busy || enhanced}
-                aria-pressed={enhanced}
-                onClick={() => onPrefer(photo.id, true)}
-                className={`h-8 rounded-control text-micro normal-case tracking-normal ${enhanced ? 'bg-ink text-bg' : 'border border-line text-ink-muted'}`}
-              >
-                Verbessert
-              </button>
-            </div>
+            <VersionToggle
+              index={i}
+              enhanced={enhanced}
+              busy={busy ?? false}
+              onPick={(useEnhanced) => onPrefer(photo.id, useEnhanced)}
+            />
           )}
           {requiredShots.length > 0 && onShotChange && (
             <select
@@ -338,6 +324,43 @@ function PhotoLightbox({
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/** Original / Verbessert pro Foto – eigene Komponente, weil die Indikator-Hook pro Gruppe läuft. */
+function VersionToggle({
+  index,
+  enhanced,
+  busy,
+  onPick,
+}: {
+  index: number;
+  enhanced: boolean;
+  busy: boolean;
+  onPick: (useEnhanced: boolean) => void;
+}) {
+  const group = useSegmentIndicator<HTMLDivElement>(enhanced);
+  return (
+    <div ref={group} className="relative flex flex-col gap-1" role="group" aria-label={`Version für Foto ${index + 1}`}>
+      <SegmentIndicator className="border-transparent bg-ink" />
+      {([false, true] as const).map((value) => {
+        const active = enhanced === value;
+        return (
+          <button
+            key={String(value)}
+            type="button"
+            disabled={busy || active}
+            aria-pressed={active}
+            onClick={() => onPick(value)}
+            className={`tw-seg h-8 rounded-control border text-micro normal-case tracking-normal ${
+              active ? 'border-transparent text-bg' : 'border-line text-ink-muted'
+            }`}
+          >
+            <span className="tw-seg-label inline-block">{value ? 'Verbessert' : 'Original'}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

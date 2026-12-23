@@ -6,7 +6,7 @@ import type { Item } from '../api/types';
 import { CaptureProgress } from '../components/CaptureProgress';
 import { PhotoCapture } from '../components/PhotoCapture';
 import { batchSessionLabel, readBatchSession, rememberBatchItem, type BatchSessionItem } from '../lib/batch-session';
-import { Button, Card, Field, Icon, Notice, PageHeader, inputClass } from '../ui';
+import { Button, Card, Field, Icon, Notice, PageHeader, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
 /**
  * README §3 Schritt 1: "Fotografieren statt Formulare ausfüllen." Der
@@ -19,6 +19,7 @@ export function NewItemPage() {
   const location = useLocation();
   const prefillTitle = (location.state as { title?: string } | null)?.title ?? '';
   const [series, setSeries] = useState(() => new URLSearchParams(location.search).get('serie') === '1');
+  const modeGroup = useSegmentIndicator<HTMLDivElement>(series);
   const [photos, setPhotos] = useState<File[]>([]);
   const [hint, setHint] = useState('');
   const [title, setTitle] = useState(prefillTitle);
@@ -127,7 +128,7 @@ export function NewItemPage() {
         type="button"
         onClick={() => navigate(-1)}
         aria-label="Zurück"
-        className="inline-flex items-center gap-1 h-10 pl-1 pr-3 -ml-1 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="tw-press tw-flat inline-flex items-center gap-1 h-10 pl-1 pr-3 -ml-1 rounded-full text-body text-ink-muted hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Icon name="chevronLeft" size={20} />
         Zurück
@@ -141,26 +142,27 @@ export function NewItemPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Erfassungsart">
+      <div ref={modeGroup} className="relative grid grid-cols-2 gap-2" role="group" aria-label="Erfassungsart">
+        <SegmentIndicator className="border-hairline bg-accent" />
         <button
           type="button"
           aria-pressed={!series}
           onClick={() => setSeries(false)}
-          className={`h-11 rounded-control border text-body font-semibold ${
-            !series ? 'bg-accent text-accent-ink border-hairline' : 'bg-surface text-ink border-line'
+          className={`tw-seg h-11 rounded-control border text-body font-semibold ${
+            !series ? 'text-accent-ink border-transparent' : 'bg-surface text-ink border-line'
           }`}
         >
-          Einzeln
+          <span className="tw-seg-label inline-block">Einzeln</span>
         </button>
         <button
           type="button"
           aria-pressed={series}
           onClick={() => setSeries(true)}
-          className={`h-11 rounded-control border text-body font-semibold ${
-            series ? 'bg-accent text-accent-ink border-hairline' : 'bg-surface text-ink border-line'
+          className={`tw-seg h-11 rounded-control border text-body font-semibold ${
+            series ? 'text-accent-ink border-transparent' : 'bg-surface text-ink border-line'
           }`}
         >
-          Serienerfassung
+          <span className="tw-seg-label inline-block">Serienerfassung</span>
         </button>
       </div>
 
