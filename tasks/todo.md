@@ -1,6 +1,33 @@
+# Betrieb absichern
+
+Status: **PR offen** auf Branch `claude/betrieb-absichern`
+
+- [x] Abhängigkeiten per `npm audit fix` ohne Major-Sprünge aktualisiert (nur Lockfiles). Keine kritischen oder hohen Meldungen mehr.
+- [x] `docs/DEPLOY-COOLIFY.md`: Scope `sell.fulfillment.readonly`, öffentlicher Foto-Speicher für eBay, Sicherung außerhalb des Servers.
+- [ ] Aktuellen Stand in Coolify deployen, Betriebsstatus prüfen (Markus).
+- [ ] Öffentlicher Foto-Speicher (`S3_*`) und externe Sicherung (`BACKUP_S3_*`) in Coolify (Markus).
+- [ ] Ein echter Artikel von der Erfassung bis zum Verkauf über eBay, dabei Touch auf dem iPhone prüfen (Markus).
+
+Bewusst offen: nur noch mittlere Meldungen (`glob`, `minimatch`, `uuid`, `cron-parser`, `semver`). Sie kommen über andere Pakete wie `typeorm`, `testcontainers`, `bullmq` und `vite-plugin-pwa` herein und lassen sich mit `npm audit fix` ohne inkompatible Versionswechsel nicht beheben.
+
+---
+
+# Nachtrag: gemergte Feature-PRs
+
+- [x] #49 eBay-Bestellungen abgleichen, „Verkauf erkannt“
+- [x] #50 Echte Gebühren, Versandkosten, Retouren
+- [x] #51 eBay-Angebote mit dem Live-Stand abgleichen
+- [x] #52 Serienerfassung und Vorlagen
+- [x] #54 Playwright-Ende-zu-Ende-Test, Aufteilung großer Dateien, `docs/archiv/`
+- [x] #56 Kanal-Karten behalten den gespeicherten Preis beim Neuerzeugen
+
+Nicht verifiziert: Einstellen und Abgleich gegen ein echtes eBay-Konto.
+
+---
+
 # Interaktion — Nachzügler und Wächter
 
-Status: **Umgesetzt** auf Branch `claude/interaction-guard`
+Status: **Gemergt** (#55)
 
 - [x] `useSegmentIndicator` erkennt auch `aria-pressed` (Umschalter mit `role="group"`).
 - [x] Gleitender Indikator für drei Umschalter, die #48 nicht erfasst hat: Erfassungsart (Einzeln / Serie, neu aus #52), Abholung / Versand, Original / Verbessert pro Foto (dafür `VersionToggle` aus `PhotoGallery` herausgelöst, weil die Hook pro Gruppe läuft).

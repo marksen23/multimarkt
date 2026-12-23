@@ -53,7 +53,7 @@ So schaltest du eine Quelle scharf:
 | `GEMINI_VISION_MODEL` | optional. Welches Modell die Fotos liest. Leer bleibt `gemini-flash-latest`. | nur setzen, wenn ein anderes Modell gewünscht ist, zum Beispiel `gemini-2.5-flash` |
 | `EBAY_CLIENT_ID` | aktive Angebote auf eBay.de (Browse API) und der Start der Kontoverbindung. Zusammen mit dem Secret. | [eBay Developer](https://developer.ebay.com/my/keys): Keyset **Production**, Feld App ID (Client ID). Sandbox-Schlüssel liefern nicht den echten Markt. Abgeschlossene Verkäufe gibt diese API nicht her. |
 | `EBAY_CLIENT_SECRET` | dasselbe Keyset, Feld Cert ID (Client Secret) | dieselbe Seite |
-| `EBAY_RU_NAME` | RuName für „Mit eBay verbinden“. Die angenommene Weiterleitungsadresse muss `{PUBLIC_BASE_URL}/api/system/ebay/callback` sein. Scopes `sell.inventory`, `sell.account`, `commerce.identity.readonly`. | eBay-Entwicklerkonsole, User Tokens, RuName |
+| `EBAY_RU_NAME` | RuName für „Mit eBay verbinden“. Die angenommene Weiterleitungsadresse muss `{PUBLIC_BASE_URL}/api/system/ebay/callback` sein. Scopes `sell.inventory`, `sell.account`, `commerce.identity.readonly`, `sell.fulfillment.readonly` (Bestellabgleich). | eBay-Entwicklerkonsole, User Tokens, RuName |
 | `EBAY_REFRESH_TOKEN` | nur noch Ersatz, wenn auf der Seite Einrichtung kein Konto verbunden ist | sonst nicht mehr eintragen |
 | `EBAY_FULFILLMENT_POLICY_ID` | nur noch Ersatz für die Versandrichtlinie | Seite Einrichtung |
 | `EBAY_PAYMENT_POLICY_ID` | nur noch Ersatz für die Zahlungsrichtlinie | Seite Einrichtung |
@@ -66,6 +66,8 @@ So schaltest du eine Quelle scharf:
 Ohne verbundenes Konto und ohne die drei Richtlinien plus Standort legt die App keine eBay-Anzeige an und erfindet keine Anzeigennummer. Die Seite Einrichtung zeigt den nächsten Schritt. Ein gesetzter Coolify-Wert gilt nur, solange in der App nichts gespeichert ist. Kleinanzeigen hat keine Schnittstelle: Titel, Text, Preis, Kategorie und ein Foto-ZIP werden zum Kopieren vorbereitet.
 
 `PUBLIC_BASE_URL` setzt Coolify über `SERVICE_URL_APP_3000`. Die Bildanalyse liest lokale Fotos aus dem Volume `uploads` und muss diese URL dafür nicht von außen abrufen. Eine fremde http(s)-Bildadresse wird weiter über diese Basis geholt.
+
+Für eBay gilt das nicht: eBay holt die Fotos selbst und nur von einer öffentlichen https-Adresse. Fotos aus dem Volume `uploads` lehnt die App beim Einstellen ab. Vor der ersten eBay-Anzeige deshalb `S3_BUCKET` und die übrigen `S3_*`-Variablen setzen, mit `S3_PUBLIC_URL_BASE` als öffentlicher https-Basis. Schon gespeicherte Fotos danach neu hochladen.
 
 Das Ankaufportal (momox und vergleichbare Portale) hat keine angebundene Schnittstelle. Der Richtwert bleibt ein Beispiel und hebt die Schmerzgrenze nicht an.
 
@@ -101,6 +103,8 @@ Zeitplan und Aufbewahrung, alles optional, weil die Defaults schon passen:
 | `BACKUP_RETAIN_WEEKLY` | `4` |
 
 `BACKUP_S3_*` ist ein zweites Ziel, zum Beispiel Cloudflare R2. Ohne `BACKUP_S3_BUCKET` gibt es nur den Ordner. Das ist nicht derselbe Bucket wie `S3_BUCKET` für die Fotos. Liegen die Fotos schon in `S3_BUCKET`, enthält die Sicherung die Liste der Schlüssel und nicht die Dateien noch einmal.
+
+Der Ordner liegt auf derselben Maschine wie die Datenbank. Läuft Coolify auf dem eigenen PC, schützt erst das zweite Ziel vor einem Plattenausfall. Zur Uhrzeit aus `BACKUP_CRON` muss der PC an sein.
 
 Wiederherstellen, im App-Container, nur in eine leere Datenbank. Die App vorher anhalten, sonst schreibt sie währenddessen.
 
