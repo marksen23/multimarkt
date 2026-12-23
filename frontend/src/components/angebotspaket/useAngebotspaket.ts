@@ -155,15 +155,17 @@ export function useAngebotspaket({
     [itemId],
   );
 
+  /** Erzeugt nur Titel und Text neu. Ein eigener Preis der Karte bleibt stehen, auch nach einem Fehler. */
   const loadPortalText = useCallback(
-    async (marketplace: SecondhandMarketplace, goal: SalesGoal) => {
+    async (marketplace: SecondhandMarketplace, goal: SalesGoal, ownPrice?: string | null) => {
       if (!TEXT_CONFIGS[marketplace]) return;
-      setDrafts((prev) => ({ ...prev, [marketplace]: emptyDraft('loading') }));
+      const price = ownPrice ?? draftsRef.current[marketplace]?.price ?? null;
+      setDrafts((prev) => ({ ...prev, [marketplace]: { ...emptyDraft('loading'), price } }));
       try {
         const draft = await fetchPortalText(marketplace, goal);
-        setDrafts((prev) => ({ ...prev, [marketplace]: draft }));
+        setDrafts((prev) => ({ ...prev, [marketplace]: { ...draft, price } }));
       } catch {
-        setDrafts((prev) => ({ ...prev, [marketplace]: emptyDraft('error') }));
+        setDrafts((prev) => ({ ...prev, [marketplace]: { ...emptyDraft('error'), price } }));
       }
     },
     [fetchPortalText],
@@ -173,6 +175,7 @@ export function useAngebotspaket({
    * `initial`: gespeicherte Kanal-Karten übernehmen. Sonst (Ziel geändert,
    * „Neu erzeugen“) werden alle Texte neu erzeugt, außer bei Karten, die
    * schon kopiert oder online sind — deren Text steht bereits im Portal.
+   * Der eigene Preis einer Karte bleibt in jedem Fall erhalten.
    */
   const generate = useCallback(
     async (goal: SalesGoal, initial: boolean) => {
@@ -214,8 +217,10 @@ export function useAngebotspaket({
 
         const previous = draftsRef.current;
         const kept: Partial<Record<SecondhandMarketplace, PortalDraft>> = {};
+        const savedPrices: Partial<Record<SecondhandMarketplace, string | null>> = {};
         for (const card of pack?.cards ?? []) {
           if (!card.id || !card.status) continue;
+          savedPrices[card.marketplaceId] = draftFromCard(card).price;
           // Ältere Kleinanzeigen-Projektionen haben keinen eigenen Text.
           if (!card.title && !card.descriptionText) continue;
           if (initial) kept[card.marketplaceId] = draftFromCard(card);
@@ -235,7 +240,7 @@ export function useAngebotspaket({
         );
         if (!initial) for (const m of Object.keys(previous) as SecondhandMarketplace[]) toLoad.add(m);
         for (const m of Object.keys(kept)) toLoad.delete(m as SecondhandMarketplace);
-        await Promise.all([...toLoad].map((m) => loadPortalText(m, goal)));
+        await Promise.all([...toLoad].map((m) => loadPortalText(m, goal, previous[m]?.price ?? savedPrices[m])));
       } catch {
         setError('Generierung fehlgeschlagen. Bitte erneut versuchen.');
         setLoadingRecs(false);
@@ -272,7 +277,7 @@ export function useAngebotspaket({
     const complete = { ...drafts };
     await Promise.all(
       CARD_MARKETS.filter((m) => complete[m]?.loadState !== 'loaded').map(async (m) => {
-        complete[m] = await fetchPortalText(m, salesGoal);
+        complete[m] = { ...(await fetchPortalText(m, salesGoal)), price: drafts[m]?.price ?? null };
       }),
     );
     const payload = CARD_MARKETS.map((m) => {
