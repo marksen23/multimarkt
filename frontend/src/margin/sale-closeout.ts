@@ -2,6 +2,8 @@
 // Cent-Reihenfolge, damit die Vorschau im Formular der gespeicherten
 // Zahl entspricht.
 
+import { formatEuro } from '../lib/format';
+
 export interface SaleCloseoutDraft {
   proceedsEur: number;
   portal: string;
@@ -61,7 +63,7 @@ export function computeSaleCloseout(input: {
 }
 
 export function formatEur(value: number | null | undefined): string {
-  return value == null ? '—' : `${value.toFixed(2)} €`;
+  return value == null ? '—' : formatEuro(value);
 }
 
 export const SALE_PORTALS = ['eBay', 'Kleinanzeigen', 'Vinted', 'Sonstiges'] as const;
