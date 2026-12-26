@@ -15,7 +15,8 @@ test.describe('Kernstrecke', () => {
     await page.getByLabel('Verkaufspreis €').fill(SALE_PRICE);
     await expect(page.getByRole('button', { name: 'Verkauf speichern' })).toBeEnabled();
     await page.getByRole('button', { name: 'Verkauf speichern' }).click();
-    await expect(page.getByText('25,00 €')).toBeVisible({ timeout: 15_000 });
+    // Der Betrag steht als Überschrift und in Erlös/Netto; die erste Fundstelle genügt.
+    await expect(page.getByText('25,00 €').first()).toBeVisible({ timeout: 15_000 });
 
     await page.goto('/verkaeufe');
     await expect(page.getByRole('heading', { name: 'Verkäufe & Gewinn' })).toBeVisible();

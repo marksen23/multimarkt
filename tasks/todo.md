@@ -1,6 +1,17 @@
+# Browser-Tests: Serienerfassung, Vorlagen, Retoure
+
+Status: **PR offen** auf Branch `claude/e2e-luecken`
+
+- [x] `e2e/tests/batch-and-templates.spec.ts`: zwei Artikel in Serie erfassen, beide Hintergrund-Analysen (Stub) werden „bereit“, der Link führt in die Prüfung. Vorlage anlegen, auf einen bereiten Artikel anwenden, nach Neuladen noch da; ein eigener Wert bleibt beim erneuten Anwenden stehen, „Alles ersetzen“ überschreibt ihn.
+- [x] `e2e/tests/refund.spec.ts`: echte Gebühr nachtragen, Teilerstattung mit Gebührenrückzahlung, dann volle Retoure zurück ins Lager; Status wieder „Bereit“, Verkäufe zeigt die Retoure.
+- [x] Fehler dabei gefunden: `formatEur` (Verkaufsabschluss, Erstattungen, Bundles, Sicherung) schrieb `5.00 €` statt `5,00 €`. Nutzt jetzt `formatEuro`, mit Unit-Test.
+- [ ] eBay einstellen und abgleichen gegen eine nachgebaute Schnittstelle. Wartet auf echte Antworten aus dem Test mit dem eBay-Konto.
+
+---
+
 # Betrieb absichern
 
-Status: **PR offen** auf Branch `claude/betrieb-absichern`
+Status: **Gemergt** (#57)
 
 - [x] Abhängigkeiten per `npm audit fix` ohne Major-Sprünge aktualisiert (nur Lockfiles). Keine kritischen oder hohen Meldungen mehr.
 - [x] `docs/DEPLOY-COOLIFY.md`: Scope `sell.fulfillment.readonly`, öffentlicher Foto-Speicher für eBay, Sicherung außerhalb des Servers.
