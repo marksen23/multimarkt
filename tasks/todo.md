@@ -1,14 +1,23 @@
+# Mitteilungen aufs Handy
+
+Status: **PR offen** auf Branch `claude/mitteilungen`
+
+- [x] Seite „Mitteilungen“ unter Mehr: Gerät ein- und ausschalten, Testmitteilung, Hinweis bei fehlendem https und auf dem iPhone ohne Home-Bildschirm.
+- [x] Alle fünf Minuten: neuer erkannter eBay-Verkauf, fehlgeschlagene oder überfällige Sicherung, abgelaufene oder ungültige eBay-Verbindung. Jedes Ereignis einmal.
+- [x] Schlüsselpaar aus `JWT_SECRET` abgeleitet, keine neue Variable. Versand nur an bekannte Push-Dienste, abgemeldete Geräte fallen heraus.
+- [ ] Auf einem echten Handy einschalten und testen (Markus). Braucht https.
+
+---
+
 # Versand nach dem Verkauf
 
-Status: **PR offen** auf Branch `claude/versand`
+Status: **Gemergt** (#61)
 
 - [x] Heute zeigt „Zu verschicken“ mit Lagerort, Käufer, Portal und Verkaufsdatum. Ein Tipp setzt „verschickt“, bei Abholung „übergeben“.
 - [x] Am verkauften Artikel: Sendungsnummer (freiwillig), Rückgängig, Wechsel zwischen Versand und Übergabe.
 - [x] Ein verkauftes Bundle ist eine Sendung. Volle Erstattungen fallen aus der Liste, eine Retoure ins Lager setzt den Versand zurück.
 - [x] Bereits verkaufte Artikel bekommen bei der Migration „nicht erfasst“ und füllen die Liste nicht.
 - [ ] Sendungsnummer an eBay melden. Wartet auf den Test mit dem echten eBay-Konto.
-
-Danach geplant: Mitteilungen aufs Handy.
 
 ---
 

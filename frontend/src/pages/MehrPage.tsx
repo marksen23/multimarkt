@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { clearAccessToken } from '../components/TokenGate';
 import { useOpsAlert } from '../lib/ops-alert-context';
 import { alertLabel } from '../lib/ops-status';
+import { disablePush } from '../lib/push';
 import { Card, Icon, PageHeader, type IconName } from '../ui';
 
 const LINKS: { to: string; icon: IconName; title: string; text: string }[] = [
   { to: '/einrichtung', icon: 'key', title: 'Einrichtung', text: 'Welche Dienste eingerichtet sind und was noch fehlt' },
+  { to: '/mitteilungen', icon: 'bell', title: 'Mitteilungen', text: 'Verkäufe und Störungen aufs Handy melden' },
   { to: '/vorlagen', icon: 'tag', title: 'Vorlagen', text: 'Standardwerte für Versand, Abholung, Rückgabe und Zahlung' },
   { to: '/wiedervorlage', icon: 'inbox', title: 'Wiedervorlage', text: 'Artikel, die lange online sind und nicht verkauft wurden' },
   { to: '/bundles', icon: 'package', title: 'Bundles', text: 'Mehrere Artikel als Paket verkaufen' },
@@ -14,6 +16,13 @@ const LINKS: { to: string; icon: IconName; title: string; text: string }[] = [
   { to: '/sicherung', icon: 'download', title: 'Sicherung', text: 'Bestand exportieren und Fotos sichern' },
   { to: '/account', icon: 'user', title: 'Konto & Einstellungen', text: 'Statistik, Darstellung, Daten löschen' },
 ];
+
+/** Ein abgemeldetes Gerät soll keine Verkäufe mehr anzeigen. Hängt das, geht die Abmeldung vor. */
+async function logout(): Promise<void> {
+  const giveUp = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+  await Promise.race([disablePush().catch(() => undefined), giveUp]);
+  clearAccessToken();
+}
 
 export function MehrPage() {
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -50,7 +59,7 @@ export function MehrPage() {
         <button
           type="button"
           onClick={() => {
-            if (confirmLogout) clearAccessToken();
+            if (confirmLogout) void logout();
             else {
               setConfirmLogout(true);
               setTimeout(() => setConfirmLogout(false), 3000);

@@ -132,6 +132,14 @@ Keine dieser Variablen ist Pflicht. Ein leerer oder ungültiger Wert lässt den 
 | `STATUS_EBAY_REFRESH_WARN_DAYS` | `14` | Refresh-Token läuft bald ab |
 | `STATUS_JOB_GRACE_RATIO` | `0.25` | Zuschlag auf das Intervall eines wiederkehrenden Jobs |
 
+### Mitteilungen aufs Handy
+
+Unter **Mehr**, **Mitteilungen** meldest du ein Gerät an. Es klingelt bei einem Verkauf, den der eBay-Abgleich erkannt hat, bei einer fehlgeschlagenen oder überfälligen Sicherung und bei einer abgelaufenen oder ungültigen eBay-Verbindung. Die App prüft das alle fünf Minuten und meldet jedes Ereignis einmal. Eine Störung klingelt erst wieder, wenn sie zwischendurch behoben war. Verkäufe von vor dem Einschalten bleiben still.
+
+Die App muss über https geöffnet sein. Auf dem iPhone und iPad geht es ab iOS 16.4 und nur, wenn die App auf dem Home-Bildschirm liegt und von dort gestartet wird. Ist der Server aus, kann er nichts melden.
+
+Der Text geht verschlüsselt über den Push-Dienst des Browsers (Apple, Google, Mozilla oder Microsoft). Käufernamen und Fehlerdetails stehen nicht darin. Das Schlüsselpaar leitet die App aus `JWT_SECRET` ab, eine eigene Variable gibt es nicht. Wechselt `JWT_SECRET`, muss jedes Gerät neu einschalten.
+
 ### eBay-Bestellabgleich
 
 Ist eBay verbunden, liest die App alle 15 Minuten die letzten Bestellungen (Sell Fulfillment, `getOrders`, Filter `lastmodifieddate`) und schlägt passende Artikel als **Verkauf erkannt** vor. Bestätigen schreibt denselben Verkauf wie der Knopf **Verkauft**: Preis, Datum, Käufer und Versand sind vorausgefüllt. Eine zweite Meldung für denselben Artikel wird zum Konflikt. Läuft die Anzeige noch auf einem anderen Portal, wird sie zum Beenden vorgemerkt. Ignorieren lässt den Artikel stehen. Auf **Einrichtung** steht **Jetzt abgleichen**. Die Vorschläge stehen auf **Heute**, unter **Verkäufe** und am Artikel.

@@ -29,7 +29,7 @@ Coolify erzeugt die Werte zu den `SERVICE_*`-Namen beim Laden der Compose-Datei.
 | `SERVICE_USER_POSTGRES` | Datenbankbenutzer |
 | `SERVICE_PASSWORD_64_POSTGRES` | Datenbankpasswort, ohne Sonderzeichen, damit die URL gültig bleibt |
 | `SERVICE_PASSWORD_64_APPTOKEN` | `APP_ACCESS_TOKEN` |
-| `SERVICE_REALBASE64_64_JWT` | `JWT_SECRET`. Verschlüsselt das in der Einrichtung gespeicherte eBay-Refresh-Token (AES-256-GCM). Der Zugang zur App bleibt das Access-Token. |
+| `SERVICE_REALBASE64_64_JWT` | `JWT_SECRET`. Verschlüsselt das in der Einrichtung gespeicherte eBay-Refresh-Token (AES-256-GCM) und liefert das Schlüsselpaar für Mitteilungen aufs Handy. Der Zugang zur App bleibt das Access-Token. |
 | `SERVICE_PASSWORD_64_INTERNAL` | `INTERNAL_SERVICE_TOKEN` |
 | `SERVICE_PASSWORD_64_WEBHOOK` | `WEBHOOK_SECRET_KLEINANZEIGEN` |
 
@@ -68,6 +68,8 @@ Ohne verbundenes Konto und ohne die drei Richtlinien plus Standort legt die App 
 `PUBLIC_BASE_URL` setzt Coolify über `SERVICE_URL_APP_3000`. Die Bildanalyse liest lokale Fotos aus dem Volume `uploads` und muss diese URL dafür nicht von außen abrufen. Eine fremde http(s)-Bildadresse wird weiter über diese Basis geholt.
 
 Für eBay gilt das nicht: eBay holt die Fotos selbst und nur von einer öffentlichen https-Adresse. Fotos aus dem Volume `uploads` lehnt die App beim Einstellen ab. Vor der ersten eBay-Anzeige deshalb `S3_BUCKET` und die übrigen `S3_*`-Variablen setzen, mit `S3_PUBLIC_URL_BASE` als öffentlicher https-Basis. Schon gespeicherte Fotos ziehen danach mit einem Befehl um.
+
+Mitteilungen aufs Handy brauchen keine Variable, aber eine https-Adresse für die App und ausgehende Verbindungen zu `*.push.apple.com`, `fcm.googleapis.com`, `*.push.services.mozilla.com` oder `*.notify.windows.com`, je nach Browser.
 
 ### Vorhandene Fotos in den Bucket umziehen
 

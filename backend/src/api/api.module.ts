@@ -38,6 +38,7 @@ import { EbayOrderSyncModule } from '../application/ebay-orders/ebay-order-sync.
 import { EbayOfferSyncModule } from '../application/ebay-offers/ebay-offer-sync.module';
 import { BackupModule } from '../application/backup/backup.module';
 import { OpsStatusModule } from '../application/ops-status/ops-status.module';
+import { PushModule } from '../application/push/push.module';
 import { AccountController } from './controllers/account.controller';
 import { ExportController } from './controllers/export.controller';
 import { AnkaufController } from './controllers/ankauf.controller';
@@ -53,6 +54,7 @@ import { EbaySetupController } from './controllers/ebay-setup.controller';
 import { EbayOrdersController } from './controllers/ebay-orders.controller';
 import { EbayOffersController } from './controllers/ebay-offers.controller';
 import { SystemController } from './controllers/system.controller';
+import { PushController } from './controllers/push.controller';
 import { WorklistController } from './controllers/worklist.controller';
 import { WebhooksModule } from './webhooks/webhooks.module';
 
@@ -96,6 +98,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     EbayOfferSyncModule,
     BackupModule,
     OpsStatusModule,
+    PushModule,
   ],
   controllers: [
     ItemsController,
@@ -115,6 +118,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     EbaySetupController,
     EbayOrdersController,
     EbayOffersController,
+    PushController,
   ],
 })
 export class ApiModule {}
