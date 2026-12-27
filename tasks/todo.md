@@ -1,6 +1,19 @@
+# Fotos in den Bucket umziehen
+
+Status: **PR offen** auf Branch `claude/fotos-umziehen`
+
+- [x] `npm run photos:migrate`: Probelauf als Standard, `-- --apply` kopiert Originale und verbesserte Fotos in `S3_BUCKET` und stellt die Adressen in `item_photos` um. Lokale Dateien bleiben liegen.
+- [x] Vor der ersten Änderung an der Datenbank muss ein Foto über `S3_PUBLIC_URL_BASE` abrufbar sein. Ein abgebrochener Lauf lässt sich fortsetzen.
+- [x] Geprüft gegen Postgres 16 und einen nachgebauten S3-Server: Probelauf, gesperrter Bucket, Umzug, zweiter Lauf, fehlende Datei. Nicht geprüft: echtes Cloudflare R2.
+- [ ] R2 einrichten und den Befehl im Container ausführen (Markus).
+
+Danach geplant: Lagerort am Artikel, Versand nach dem Verkauf, Mitteilungen aufs Handy.
+
+---
+
 # Browser-Tests: Serienerfassung, Vorlagen, Retoure
 
-Status: **PR offen** auf Branch `claude/e2e-luecken`
+Status: **Gemergt** (#58)
 
 - [x] `e2e/tests/batch-and-templates.spec.ts`: zwei Artikel in Serie erfassen, beide Hintergrund-Analysen (Stub) werden „bereit“, der Link führt in die Prüfung. Vorlage anlegen, auf einen bereiten Artikel anwenden, nach Neuladen noch da; ein eigener Wert bleibt beim erneuten Anwenden stehen, „Alles ersetzen“ überschreibt ihn.
 - [x] `e2e/tests/refund.spec.ts`: echte Gebühr nachtragen, Teilerstattung mit Gebührenrückzahlung, dann volle Retoure zurück ins Lager; Status wieder „Bereit“, Verkäufe zeigt die Retoure.

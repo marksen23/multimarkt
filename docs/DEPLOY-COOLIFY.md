@@ -67,7 +67,18 @@ Ohne verbundenes Konto und ohne die drei Richtlinien plus Standort legt die App 
 
 `PUBLIC_BASE_URL` setzt Coolify über `SERVICE_URL_APP_3000`. Die Bildanalyse liest lokale Fotos aus dem Volume `uploads` und muss diese URL dafür nicht von außen abrufen. Eine fremde http(s)-Bildadresse wird weiter über diese Basis geholt.
 
-Für eBay gilt das nicht: eBay holt die Fotos selbst und nur von einer öffentlichen https-Adresse. Fotos aus dem Volume `uploads` lehnt die App beim Einstellen ab. Vor der ersten eBay-Anzeige deshalb `S3_BUCKET` und die übrigen `S3_*`-Variablen setzen, mit `S3_PUBLIC_URL_BASE` als öffentlicher https-Basis. Schon gespeicherte Fotos danach neu hochladen.
+Für eBay gilt das nicht: eBay holt die Fotos selbst und nur von einer öffentlichen https-Adresse. Fotos aus dem Volume `uploads` lehnt die App beim Einstellen ab. Vor der ersten eBay-Anzeige deshalb `S3_BUCKET` und die übrigen `S3_*`-Variablen setzen, mit `S3_PUBLIC_URL_BASE` als öffentlicher https-Basis. Schon gespeicherte Fotos ziehen danach mit einem Befehl um.
+
+### Vorhandene Fotos in den Bucket umziehen
+
+Zuerst auf der Seite Einrichtung **Jetzt sichern**, solange `S3_BUCKET` noch leer ist: Nur dann liegen die Fotodateien mit im Archiv. Dann die `S3_*`-Variablen setzen, neu deployen und in Coolify das Terminal des App-Containers öffnen:
+
+```bash
+npm run photos:migrate              # Probelauf, ändert nichts
+npm run photos:migrate -- --apply   # kopiert und stellt die Adressen um
+```
+
+Der Befehl lädt das erste Foto hoch und ruft es über `S3_PUBLIC_URL_BASE` ab. Klappt das nicht, bricht er ab, bevor er die Datenbank ändert. Nach einem Abbruch macht ein neuer Lauf beim Rest weiter. Die Dateien im Volume `uploads` bleiben liegen. Fehlt eine Datei auf der Platte, nennt der Befehl sie und lässt ihre Adresse unverändert.
 
 Das Ankaufportal (momox und vergleichbare Portale) hat keine angebundene Schnittstelle. Der Richtwert bleibt ein Beispiel und hebt die Schmerzgrenze nicht an.
 
