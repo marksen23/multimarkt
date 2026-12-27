@@ -1,12 +1,24 @@
+# Versand nach dem Verkauf
+
+Status: **PR offen** auf Branch `claude/versand`
+
+- [x] Heute zeigt „Zu verschicken“ mit Lagerort, Käufer, Portal und Verkaufsdatum. Ein Tipp setzt „verschickt“, bei Abholung „übergeben“.
+- [x] Am verkauften Artikel: Sendungsnummer (freiwillig), Rückgängig, Wechsel zwischen Versand und Übergabe.
+- [x] Ein verkauftes Bundle ist eine Sendung. Volle Erstattungen fallen aus der Liste, eine Retoure ins Lager setzt den Versand zurück.
+- [x] Bereits verkaufte Artikel bekommen bei der Migration „nicht erfasst“ und füllen die Liste nicht.
+- [ ] Sendungsnummer an eBay melden. Wartet auf den Test mit dem echten eBay-Konto.
+
+Danach geplant: Mitteilungen aufs Handy.
+
+---
+
 # Lagerort am Artikel
 
-Status: **PR offen** auf Branch `claude/lagerort`
+Status: **Gemergt** (#60)
 
 - [x] Neue Spalte `items.storage_location`, freier Text bis 120 Zeichen, auch in der JSON-Sicherung. Der Ort erscheint in keiner Anzeige und geht nicht an die KI.
 - [x] Eingabe beim Erfassen und am Artikel in jeder Phase. In der Serienerfassung bleibt der letzte Ort stehen.
 - [x] Bestand zeigt den Ort in der Zeile, die Suche findet ihn.
-
-Danach geplant: Versand nach dem Verkauf, Mitteilungen aufs Handy.
 
 ---
 

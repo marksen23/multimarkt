@@ -14,6 +14,8 @@ import {
   ListingSummary,
   ListingSummaryService,
 } from '../listing/listing-summary.service';
+import { HandoverEntry } from '../../domain/sales/handover';
+import { HandoverService } from '../sales/handover.service';
 import {
   BundleWorklistHit,
   ClassifiedWorklist,
@@ -52,6 +54,8 @@ export interface WorklistGroup {
 export interface WorklistView {
   staleOnlineDays: number;
   groups: WorklistGroup[];
+  /** Verkauft, aber noch nicht verschickt oder übergeben. */
+  handovers: HandoverEntry[];
   otherItems: {
     item: ItemEntity;
     listings: ListingSummary[];
@@ -69,6 +73,7 @@ export class WorklistService {
   constructor(
     @InjectDataSource() private readonly dataSource: DataSource,
     private readonly listingSummary: ListingSummaryService,
+    private readonly handover: HandoverService,
   ) {}
 
   async forUser(userId: string, now: Date = new Date()): Promise<WorklistView> {
@@ -103,7 +108,7 @@ export class WorklistService {
       })),
     });
 
-    return this.assemble(
+    const view = this.assemble(
       items,
       bundles,
       listingsByItem,
@@ -111,6 +116,7 @@ export class WorklistService {
       itemCountByBundle,
       classified,
     );
+    return { ...view, handovers: await this.handover.open(userId) };
   }
 
   private assemble(
@@ -120,7 +126,7 @@ export class WorklistService {
     thumbnailByItem: Map<string, string>,
     itemCountByBundle: Map<string, number>,
     classified: ClassifiedWorklist,
-  ): WorklistView {
+  ): Omit<WorklistView, 'handovers'> {
     const groups: WorklistGroup[] = WORKLIST_GROUP_IDS.map((id) => ({
       id,
       entries: [],

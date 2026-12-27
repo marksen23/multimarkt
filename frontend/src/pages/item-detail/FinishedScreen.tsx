@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { itemsApi } from '../../api/items';
 import { listingsApi } from '../../api/listings';
 import type { ItemDetail, SaleEvent } from '../../api/types';
+import { HandoverCard } from '../../components/HandoverCard';
 import { SaleResultPanel } from '../../components/SaleResultPanel';
 import { formatEuro } from '../../lib/format';
 import { portalLabel } from '../../margin/sale-closeout';
@@ -100,6 +101,7 @@ export function FinishedScreen({
           </ul>
         </Notice>
       )}
+      {sold && <HandoverCard key={`${item.handoverStatus}|${item.trackingNumber ?? ''}`} item={item} busy={busy} run={run} />}
       {sold && <SaleResultPanel item={item} busy={busy} onRecord={onRecordSale} onChanged={onChanged} />}
       <ActionBar>
         <ButtonLink to="/new" size="lg" icon="camera">
