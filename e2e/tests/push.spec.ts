@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { signIn } from './helpers';
 
+// Die Headless Shell meldet Mitteilungen immer als gesperrt, das volle Chromium nicht.
+test.use({ channel: 'chromium' });
+
 /**
  * Der Push-Dienst des Browsers ist hier ersetzt: Er braucht das Internet.
  * Anmeldung beim eigenen Server und Service Worker laufen echt.
