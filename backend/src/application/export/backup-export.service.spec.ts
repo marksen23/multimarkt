@@ -81,6 +81,7 @@ describe('BackupExportService', () => {
       shippingPossible: false,
       postalCode: '10115',
       logisticsCaptured: true,
+      storageLocation: null,
       purchasePriceEur: 8,
       purchasePortal: 'Kleinanzeigen',
       purchaseDate: '2026-10-01',

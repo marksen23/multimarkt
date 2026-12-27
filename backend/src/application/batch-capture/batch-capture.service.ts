@@ -13,6 +13,7 @@ export interface BatchCaptureInput {
   title?: string | null;
   hint?: string | null;
   purchasePriceEur?: number | null;
+  storageLocation?: string | null;
 }
 
 export interface UploadedPhoto {
@@ -52,6 +53,7 @@ export class BatchCaptureService {
         input.purchasePriceEur == null || Number.isNaN(input.purchasePriceEur)
           ? null
           : roundMoney(input.purchasePriceEur),
+      storageLocation: blankToNull(input.storageLocation),
       analysisHint: blankToNull(input.hint)?.slice(0, 200) ?? null,
       analysisStatus: 'queued',
       listingFieldsManual: [],

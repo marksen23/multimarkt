@@ -64,10 +64,11 @@ describe('BatchCaptureService', () => {
     const item = await service.capture(
       actor,
       [{ buffer: Buffer.from('img'), mimeType: 'image/jpeg', originalName: 'a.jpg' }],
-      { hint: 'Bosch', purchasePriceEur: 12.5, title: 'Bohrer' },
+      { hint: 'Bosch', purchasePriceEur: 12.5, title: 'Bohrer', storageLocation: ' Regal 2, Kiste B ' },
     );
     expect(item.status).toBe('ANALYZING');
     expect(item.purchasePriceEur).toBe(12.5);
+    expect(item.storageLocation).toBe('Regal 2, Kiste B');
     expect(analysisQueue.enqueue).toHaveBeenCalledWith('item-1', 'Bosch');
     expect(photoEnhancement.enqueue).toHaveBeenCalledWith(['photo-1']);
     expect(storage.upload).toHaveBeenCalled();

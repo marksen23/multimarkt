@@ -6,6 +6,7 @@ import type { Item } from '../api/types';
 import { CaptureProgress } from '../components/CaptureProgress';
 import { PhotoCapture } from '../components/PhotoCapture';
 import { batchSessionLabel, readBatchSession, rememberBatchItem, type BatchSessionItem } from '../lib/batch-session';
+import { STORAGE_LOCATION_MAX, readBatchLocation, rememberBatchLocation } from '../lib/storage-location';
 import { Button, Card, Field, Icon, Notice, PageHeader, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
 /**
@@ -24,6 +25,7 @@ export function NewItemPage() {
   const [hint, setHint] = useState('');
   const [title, setTitle] = useState(prefillTitle);
   const [purchasePrice, setPurchasePrice] = useState('');
+  const [storageLocation, setStorageLocation] = useState(() => (series ? readBatchLocation() : ''));
   const [titleExpanded, setTitleExpanded] = useState(!!prefillTitle);
   const [stage, setStage] = useState<'idle' | 'creating' | 'uploading' | 'analyzing'>('idle');
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -70,7 +72,7 @@ export function NewItemPage() {
     let createdItemId: string | null = null;
     try {
       setStage('creating');
-      const item = await itemsApi.create(title || undefined);
+      const item = await itemsApi.create(title || undefined, storageLocation.trim() || undefined);
       createdItemId = item.id;
       setStage('uploading');
       await itemsApi.analyze(item.id, photos, (fraction) => {
@@ -102,9 +104,12 @@ export function NewItemPage() {
           hint,
           title,
           purchasePriceEur: price != null && Number.isFinite(price) ? price : null,
+          storageLocation,
         },
         (fraction) => setUploadProgress(fraction),
       );
+      // Der Lagerort bleibt stehen: Eine Serie landet meist in derselben Kiste.
+      rememberBatchLocation(storageLocation);
       setSession(rememberBatchItem({ id: item.id, title: item.title }));
       resetForm();
     } catch (e) {
@@ -157,7 +162,10 @@ export function NewItemPage() {
         <button
           type="button"
           aria-pressed={series}
-          onClick={() => setSeries(true)}
+          onClick={() => {
+            setSeries(true);
+            setStorageLocation((current) => current || readBatchLocation());
+          }}
           className={`tw-seg h-11 rounded-control border text-body font-semibold ${
             series ? 'text-accent-ink border-transparent' : 'bg-surface text-ink border-line'
           }`}
@@ -205,6 +213,22 @@ export function NewItemPage() {
             />
           </Field>
         )}
+
+        <Field
+          label="Lagerort (optional)"
+          hint={series ? 'Bleibt für den nächsten Artikel stehen.' : 'Damit du den Artikel nach dem Verkauf wiederfindest.'}
+        >
+          <input
+            type="text"
+            enterKeyHint="done"
+            aria-label="Lagerort"
+            placeholder="z.B. Regal 2, Kiste B"
+            maxLength={STORAGE_LOCATION_MAX}
+            value={storageLocation}
+            onChange={(event) => setStorageLocation(event.target.value)}
+            className={inputClass}
+          />
+        </Field>
 
         <details
           className="text-body"

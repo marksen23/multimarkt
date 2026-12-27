@@ -21,6 +21,7 @@ import { nextReviewId } from '../lib/batch-session';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { PhotoQualityPanel } from '../components/PhotoQualityPanel';
 import { PurchasePanel } from '../components/PurchasePanel';
+import { StorageLocationForm } from '../components/StorageLocationForm';
 import { DetailPageSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
 import { formatEuro } from '../lib/format';
@@ -379,6 +380,21 @@ export function ItemDetailPage() {
           onChanged={() => void reload()}
         />
       )}
+
+      <details className="rounded-card border border-line bg-surface shadow-card">
+        <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
+          <span className="text-body font-semibold text-ink">Lagerort</span>
+          <span className="min-w-0 truncate text-label font-normal text-ink-faint">{item.storageLocation ?? 'optional'}</span>
+        </summary>
+        <div className="px-4 pb-4">
+          <StorageLocationForm
+            key={item.storageLocation ?? ''}
+            value={item.storageLocation}
+            busy={busy}
+            onSave={(location) => run(() => itemsApi.updateStorageLocation(id, location))}
+          />
+        </div>
+      </details>
 
       <details className="rounded-card border border-line bg-surface shadow-card">
         <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">

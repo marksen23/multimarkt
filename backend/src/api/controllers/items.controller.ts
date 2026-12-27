@@ -35,6 +35,8 @@ import {
   PrepareListingDto,
   ReanalyzeItemDto,
   SaveChannelPackageDto,
+  STORAGE_LOCATION_MAX,
+  UpdateStorageLocationDto,
   UpdateTitleDto,
 } from '../dto/items.dto';
 import { ApplyListingTemplateDto, UpdateListingNotesDto } from '../dto/listing-template.dto';
@@ -179,6 +181,7 @@ export class ItemsController {
       userId: actor.userId!,
       title: dto.title ?? null,
       status: 'NEW',
+      storageLocation: blankToNull(dto.storageLocation),
     });
   }
 
@@ -221,9 +224,13 @@ export class ItemsController {
     @Body('hint') hint?: string,
     @Body('title') title?: string,
     @Body('purchasePriceEur') purchasePriceRaw?: string,
+    @Body('storageLocation') storageLocation?: string,
   ): Promise<ItemEntity> {
     assertPhotoFiles(files);
     const purchasePriceEur = parseOptionalPrice(purchasePriceRaw);
+    if (storageLocation && storageLocation.length > STORAGE_LOCATION_MAX) {
+      throw new BadRequestException(`Der Lagerort darf höchstens ${STORAGE_LOCATION_MAX} Zeichen haben.`);
+    }
     return this.batchCaptureService.capture(
       actor,
       files.map((file) => ({
@@ -231,7 +238,7 @@ export class ItemsController {
         mimeType: file.mimetype,
         originalName: file.originalname,
       })),
-      { title, hint, purchasePriceEur },
+      { title, hint, purchasePriceEur, storageLocation },
     );
   }
 
@@ -805,6 +812,17 @@ export class ItemsController {
     item.postalCode = blankToNull(dto.postalCode);
     item.logisticsCaptured = true;
     this.listingTemplates.markLogisticsManual(item);
+    return this.dataSource.manager.save(item);
+  }
+
+  @Patch(':id/storage-location')
+  async updateStorageLocation(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateStorageLocationDto,
+  ): Promise<ItemEntity> {
+    const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
+    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    item.storageLocation = blankToNull(dto.storageLocation);
     return this.dataSource.manager.save(item);
   }
 

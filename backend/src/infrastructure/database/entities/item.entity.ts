@@ -214,6 +214,10 @@ export class ItemEntity {
   @Column({ name: 'logistics_captured', type: 'boolean', default: false })
   logisticsCaptured: boolean;
 
+  /** Freier Text wie „Regal 2, Kiste B“. Nur intern, erscheint in keiner Anzeige. */
+  @Column({ name: 'storage_location', type: 'text', nullable: true })
+  storageLocation: string | null;
+
   /** queued | running | ready | failed. Unabhängig vom Lifecycle-Status. */
   @Column({ name: 'analysis_status', type: 'text', nullable: true })
   analysisStatus: string | null;

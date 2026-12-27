@@ -25,10 +25,10 @@ import type {
 export const itemsApi = {
   list: (status?: ItemLifecycleState) =>
     api.get<ItemListEntry[]>(status ? `/items?status=${status}` : '/items'),
-  create: (title?: string) => api.post<Item>('/items', { title }),
+  create: (title?: string, storageLocation?: string) => api.post<Item>('/items', { title, storageLocation }),
   batchCapture: (
     files: File[],
-    options?: { hint?: string; title?: string; purchasePriceEur?: number | null },
+    options?: { hint?: string; title?: string; purchasePriceEur?: number | null; storageLocation?: string },
     onProgress?: (fraction: number) => void,
   ) => {
     const form = new FormData();
@@ -36,6 +36,7 @@ export const itemsApi = {
     if (options?.hint?.trim()) form.append('hint', options.hint.trim());
     if (options?.title?.trim()) form.append('title', options.title.trim());
     if (options?.purchasePriceEur != null) form.append('purchasePriceEur', String(options.purchasePriceEur));
+    if (options?.storageLocation?.trim()) form.append('storageLocation', options.storageLocation.trim());
     return api.postForm<Item>('/items/batch-capture', form, onProgress);
   },
   retryAnalysis: (id: string) => api.post<Item>(`/items/${id}/retry-analysis`),
@@ -57,6 +58,8 @@ export const itemsApi = {
     condition?: string | null;
     url?: string | null;
   }) => api.post<Item>('/items/from-purchase', body),
+  updateStorageLocation: (id: string, storageLocation: string | null) =>
+    api.patch<Item>(`/items/${id}/storage-location`, { storageLocation }),
   updateLogistics: (id: string, body: LogisticsDraft) =>
     api.patch<Item>(`/items/${id}/logistics`, body),
   updatePurchase: (
