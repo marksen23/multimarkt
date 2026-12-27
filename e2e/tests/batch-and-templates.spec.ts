@@ -6,6 +6,8 @@ const FIXTURE = path.join(__dirname, '..', 'fixtures', 'item.jpg');
 
 test.describe('Serienerfassung und Vorlagen', () => {
   test('Zwei Artikel nacheinander erfassen, die Analyse läuft im Hintergrund', async ({ page }) => {
+    // Eindeutig, damit ein zweiter Lauf auf derselben Datenbank nicht mehr Treffer findet.
+    const location = `Regal 2, Kiste ${Date.now()}`;
     await signIn(page);
     await page.goto('/new');
     await page.getByRole('button', { name: 'Serienerfassung' }).click();
@@ -17,11 +19,14 @@ test.describe('Serienerfassung und Vorlagen', () => {
 
     await gallery.setInputFiles(FIXTURE);
     await page.getByLabel('Einkaufspreis').fill('4,50');
+    await page.getByLabel('Lagerort').fill(location);
     await save.click();
     await expect(page.getByText('1 Artikel in dieser Serie erfasst')).toBeVisible({ timeout: 30_000 });
     // Das Formular ist sofort wieder leer, der nächste Artikel kann kommen.
     await expect(page.getByLabel('Einkaufspreis')).toHaveValue('');
     await expect(save).toBeDisabled();
+    // Der Lagerort bleibt für den nächsten Artikel stehen.
+    await expect(page.getByLabel('Lagerort')).toHaveValue(location);
 
     await gallery.setInputFiles(FIXTURE);
     await save.click();
@@ -34,6 +39,25 @@ test.describe('Serienerfassung und Vorlagen', () => {
     await series.getByRole('link', { name: TITLE }).first().click();
     await expect(page).toHaveURL(/\/items\/[^/?]+\?review=1/);
     await expect(page.getByText('Wie ist der Zustand?')).toBeVisible({ timeout: 15_000 });
+
+    // Beide Artikel sind über den Lagerort auffindbar.
+    await page.goto('/bestand');
+    const search = page.getByRole('searchbox', { name: 'Artikel suchen' });
+    await search.fill(location);
+    const hits = page.getByRole('link', { name: location });
+    await expect(hits).toHaveCount(2);
+
+    // Am Artikel ändern: gespeichert, und die Suche nach dem alten Ort findet nur noch einen.
+    await hits.first().click();
+    await page.locator('summary', { hasText: 'Lagerort' }).click();
+    await page.getByLabel('Lagerort', { exact: true }).fill(`Keller ${location}`);
+    await page.getByRole('button', { name: 'Lagerort speichern' }).click();
+    await expect(page.locator('summary', { hasText: `Keller ${location}` })).toBeVisible();
+    await page.reload();
+    await expect(page.locator('summary', { hasText: `Keller ${location}` })).toBeVisible();
+    await page.goto('/bestand');
+    await search.fill(`Keller ${location}`);
+    await expect(page.getByRole('link', { name: location })).toHaveCount(1);
   });
 
   test('Vorlage anlegen und auf einen bereiten Artikel anwenden', async ({ page }) => {

@@ -3,7 +3,8 @@ import { ItemRow } from '../components/ItemRow';
 import { ListSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
 import type { ItemListEntry } from '../api/types';
-import { CHANNEL_FILTERS, channelSearchText, matchesChannelFilter, type ChannelFilter } from '../lib/channel-status';
+import { CHANNEL_FILTERS, matchesChannelFilter, type ChannelFilter } from '../lib/channel-status';
+import { matchesSearch } from '../lib/storage-location';
 import { Button, ButtonLink, EmptyState, Icon, Notice, PageHeader, inputClass, statusInfo, type Phase } from '../ui';
 
 type FilterKey = 'active' | Exclude<Phase, 'conflict'>;
@@ -75,13 +76,8 @@ export function BestandPage() {
     refresh();
   }, [refresh]);
 
-  const q = search.trim().toLowerCase();
-  const searched =
-    entries?.filter((e) => {
-      if (!q) return true;
-      const haystack = `${e.item.title ?? ''} ${e.item.condition ?? ''} ${channelSearchText(e.listings)}`.toLowerCase();
-      return haystack.includes(q);
-    }) ?? [];
+  const q = search.trim();
+  const searched = entries?.filter((e) => matchesSearch(e, search)) ?? [];
   const inChannel = searched.filter((e) => matchesChannelFilter(e.listings, channel));
   const visible = sortEntries(
     inChannel.filter((e) => matches(e, filter)),
@@ -118,7 +114,7 @@ export function BestandPage() {
               <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
               <input
                 type="search"
-                placeholder="Artikel suchen"
+                placeholder="Artikel oder Lagerort suchen"
                 enterKeyHint="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -213,7 +209,7 @@ export function BestandPage() {
           icon="search"
           title={
             q
-              ? `Keine Treffer für „${search.trim()}“`
+              ? `Keine Treffer für „${q}“`
               : channel !== 'all'
                 ? 'Keine Artikel für diesen Kanal'
                 : 'Keine Artikel in dieser Phase'

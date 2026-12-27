@@ -24,6 +24,7 @@ function item(
     shippingPossible: true,
     postalCode: '10115',
     logisticsCaptured: true,
+    storageLocation: 'Regal 2',
     purchasePriceEur: null,
     purchasePortal: null,
     purchaseDate: null,
@@ -90,6 +91,7 @@ describe('buildBackupDocument', () => {
       'item-1',
       'item-2',
     ]);
+    expect(document.articles[0].storageLocation).toBe('Regal 2');
     expect(document.articles[0]).not.toHaveProperty('purchasePriceEur');
     expect(document.purchases).toEqual([
       {

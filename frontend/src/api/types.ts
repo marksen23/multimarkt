@@ -63,6 +63,7 @@ export interface Item {
   shippingPossible: boolean;
   postalCode: string | null;
   logisticsCaptured: boolean;
+  storageLocation: string | null;
   analysisStatus: 'queued' | 'running' | 'ready' | 'failed' | null;
   analysisError: string | null;
   analysisHint: string | null;

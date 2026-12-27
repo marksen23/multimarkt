@@ -17,10 +17,24 @@ import {
 } from 'class-validator';
 import { PHOTO_SHOTS, PhotoShot } from '../../domain/photo-quality/photo-briefing';
 
+export const STORAGE_LOCATION_MAX = 120;
+
 export class CreateItemDto {
   @IsOptional()
   @IsString()
   title?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(STORAGE_LOCATION_MAX)
+  storageLocation?: string;
+}
+
+export class UpdateStorageLocationDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(STORAGE_LOCATION_MAX)
+  storageLocation?: string | null;
 }
 
 export class ConfirmTruthDto {

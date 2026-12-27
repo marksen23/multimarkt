@@ -36,6 +36,9 @@ export function ItemRow({
         <div className="mt-1.5 flex items-center gap-2">
           <PhaseBadge status={item.status} />
           {price != null && <span className="text-label tabular-nums text-ink-muted">{formatEuro(price)}</span>}
+          {item.storageLocation && (
+            <span className="min-w-0 truncate text-label font-normal text-ink-muted">{item.storageLocation}</span>
+          )}
         </div>
         <ChannelMarks listings={listings} />
       </div>

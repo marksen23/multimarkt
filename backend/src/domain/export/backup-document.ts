@@ -25,6 +25,7 @@ export interface BackupArticleSource {
   shippingPossible: boolean;
   postalCode: string | null;
   logisticsCaptured: boolean;
+  storageLocation: string | null;
   purchasePriceEur: number | null;
   purchasePortal: string | null;
   purchaseDate: string | null;
@@ -69,6 +70,7 @@ export interface BackupArticle {
   shippingPossible: boolean;
   postalCode: string | null;
   logisticsCaptured: boolean;
+  storageLocation: string | null;
 }
 
 export interface BackupPurchase {
@@ -162,6 +164,7 @@ function toArticle(item: BackupArticleSource): BackupArticle {
     shippingPossible: item.shippingPossible,
     postalCode: item.postalCode,
     logisticsCaptured: item.logisticsCaptured,
+    storageLocation: item.storageLocation,
   };
 }
 

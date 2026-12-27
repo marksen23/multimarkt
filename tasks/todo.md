@@ -1,13 +1,23 @@
+# Lagerort am Artikel
+
+Status: **PR offen** auf Branch `claude/lagerort`
+
+- [x] Neue Spalte `items.storage_location`, freier Text bis 120 Zeichen, auch in der JSON-Sicherung. Der Ort erscheint in keiner Anzeige und geht nicht an die KI.
+- [x] Eingabe beim Erfassen und am Artikel in jeder Phase. In der Serienerfassung bleibt der letzte Ort stehen.
+- [x] Bestand zeigt den Ort in der Zeile, die Suche findet ihn.
+
+Danach geplant: Versand nach dem Verkauf, Mitteilungen aufs Handy.
+
+---
+
 # Fotos in den Bucket umziehen
 
-Status: **PR offen** auf Branch `claude/fotos-umziehen`
+Status: **Gemergt** (#59)
 
 - [x] `npm run photos:migrate`: Probelauf als Standard, `-- --apply` kopiert Originale und verbesserte Fotos in `S3_BUCKET` und stellt die Adressen in `item_photos` um. Lokale Dateien bleiben liegen.
 - [x] Vor der ersten Änderung an der Datenbank muss ein Foto über `S3_PUBLIC_URL_BASE` abrufbar sein. Ein abgebrochener Lauf lässt sich fortsetzen.
 - [x] Geprüft gegen Postgres 16 und einen nachgebauten S3-Server: Probelauf, gesperrter Bucket, Umzug, zweiter Lauf, fehlende Datei. Nicht geprüft: echtes Cloudflare R2.
 - [ ] R2 einrichten und den Befehl im Container ausführen (Markus).
-
-Danach geplant: Lagerort am Artikel, Versand nach dem Verkauf, Mitteilungen aufs Handy.
 
 ---
 
