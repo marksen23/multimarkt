@@ -70,6 +70,8 @@ Kleinanzeigen lässt sich nicht über eine API veröffentlichen. Es gibt keine e
 
 Ohne `S3_BUCKET` schreibt die App nach `UPLOAD_DIR` auf die lokale Platte. Die Dateien verschwinden beim Neustart oder Deploy. Die Zeilen in der Datenbank bleiben und zeigen dann auf tote Links. Die Foto-Ansicht warnt in diesem Fall.
 
+Wer später auf einen Bucket wechselt, zieht vorhandene Fotos mit `npm run photos:migrate` um. Ohne `-- --apply` ist das nur ein Probelauf. Die Schritte stehen in [docs/DEPLOY-COOLIFY.md](docs/DEPLOY-COOLIFY.md).
+
 ### Datenbank auf Render
 
 Der kostenlose Render-Postgres-Plan läuft 30 Tage und verlängert sich nicht. Danach ist die Datenbank weg. Das ist kein Dauerlager. Entweder auf den kleinen bezahlten Plan wechseln oder regelmäßig exportieren.

@@ -1,9 +1,9 @@
 import { createRequire } from 'node:module';
 
-interface PgClient {
+export interface PgClient {
   connect(): Promise<void>;
   end(): Promise<void>;
-  query<T>(sql: string): Promise<{ rows: T[] }>;
+  query<T>(sql: string, values?: unknown[]): Promise<{ rows: T[]; rowCount: number | null }>;
 }
 
 interface PgModule {
