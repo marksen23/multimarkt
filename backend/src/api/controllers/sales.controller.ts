@@ -15,10 +15,12 @@ import {
 import type { Response } from 'express';
 import { SalesOverview, SalesOverviewService } from '../../application/sales/sales-overview.service';
 import { SaleRecordView, SaleRefundService } from '../../application/sales/sale-refund.service';
+import { HandoverResult, HandoverService } from '../../application/sales/handover.service';
 import { ActorContext } from '../../domain/actor-context';
 import { HumanGateBypassException } from '../../domain/errors/state-transition.errors';
 import { CurrentActor } from '../auth/actor.decorator';
 import { ActorContextGuard } from '../auth/actor-context.guard';
+import { UpdateHandoverDto } from '../dto/handover.dto';
 import { RecordSaleRefundDto, UpdateSaleCostsDto } from '../dto/sale-refund.dto';
 import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.interceptor';
 
@@ -30,6 +32,7 @@ export class SalesController {
   constructor(
     private readonly salesOverview: SalesOverviewService,
     private readonly refunds: SaleRefundService,
+    private readonly handover: HandoverService,
   ) {}
 
   @Get()
@@ -59,6 +62,16 @@ export class SalesController {
     @Param('itemId', ParseUUIDPipe) itemId: string,
   ): Promise<SaleRecordView | null> {
     return this.refunds.forItem(actor.userId!, itemId);
+  }
+
+  /** Verschickt, übergeben oder wieder offen. Gilt bei einem Bundle für alle Artikel darin. */
+  @Patch('for-item/:itemId/handover')
+  async updateHandover(
+    @CurrentActor() actor: ActorContext,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @Body() dto: UpdateHandoverDto,
+  ): Promise<HandoverResult> {
+    return this.handover.update(actor.userId!, itemId, dto);
   }
 
   /** Echte Gebühr und echte Versandkosten. Markiert beide Beträge als echt. */

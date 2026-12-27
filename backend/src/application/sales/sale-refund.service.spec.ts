@@ -44,6 +44,8 @@ describe('SaleRefundService', () => {
       saleProceedsEur: 40,
       saleFeeEur: 4,
       saleShippingEur: 5,
+      handoverStatus: 'shipped',
+      trackingNumber: '0034',
     } as ItemEntity;
     const refunds: SaleRefundEntity[] = [];
     const manager = {
@@ -103,6 +105,7 @@ describe('SaleRefundService', () => {
     expect(view.fullyRefunded).toBe(true);
     expect(view.countsForDac7).toBe(false);
     expect(view.restocked).toBe(true);
+    expect(item).toMatchObject({ handoverStatus: 'open', handedOverAt: null, trackingNumber: null });
     expect(view.netProfitEur).toBe(-5);
     expect(item.status).toBe('READY');
     expect(item.saleProceedsEur).toBeNull();

@@ -8,6 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { ITEM_LIFECYCLE_STATES, ItemLifecycleState } from '../../../domain/state-vocabulary';
+import type { HandoverStatus } from '../../../domain/sales/handover';
 import { numericTransformer } from '../transformers/numeric.transformer';
 import { UserEntity } from './user.entity';
 
@@ -217,6 +218,16 @@ export class ItemEntity {
   /** Freier Text wie „Regal 2, Kiste B“. Nur intern, erscheint in keiner Anzeige. */
   @Column({ name: 'storage_location', type: 'text', nullable: true })
   storageLocation: string | null;
+
+  // Übergabe nach dem Verkauf. Zählt nur bei `status` = SOLD.
+  @Column({ name: 'handover_status', type: 'text', default: 'open' })
+  handoverStatus: HandoverStatus;
+
+  @Column({ name: 'handed_over_at', type: 'timestamptz', nullable: true })
+  handedOverAt: Date | null;
+
+  @Column({ name: 'tracking_number', type: 'text', nullable: true })
+  trackingNumber: string | null;
 
   /** queued | running | ready | failed. Unabhängig vom Lifecycle-Status. */
   @Column({ name: 'analysis_status', type: 'text', nullable: true })

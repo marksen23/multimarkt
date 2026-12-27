@@ -304,6 +304,9 @@ function clearSaleMirror(item: ItemEntity): void {
   item.saleBuyer = null;
   item.saleNotes = null;
   item.soldAt = null;
+  item.handoverStatus = 'open';
+  item.handedOverAt = null;
+  item.trackingNumber = null;
 }
 
 function blankToNull(value: string | null | undefined): string | null {

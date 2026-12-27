@@ -108,10 +108,18 @@ export interface SalesOverview {
   items: SoldSaleItem[];
 }
 
+export interface HandoverUpdate {
+  status: 'open' | 'shipped' | 'picked_up';
+  /** Fehlt das Feld, bleibt die gespeicherte Nummer stehen. */
+  trackingNumber?: string | null;
+}
+
 export const salesApi = {
   overview: (period: SalesPeriod) => api.get<SalesOverview>(`/sales?period=${period}`),
   csv: (period: SalesPeriod) => api.download(`/sales/csv?period=${period}`),
   forItem: (itemId: string) => api.get<SaleRecord | null>(`/sales/for-item/${itemId}`),
+  updateHandover: (itemId: string, body: HandoverUpdate) =>
+    api.patch<{ itemIds: string[] }>(`/sales/for-item/${itemId}/handover`, body),
   updateCosts: (saleId: string, body: { feeEur: number; shippingEur: number }) =>
     api.patch<SaleRecord>(`/sales/${saleId}/costs`, body),
   refund: (

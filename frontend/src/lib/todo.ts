@@ -62,5 +62,5 @@ export function localSlotEntries(slot: 'PHOTOS' | 'ANALYZING', entries: ItemList
 /** Handgriffe, die der Nutzer selbst erledigen muss (Analyse läuft zählt nicht). */
 export function countTodo(worklist: Worklist | null, entries: ItemListEntry[] | null): number {
   const server = worklist?.groups.reduce((sum, g) => sum + g.entries.length, 0) ?? 0;
-  return server + (entries ? localSlotEntries('PHOTOS', entries).length : 0);
+  return server + (worklist?.handovers.length ?? 0) + (entries ? localSlotEntries('PHOTOS', entries).length : 0);
 }

@@ -4,6 +4,7 @@ import { markdownApi, type MarkdownTask } from '../api/markdown';
 import { worklistApi } from '../api/worklist';
 import type { ItemListEntry, ReviewQueue, Worklist, WorklistBundleEntry } from '../api/types';
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
+import { HandoverSection } from '../components/HandoverSection';
 import { ItemRow } from '../components/ItemRow';
 import { ReviewQueueSection } from '../components/ReviewQueueSection';
 import { MarkdownTaskList } from '../components/MarkdownTaskList';
@@ -63,6 +64,9 @@ export function HeutePage() {
 
   const sections = entries && worklist ? buildSections(worklist, entries) : [];
 
+  const handovers = worklist?.handovers ?? [];
+  const waiting = todo - handovers.length;
+
   const listed = entries?.filter((e) => e.item.status === 'LISTED') ?? [];
   const pipeline = listed.reduce((s, e) => s + (e.listings[0]?.sellingPrice ?? 0), 0);
   const sold = entries?.filter((e) => e.item.status === 'SOLD') ?? [];
@@ -81,8 +85,9 @@ export function HeutePage() {
                 if (todo === 0 && analyzing === 0 && tasks.length === 0 && attentionCount === 0 && detectedCount === 0 && reviewOpen === 0) return 'Nichts zu tun.';
                 const parts: string[] = [];
                 if (detectedCount > 0) parts.push(`${detectedCount} ${detectedCount === 1 ? 'Verkauf erkannt' : 'Verkäufe erkannt'}`);
+                if (handovers.length > 0) parts.push(`${handovers.length} zu verschicken`);
                 if (reviewOpen > 0) parts.push(`${reviewOpen} zu prüfen`);
-                if (todo > 0) parts.push(`${todo} ${todo === 1 ? 'Artikel wartet' : 'Artikel warten'}`);
+                if (waiting > 0) parts.push(`${waiting} ${waiting === 1 ? 'Artikel wartet' : 'Artikel warten'}`);
                 if (tasks.length > 0) parts.push(`${tasks.length} ${tasks.length === 1 ? 'Preis' : 'Preise'}`);
                 if (attentionCount > 0) parts.push('Wiedervorlage');
                 if (analyzing > 0) parts.push(`${analyzing} wird analysiert`);
@@ -94,6 +99,8 @@ export function HeutePage() {
       {error && <Notice tone="danger">{error}</Notice>}
 
       <DetectedSalesSection onCount={setDetectedCount} onChanged={refresh} />
+
+      <HandoverSection entries={handovers} onChanged={refresh} />
 
       {reviewQueue && (
         <ReviewQueueSection

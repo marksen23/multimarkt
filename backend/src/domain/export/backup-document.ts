@@ -42,6 +42,9 @@ export interface BackupArticleSource {
   saleDate?: string | null;
   saleBuyer?: string | null;
   saleNotes?: string | null;
+  handoverStatus?: string;
+  handedOverAt?: Date | null;
+  trackingNumber?: string | null;
 }
 
 export interface BackupPhotoSource {
@@ -97,6 +100,9 @@ export interface BackupSale {
   saleDate: string | null;
   saleBuyer: string | null;
   saleNotes: string | null;
+  handoverStatus: string | null;
+  handedOverAt: string | null;
+  trackingNumber: string | null;
 }
 
 export interface BackupPhoto {
@@ -195,6 +201,9 @@ function toSale(item: BackupArticleSource): BackupSale {
     saleDate: item.saleDate ?? null,
     saleBuyer: item.saleBuyer ?? null,
     saleNotes: item.saleNotes ?? null,
+    handoverStatus: item.handoverStatus ?? null,
+    handedOverAt: item.handedOverAt?.toISOString() ?? null,
+    trackingNumber: item.trackingNumber ?? null,
   };
 }
 

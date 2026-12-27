@@ -69,6 +69,9 @@ describe('buildBackupDocument', () => {
           salePurchasePriceEur: 4,
           saleNetProfitEur: 8,
           soldAt: new Date('2026-10-05T12:00:00.000Z'),
+          handoverStatus: 'shipped',
+          handedOverAt: new Date('2026-10-06T12:00:00.000Z'),
+          trackingNumber: '0034',
         }),
       ],
       [
@@ -128,6 +131,9 @@ describe('buildBackupDocument', () => {
         saleDate: null,
         saleBuyer: null,
         saleNotes: null,
+        handoverStatus: 'shipped',
+        handedOverAt: '2026-10-06T12:00:00.000Z',
+        trackingNumber: '0034',
       },
     ]);
     expect(document.photos).toEqual([

@@ -64,6 +64,10 @@ export interface Item {
   postalCode: string | null;
   logisticsCaptured: boolean;
   storageLocation: string | null;
+  /** Zählt nur bei verkauften Artikeln. `unknown`: verkauft, bevor es die Versandliste gab. */
+  handoverStatus: 'open' | 'shipped' | 'picked_up' | 'unknown';
+  handedOverAt: string | null;
+  trackingNumber: string | null;
   analysisStatus: 'queued' | 'running' | 'ready' | 'failed' | null;
   analysisError: string | null;
   analysisHint: string | null;
@@ -209,9 +213,22 @@ export interface WorklistGroup {
   entries: WorklistEntry[];
 }
 
+export type HandoverMethod = 'shipping' | 'pickup';
+
+/** Eine Sendung: ein Artikel oder ein verkauftes Bundle. */
+export interface HandoverEntry {
+  bundleTitle: string | null;
+  parts: { itemId: string; title: string | null; storageLocation: string | null }[];
+  buyer: string | null;
+  portal: string | null;
+  method: HandoverMethod;
+  soldOn: string | null;
+}
+
 export interface Worklist {
   staleOnlineDays: number;
   groups: WorklistGroup[];
+  handovers: HandoverEntry[];
   otherItems: Omit<ItemListEntry, 'soldPrice'>[];
 }
 
