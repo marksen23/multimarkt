@@ -14,6 +14,7 @@ import type {
   ListingCopyFacts,
 } from '../../api/types';
 import { shippingPortalsAllowed, toLogisticsProfile } from '../../logistics/profile';
+import { canSharePhotos, photosFromArchive, sharePhotos } from '../../lib/share-photos';
 import { useToast } from '../Toast';
 import { useSegmentIndicator } from '../../ui';
 import {
@@ -82,6 +83,10 @@ export function useAngebotspaket({
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [ebaySell, setEbaySell] = useState<{ ready: boolean; missing: string[] } | null>(null);
   const [zipBusy, setZipBusy] = useState(false);
+  const [canShare] = useState(() => canSharePhotos());
+  const [shareBusy, setShareBusy] = useState(false);
+  /** Geladene Fotos, die noch auf den zweiten Tipp warten. */
+  const [readyToShare, setReadyToShare] = useState<File[] | null>(null);
 
   useEffect(() => {
     draftsRef.current = drafts;
@@ -377,6 +382,32 @@ export function useAngebotspaket({
     }
   };
 
+  /**
+   * Lädt die Fotos und öffnet das Teilen-Menü. Dauert das Laden zu lange,
+   * verlangt der Browser einen zweiten Tipp; dann liegen die Fotos schon bereit.
+   */
+  const sharePhotosOfItem = async () => {
+    try {
+      let files = readyToShare;
+      if (!files) {
+        setShareBusy(true);
+        files = photosFromArchive(await (await itemsApi.photoArchive(itemId)).blob.arrayBuffer());
+        setShareBusy(false);
+      }
+      if (!canSharePhotos(files)) {
+        toast('Dieses Gerät kann die Fotos nicht teilen. Nimm „Fotos als ZIP“ auf der Kleinanzeigen-Karte.', 'error');
+        return;
+      }
+      const result = await sharePhotos(files);
+      setReadyToShare(result === 'needs-tap' && !readyToShare ? files : null);
+      if (result === 'needs-tap' && readyToShare) toast('Der Browser erlaubt das Teilen gerade nicht.', 'error');
+    } catch (e) {
+      setShareBusy(false);
+      setReadyToShare(null);
+      toast(errorMessage(e, 'Die Fotos konnten nicht geteilt werden.'), 'error');
+    }
+  };
+
   const markCopied = (market: ListingChannel) =>
     runCardAction(market, async () => {
       const id = await ensureSavedCard(market);
@@ -540,6 +571,10 @@ export function useAngebotspaket({
     ebaySell,
     zipBusy,
     downloadPhotos,
+    canShare,
+    shareBusy,
+    shareReady: readyToShare !== null,
+    sharePhotosOfItem,
     publishEbay,
     updateDraft,
     onListed,

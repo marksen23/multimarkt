@@ -64,7 +64,7 @@ In Coolify stehen die Schlüssel als Environment Variables an der App, nicht in 
 
 ### Kleinanzeigen
 
-Kleinanzeigen lässt sich nicht über eine API veröffentlichen. Es gibt keine erlaubte Dritt-Schnittstelle. Die App bereitet Titel, Text, Preis und einen Kategorie-Vorschlag vor, dazu die Fotos als ZIP. Du kopierst, stellst selbst ein und bestätigst in der App, dass die Anzeige online ist. Wird der Artikel woanders verkauft, bleibt die andere Anzeige als „noch beenden“ stehen, bis du das bestätigst.
+Kleinanzeigen lässt sich nicht über eine API veröffentlichen. Es gibt keine erlaubte Dritt-Schnittstelle. Die App bereitet Titel, Text, Preis und einen Kategorie-Vorschlag vor, dazu die Fotos als ZIP. Auf dem Handy öffnet „Fotos teilen“ das Teilen-Menü mit allen Bildern (braucht https). Du kopierst, stellst selbst ein und bestätigst in der App, dass die Anzeige online ist. Wird der Artikel woanders verkauft, bleibt die andere Anzeige als „noch beenden“ stehen, bis du das bestätigst.
 
 ### Fotos ohne Bucket
 

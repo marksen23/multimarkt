@@ -63,6 +63,10 @@ export function Angebotspaket({
     ebaySell,
     zipBusy,
     downloadPhotos,
+    canShare,
+    shareBusy,
+    shareReady,
+    sharePhotosOfItem,
     publishEbay,
     updateDraft,
     sheetOpen,
@@ -235,6 +239,9 @@ export function Angebotspaket({
                 listingUrl={market === 'EBAY' ? ebayItemUrl(cards[market]?.externalPlatformId) : null}
                 zipBusy={zipBusy}
                 onDownloadPhotos={() => void downloadPhotos()}
+                shareBusy={shareBusy}
+                shareReady={shareReady}
+                onSharePhotos={canShare ? () => void sharePhotosOfItem() : null}
                 onPublishEbay={() => {
                   if (isCardMarket(market)) publishEbay(market);
                 }}

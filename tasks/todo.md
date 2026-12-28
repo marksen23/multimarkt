@@ -1,6 +1,16 @@
+# Fotos vom Handy teilen
+
+Status: **PR offen** auf Branch `claude/fotos-teilen`
+
+- [x] Knopf „Fotos teilen“ auf den Portal-Karten öffnet das Teilen-Menü mit allen Fotos in der Reihenfolge und Version des ZIP. Ohne Teilen-Menü (kein https, manche PC-Browser) fehlt der Knopf, das ZIP bleibt.
+- [x] Dauert das Laden für den Browser zu lange, genügt ein zweiter Tipp; die Fotos liegen dann bereit.
+- [ ] Auf einem echten Handy testen, auch ob die Portal-Apps die Bilder direkt annehmen (Markus). Braucht https.
+
+---
+
 # Zugangsprüfung
 
-Status: **PR offen** auf Branch `claude/zugang-pruefen`
+Status: **Gemergt** (#63)
 
 - [x] Alle App-Routen verlangen ein gültiges Token. Ein Signatur-Header allein gilt nur noch auf `/webhooks/*` und wird dort geprüft.
 - [x] `sale-events` verlangt jetzt ebenfalls ein Token. Ein Test prüft alle App-Routen; ohne Token bleibt nur die Rückkehr von eBay, sie ist über einen signierten Wert abgesichert.
