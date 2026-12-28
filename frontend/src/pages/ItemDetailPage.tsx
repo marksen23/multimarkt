@@ -20,6 +20,7 @@ import { TemplateApplyCard } from '../components/TemplateApplyCard';
 import { nextReviewId } from '../lib/batch-session';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { PhotoQualityPanel } from '../components/PhotoQualityPanel';
+import { ReceiptList } from '../components/ReceiptList';
 import { PurchasePanel } from '../components/PurchasePanel';
 import { StorageLocationForm } from '../components/StorageLocationForm';
 import { DetailPageSkeleton } from '../components/Skeleton';
@@ -403,7 +404,7 @@ export function ItemDetailPage() {
             {item.purchasePriceEur != null ? formatEuro(item.purchasePriceEur) : 'optional'}
           </span>
         </summary>
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 space-y-4">
           <PurchasePanel
             key={[
               item.purchasePriceEur,
@@ -416,6 +417,7 @@ export function ItemDetailPage() {
             busy={busy}
             onSave={(draft) => run(() => itemsApi.updatePurchase(id, draft))}
           />
+          <ReceiptList key={id} owner={{ itemId: id }} />
         </div>
       </details>
 

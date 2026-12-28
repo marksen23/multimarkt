@@ -8,7 +8,7 @@ import { EXPENSE_CATEGORY_LABELS, type ExpenseView } from '../sales/expense';
 import { berlinIsoDate } from '../sales/recent-weeks';
 
 export const BACKUP_NOTE =
-  'Sicherung der Artikel, Einkäufe, Verkäufe, Ausgaben und der Fotoliste. Die Fotos selbst sind nicht in der Datei. Kein Steuer- oder Buchhaltungsexport.';
+  'Sicherung der Artikel, Einkäufe, Verkäufe, Ausgaben und der Fotoliste. Die Fotos und Belege selbst sind nicht in der Datei. Kein Steuer- oder Buchhaltungsexport.';
 
 export interface BackupArticleSource {
   id: string;
@@ -116,6 +116,8 @@ export interface BackupPhoto {
   createdAt: string;
 }
 
+export type BackupExpenseSource = Omit<ExpenseView, 'receiptCount'>;
+
 export interface BackupExpense {
   id: string;
   spentOn: string;
@@ -141,7 +143,7 @@ export function backupFilename(now: Date): string {
 export function buildBackupDocument(
   items: BackupArticleSource[],
   photos: BackupPhotoSource[],
-  expenses: ExpenseView[],
+  expenses: BackupExpenseSource[],
   now: Date,
 ): BackupDocument {
   return {
@@ -219,7 +221,7 @@ function toSale(item: BackupArticleSource): BackupSale {
   };
 }
 
-function toExpense(expense: ExpenseView): BackupExpense {
+function toExpense(expense: BackupExpenseSource): BackupExpense {
   return {
     id: expense.id,
     spentOn: expense.spentOn,

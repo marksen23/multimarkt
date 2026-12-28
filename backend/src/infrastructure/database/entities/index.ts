@@ -28,3 +28,4 @@ export * from './push-notice.entity';
 export * from './ankauf-watch.entity';
 export * from './ankauf-watch-offer.entity';
 export * from './expense.entity';
+export * from './receipt.entity';

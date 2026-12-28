@@ -162,7 +162,7 @@ export function SicherungPage() {
                   Einrichtung
                 </Link>
                 . Diese Datei ist die lesbare Abschrift: Artikel, Einkäufe, Verkäufe, Ausgaben und die Fotoliste.
-                Die Fotos selbst bleiben im Speicher.
+                Die Fotos bleiben im Speicher, die Belege stecken in der Nacht-Sicherung.
               </p>
               {downloadError && <Notice tone="danger">{downloadError}</Notice>}
               {downloadedName && (

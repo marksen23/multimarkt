@@ -1,10 +1,14 @@
 import { useCallback, useState } from 'react';
 import { ApiRequestError } from '../api/client';
 import { expensesApi, type Expense, type ExpenseCategory } from '../api/expenses';
+import { receiptsApi } from '../api/receipts';
 import type { SalesOverview } from '../api/sales';
 import { formatEuro } from '../lib/format';
 import { EXPENSE_CATEGORIES, expenseCategoryLabel, inRange, parseExpenseAmount } from '../sales/expense';
+import { receiptFileError } from '../sales/receipt';
 import { Button, Card, Field, Icon, Notice, SectionLabel, Sheet, inputClass } from '../ui';
+import { ReceiptList } from './ReceiptList';
+import { ReceiptPicker } from './ReceiptPicker';
 
 const COLLAPSED_COUNT = 5;
 
@@ -86,6 +90,8 @@ export function ExpensesSection({
                 <span className="block text-label font-normal text-ink-muted tabular-nums">
                   {formatDay(expense.spentOn)}
                   {expense.note ? ` · ${expenseCategoryLabel(expense.category)}` : ''}
+                  {expense.receiptCount > 0 &&
+                    ` · ${expense.receiptCount} ${expense.receiptCount === 1 ? 'Beleg' : 'Belege'}`}
                 </span>
               </span>
               <span className="shrink-0 text-body font-bold text-ink tabular-nums">{formatEuro(expense.amountEur)}</span>
@@ -100,13 +106,31 @@ export function ExpensesSection({
         </Button>
       )}
       <Sheet open={open} onClose={close} title={editing ? 'Ausgabe ändern' : 'Neue Ausgabe'}>
-        {open && <ExpenseForm expense={editing} onDone={done} />}
+        {open && (
+          <ExpenseForm
+            expense={editing}
+            onDone={done}
+            onCreated={setEditing}
+            onChanged={onChanged}
+          />
+        )}
       </Sheet>
     </section>
   );
 }
 
-function ExpenseForm({ expense, onDone }: { expense: Expense | null; onDone: (savedOn: string | null) => void }) {
+function ExpenseForm({
+  expense,
+  onDone,
+  onCreated,
+  onChanged,
+}: {
+  expense: Expense | null;
+  onDone: (savedOn: string | null) => void;
+  /** Die Ausgabe steht, ihr Beleg aber nicht: im selben Sheet weiter bearbeiten. */
+  onCreated: (expense: Expense) => void;
+  onChanged: () => void;
+}) {
   const [amount, setAmount] = useState(
     expense ? expense.amountEur.toLocaleString('de-DE', { minimumFractionDigits: 2 }) : '',
   );
@@ -115,6 +139,7 @@ function ExpenseForm({ expense, onDone }: { expense: Expense | null; onDone: (sa
   const [note, setNote] = useState(expense?.note ?? '');
   const [busy, setBusy] = useState<'save' | 'remove' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
   const amountEur = parseExpenseAmount(amount);
 
   const save = async () => {
@@ -123,7 +148,23 @@ function ExpenseForm({ expense, onDone }: { expense: Expense | null; onDone: (sa
     setError(null);
     const body = { spentOn, amountEur, category, note: note.trim() || null };
     try {
-      await (expense ? expensesApi.update(expense.id, body) : expensesApi.create(body));
+      if (expense) {
+        await expensesApi.update(expense.id, body);
+      } else {
+        const created = await expensesApi.create(body);
+        if (file) {
+          try {
+            await receiptsApi.add({ expenseId: created.id }, file);
+          } catch (e) {
+            setFile(null);
+            setError(`Die Ausgabe ist gespeichert, der Beleg nicht. ${errorMessage(e, 'Versuche es noch einmal.')}`);
+            setBusy(null);
+            onCreated(created);
+            onChanged();
+            return;
+          }
+        }
+      }
       onDone(spentOn);
     } catch (e) {
       setError(errorMessage(e, 'Die Ausgabe ließ sich nicht speichern.'));
@@ -196,6 +237,24 @@ function ExpenseForm({ expense, onDone }: { expense: Expense | null; onDone: (sa
           className={inputClass}
         />
       </Field>
+      {expense ? (
+        <ReceiptList owner={{ expenseId: expense.id }} onChanged={onChanged} />
+      ) : (
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-label font-normal text-ink-muted">
+            {file ? file.name : 'Foto oder PDF, freiwillig'}
+          </span>
+          <ReceiptPicker
+            label={file ? 'Anderer Beleg' : 'Beleg'}
+            disabled={busy !== null}
+            onPick={(picked) => {
+              const problem = receiptFileError(picked);
+              setError(problem);
+              if (!problem) setFile(picked);
+            }}
+          />
+        </div>
+      )}
       {error && <Notice tone="danger">{error}</Notice>}
       <Button type="submit" block loading={busy === 'save'} disabled={busy !== null || amountEur == null || !spentOn}>
         Speichern
@@ -209,7 +268,7 @@ function ExpenseForm({ expense, onDone }: { expense: Expense | null; onDone: (sa
           disabled={busy !== null}
           onClick={() => void remove()}
         >
-          Ausgabe löschen
+          {expense.receiptCount > 0 ? 'Ausgabe mit Belegen löschen' : 'Ausgabe löschen'}
         </Button>
       )}
     </form>

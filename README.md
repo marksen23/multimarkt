@@ -136,6 +136,8 @@ Keine dieser Variablen ist Pflicht. Ein leerer oder ungültiger Wert lässt den 
 
 Unter **Verkäufe** trägst du Ausgaben ein, die zu keinem einzelnen Artikel gehören, zum Beispiel Kartons oder Fahrten. Für den gewählten Zeitraum steht dort die Summe und der Gewinn nach Ausgaben. Einkauf, Gebühren und Versand eines Artikels stehen schon beim Verkauf und gehören nicht noch einmal hierher. Fehlt bei allen Verkäufen des Zeitraums der Einkaufspreis, bleibt auch der Gewinn nach Ausgaben leer. Die Ausgaben stehen in der lesbaren Sicherung, nicht in der Verkaufs-CSV. Das ersetzt keine Steuerberatung.
 
+An eine Ausgabe und an den Einkauf eines Artikels passen je bis zu 10 Belege als PDF oder Foto, höchstens 15 MB je Datei. Belege enthalten oft Namen und Adressen. Sie liegen deshalb in der Datenbank (Tabelle `receipts`) und nicht im Foto-Speicher, sind nur mit Anmeldung lesbar und stecken im Datenbank-Dump der Nacht-Sicherung. Fotos verkleinert der Server auf höchstens 2000 Pixel und entfernt Metadaten wie den Aufnahmeort. Wer eine Ausgabe löscht, löscht auch ihre Belege.
+
 ### Suchaufträge im Ankauf
 
 Unter **Ankauf** legst du bis zu 20 Suchaufträge mit Höchstpreis an. Der Server fragt eBay alle 30 Minuten je Auftrag einmal, also höchstens 960-mal am Tag. eBay erlaubt für die Browse API standardmäßig 5.000 Abfragen am Tag, die Preisrecherche nutzt denselben Topf. Gesucht wird nach Sofort-Kaufen-Angeboten in Deutschland, ohne Auktionen und ohne „defekt“. Nennt eBay einen festen Versandpreis, zählt er zum Höchstpreis. Was der erste Lauf findet, steht nur in der Liste. Spätere neue Treffer kommen zusätzlich als Mitteilung. Nötig sind `EBAY_CLIENT_ID` und `EBAY_CLIENT_SECRET`.
