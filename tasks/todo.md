@@ -1,6 +1,16 @@
+# Suchaufträge im Ankauf
+
+Status: **PR offen** auf Branch `claude/suchauftraege`
+
+- [x] Suchauftrag mit Höchstpreis und freiwilligem Mindestpreis, bis zu 20. Der Server sucht alle 30 Minuten auf eBay und meldet neue Treffer aufs Handy.
+- [x] Der erste Lauf füllt nur die Liste. Fehler von eBay stehen am Auftrag, der nächste Lauf versucht es wieder.
+- [ ] Mit echten eBay-Schlüsseln prüfen (Markus, nach dem Deploy).
+
+---
+
 # Fotos vom Handy teilen
 
-Status: **PR offen** auf Branch `claude/fotos-teilen`
+Status: **Gemergt** (#64)
 
 - [x] Knopf „Fotos teilen“ auf den Portal-Karten öffnet das Teilen-Menü mit allen Fotos in der Reihenfolge und Version des ZIP. Ohne Teilen-Menü (kein https, manche PC-Browser) fehlt der Knopf, das ZIP bleibt.
 - [x] Dauert das Laden für den Browser zu lange, genügt ein zweiter Tipp; die Fotos liegen dann bereit.

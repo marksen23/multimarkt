@@ -92,6 +92,7 @@ export function MitteilungenPage() {
         <ul className="list-disc pl-5 text-body text-ink space-y-1">
           <li>einem Verkauf, den der eBay-Abgleich erkannt hat</li>
           <li>einer fehlgeschlagenen oder überfälligen Sicherung</li>
+          <li>neuen Angeboten zu deinen Suchaufträgen im Ankauf</li>
           <li>einer abgelaufenen oder ungültigen eBay-Verbindung</li>
         </ul>
         <p className="text-label font-normal text-ink-faint">

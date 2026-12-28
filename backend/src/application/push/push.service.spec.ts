@@ -1,13 +1,13 @@
 import type { ConfigService } from '@nestjs/config';
 import type { Repository } from 'typeorm';
-import type { DetectedEbaySaleEntity, PushNoticeEntity, PushSubscriptionEntity } from '../../infrastructure/database/entities';
+import type { AnkaufWatchOfferEntity, DetectedEbaySaleEntity, PushNoticeEntity, PushSubscriptionEntity } from '../../infrastructure/database/entities';
 import type { OpsStatusService } from '../ops-status/ops-status.service';
 import type { PushResult, PushSender } from './push-sender';
 import { PushService } from './push.service';
 
 const USER = '00000000-0000-0000-0000-000000000000';
 
-function setup(options: { devices?: string[]; codes?: string[]; sales?: Partial<DetectedEbaySaleEntity>[]; result?: PushResult | PushResult[] }) {
+function setup(options: { devices?: string[]; codes?: string[]; sales?: Partial<DetectedEbaySaleEntity>[]; offers?: object[]; result?: PushResult | PushResult[] }) {
   const state = {
     devices: (options.devices ?? ['a']).map((id) => ({ id, createdAt: new Date() })) as PushSubscriptionEntity[],
     codes: options.codes ?? [],
@@ -21,6 +21,12 @@ function setup(options: { devices?: string[]; codes?: string[]; sales?: Partial<
   const builder: Record<string, jest.Mock> = {};
   for (const name of ['where', 'andWhere', 'orderBy']) builder[name] = jest.fn(() => builder);
   builder.getMany = jest.fn(async () => (options.sales ?? []).filter((sale) => !state.known.includes(`sale:${sale.id}`)));
+  const announced: string[] = [];
+  const offerBuilder: Record<string, jest.Mock> = {};
+  for (const name of ['innerJoinAndSelect', 'where', 'andWhere', 'orderBy']) offerBuilder[name] = jest.fn(() => offerBuilder);
+  offerBuilder.getMany = jest.fn(async () =>
+    ((options.offers ?? []) as { id: string }[]).filter((offer) => !announced.includes(offer.id)),
+  );
   const service = new PushService(
     { send } as unknown as PushSender,
     { status: async () => ({ warnings: state.codes.map((code) => ({ code })) }) } as unknown as OpsStatusService,
@@ -38,6 +44,10 @@ function setup(options: { devices?: string[]; codes?: string[]; sales?: Partial<
       },
     } as unknown as Repository<PushNoticeEntity>,
     { createQueryBuilder: () => builder } as unknown as Repository<DetectedEbaySaleEntity>,
+    {
+      createQueryBuilder: () => offerBuilder,
+      update: async ({ id }: { id: { value: string[] } }) => announced.push(...id.value),
+    } as unknown as Repository<AnkaufWatchOfferEntity>,
   );
   return { service, state, send, removed };
 }
@@ -71,6 +81,23 @@ describe('PushService.notifyDue', () => {
     await service.notifyDue();
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][1].title).toBe('Verkauf auf eBay erkannt');
+  });
+
+  it('meldet neue Angebote je Suchauftrag einmal', async () => {
+    const offer = (id: string, watchId: string, keywords: string) => ({
+      id,
+      watchId,
+      title: `Angebot ${id}`,
+      priceEur: 20,
+      watch: { keywords },
+    });
+    const { service, state, send } = setup({
+      offers: [offer('o1', 'w1', 'Lampe'), offer('o2', 'w1', 'Lampe'), offer('o3', 'w2', 'Jacke')],
+    });
+    expect(await service.notifyDue()).toBe(2);
+    expect(await service.notifyDue()).toBe(0);
+    expect(send.mock.calls.map(([, message]) => message.title)).toEqual(['2 neue Angebote: Lampe', 'Neues Angebot: Jacke']);
+    expect(state.known).toEqual([]);
   });
 
   it('versucht es erneut, wenn kein Gerät erreicht wurde', async () => {

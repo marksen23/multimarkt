@@ -12,6 +12,7 @@ import type {
 import { MarketplaceSearchLinks } from '../components/MarketplaceSearchLinks';
 import { Button, Card, EmptyState, Field, Notice, PageHeader, SectionLabel, Spinner, inputClass } from '../ui';
 import { ListingCard } from './ankauf/ListingCard';
+import { Suchauftraege } from './ankauf/Suchauftraege';
 import { formatEuro } from '../lib/format';
 
 type ConditionKey = 'alle' | 'wie_neu' | 'gut' | 'gebraucht' | 'defekt' | 'unsicher';
@@ -292,6 +293,8 @@ export function AnkaufPage() {
 
         {error && <Notice tone="danger">{error}</Notice>}
       </div>
+
+      <Suchauftraege query={query} adoptingKey={adoptingKey} onAdopt={(listing, key) => void adopt(listing, key)} />
 
       <div aria-live="polite">
       {loading && (

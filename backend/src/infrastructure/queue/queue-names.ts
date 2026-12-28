@@ -6,3 +6,4 @@ export const EBAY_ORDER_SYNC_QUEUE = 'ebay-order-sync';
 export const EBAY_OFFER_SYNC_QUEUE = 'ebay-offer-sync';
 export const PRODUCT_ANALYSIS_QUEUE = 'product-analysis';
 export const PUSH_NOTICE_QUEUE = 'push-notice';
+export const ANKAUF_WATCH_QUEUE = 'ankauf-watch';

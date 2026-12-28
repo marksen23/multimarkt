@@ -7,7 +7,7 @@ export interface PushMessage {
   tag: string;
 }
 
-/** `keys` landen nach dem Versand in push_notices. */
+/** `keys` gelten nach dem Versand als gemeldet, Angebote an ihrer eigenen Zeile, der Rest in push_notices. */
 export interface PushNotice extends PushMessage {
   keys: string[];
 }
@@ -19,8 +19,17 @@ export interface NewSale {
   matched: boolean;
 }
 
+export interface NewOffer {
+  id: string;
+  watchId: string;
+  keywords: string;
+  title: string;
+  priceEur: number;
+}
+
 export const ALERT_PREFIX = 'alert:';
 export const SALE_PREFIX = 'sale:';
+export const OFFER_PREFIX = 'offer:';
 const MAX_TITLE = 80;
 
 /** Nur diese Hinweise aus dem Betriebsstatus klingeln. Der Rest bleibt in der App. */
@@ -69,7 +78,23 @@ export function saleNotice(sales: readonly NewSale[]): PushNotice | null {
   };
 }
 
-function nameOf(sale: NewSale): string {
+/** Neue Treffer eines Durchgangs: eine Mitteilung je Suchauftrag. */
+export function offerNotices(offers: readonly NewOffer[]): PushNotice[] {
+  return [...new Set(offers.map((offer) => offer.watchId))].map((watchId) => {
+    const found = offers.filter((offer) => offer.watchId === watchId);
+    const lines = found.slice(0, 3).map((offer) => `${nameOf(offer)} für ${euro(offer.priceEur)}`);
+    const rest = found.length > 3 ? ` und ${found.length - 3} weitere` : '';
+    return {
+      title: found.length === 1 ? `Neues Angebot: ${found[0].keywords}` : `${found.length} neue Angebote: ${found[0].keywords}`,
+      body: `${lines.join(', ')}${rest}`,
+      url: `/ankauf?auftrag=${watchId}`,
+      tag: `watch:${watchId}`,
+      keys: found.map((offer) => `${OFFER_PREFIX}${offer.id}`),
+    };
+  });
+}
+
+function nameOf(sale: { title: string | null }): string {
   const title = sale.title?.trim() || 'Artikel ohne Titel';
   return title.length > MAX_TITLE ? `${title.slice(0, MAX_TITLE - 1)}…` : title;
 }

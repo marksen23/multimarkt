@@ -132,9 +132,13 @@ Keine dieser Variablen ist Pflicht. Ein leerer oder ungültiger Wert lässt den 
 | `STATUS_EBAY_REFRESH_WARN_DAYS` | `14` | Refresh-Token läuft bald ab |
 | `STATUS_JOB_GRACE_RATIO` | `0.25` | Zuschlag auf das Intervall eines wiederkehrenden Jobs |
 
+### Suchaufträge im Ankauf
+
+Unter **Ankauf** legst du bis zu 20 Suchaufträge mit Höchstpreis an. Der Server fragt eBay alle 30 Minuten je Auftrag einmal, also höchstens 960-mal am Tag. eBay erlaubt für die Browse API standardmäßig 5.000 Abfragen am Tag, die Preisrecherche nutzt denselben Topf. Gesucht wird nach Sofort-Kaufen-Angeboten in Deutschland, ohne Auktionen und ohne „defekt“. Nennt eBay einen festen Versandpreis, zählt er zum Höchstpreis. Was der erste Lauf findet, steht nur in der Liste. Spätere neue Treffer kommen zusätzlich als Mitteilung. Nötig sind `EBAY_CLIENT_ID` und `EBAY_CLIENT_SECRET`.
+
 ### Mitteilungen aufs Handy
 
-Unter **Mehr**, **Mitteilungen** meldest du ein Gerät an. Es klingelt bei einem Verkauf, den der eBay-Abgleich erkannt hat, bei einer fehlgeschlagenen oder überfälligen Sicherung und bei einer abgelaufenen oder ungültigen eBay-Verbindung. Die App prüft das alle fünf Minuten und meldet jedes Ereignis einmal. Eine Störung klingelt erst wieder, wenn sie zwischendurch behoben war. Verkäufe von vor dem Einschalten bleiben still.
+Unter **Mehr**, **Mitteilungen** meldest du ein Gerät an. Es klingelt bei einem Verkauf, den der eBay-Abgleich erkannt hat, bei einer fehlgeschlagenen oder überfälligen Sicherung, bei einer abgelaufenen oder ungültigen eBay-Verbindung und bei neuen Treffern der Suchaufträge. Die App prüft das alle fünf Minuten und meldet jedes Ereignis einmal. Eine Störung klingelt erst wieder, wenn sie zwischendurch behoben war. Verkäufe von vor dem Einschalten bleiben still.
 
 Die App muss über https geöffnet sein. Auf dem iPhone und iPad geht es ab iOS 16.4 und nur, wenn die App auf dem Home-Bildschirm liegt und von dort gestartet wird. Ist der Server aus, kann er nichts melden.
 

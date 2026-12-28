@@ -27,10 +27,12 @@ const SCORE_CONFIG: Record<DealScore, { label: string; color: string }> = {
 
 export function ListingCard({
   listing,
+  note,
   adopting,
   onAdopt,
 }: {
   listing: AnkaufListing;
+  note?: string;
   adopting: boolean;
   onAdopt: () => void;
 }) {
@@ -93,6 +95,7 @@ export function ListingCard({
           <span className="text-label font-normal text-ink-faint shrink-0">Kein Link</span>
         )}
       </div>
+      {note && <p className="text-label font-normal text-ink-faint tabular-nums">{note}</p>}
       <Button block size="sm" loading={adopting} disabled={adopting} onClick={onAdopt}>
         Als Einkauf übernehmen
       </Button>
