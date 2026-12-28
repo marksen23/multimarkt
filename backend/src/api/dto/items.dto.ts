@@ -37,6 +37,14 @@ export class UpdateStorageLocationDto {
   storageLocation?: string | null;
 }
 
+export class BulkStorageLocationDto extends UpdateStorageLocationDto {
+  @IsArray()
+  @ArrayNotEmpty({ message: 'Wähle mindestens einen Artikel.' })
+  @ArrayMaxSize(200, { message: 'Höchstens 200 Artikel auf einmal.' })
+  @IsUUID(undefined, { each: true })
+  itemIds: string[];
+}
+
 export class ConfirmTruthDto {
   // Doc 03 §4: fehlt dieses Feld, blockiert der StateGuardService selbst
   // (422) — die Validierung hier ist nur die erste, schnellste Fehlerquelle

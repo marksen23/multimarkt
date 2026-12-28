@@ -134,6 +134,7 @@ export type MarkdownDecision =
       previousPrice: number;
       nextPrice: number;
       reachedFloor: boolean;
+      source: 'AUTOMATIC' | 'MANUAL_CONFIRM';
       note: string;
       ebay: EbayPriceUpdate[];
       manual: ManualPriceTask[];
@@ -294,28 +295,84 @@ export function decideMarkdown(
   const timing = dropTiming(state, effective.intervalDays, options.now, options.retryMs);
   if (timing !== 'due') return { type: 'skip', reason: timing };
 
+  return dropOnChannels(online, {
+    previousPrice: effective.currentPrice,
+    nextPrice: effective.nextPrice,
+    reachedFloor: effective.nextPrice <= effective.floorPrice + 0.001,
+    source: 'AUTOMATIC',
+    note: `Automatisch auf ${formatEuroDe(effective.nextPrice)} gesenkt.`,
+    ebayApiConfigured: options.ebayApiConfigured,
+  });
+}
+
+/**
+ * Einmalige Senkung, die der Verkäufer selbst auslöst. Zeitplan, Pause und
+ * Stopp gelten dafür nicht, der Mindestpreis schon.
+ */
+export function decideManualDrop(
+  state: MarkdownItemState,
+  percent: number,
+  options: { now: Date; ebayApiConfigured: boolean },
+): MarkdownDecision {
+  const effective = describeMarkdown(state, options.now);
+  if (state.itemStatus !== 'LISTED') return { type: 'skip', reason: 'not_listed' };
+  if (!state.listingId || effective.currentPrice == null) return { type: 'skip', reason: 'no_listing' };
+  const online = state.projections.filter(projectionStillOnline);
+  if (online.length === 0) return { type: 'skip', reason: 'no_online' };
+  if (effective.waitingForConfirm) return { type: 'skip', reason: 'waiting_for_confirm' };
+  if (effective.floorPrice == null) return { type: 'skip', reason: 'no_floor' };
+  const step = nextMarkdownPrice(effective.currentPrice, percent, effective.floorPrice);
+  if (!step) return { type: 'skip', reason: 'at_floor' };
+  return dropOnChannels(online, {
+    previousPrice: effective.currentPrice,
+    nextPrice: step.price,
+    reachedFloor: step.reachedFloor,
+    source: 'MANUAL_CONFIRM',
+    note: `Im Bestand auf ${formatEuroDe(step.price)} gesenkt.`,
+    ebayApiConfigured: options.ebayApiConfigured,
+  });
+}
+
+/** Verbundene eBay-Angebote ändert die App selbst, alles andere wird eine Aufgabe. */
+function dropOnChannels(
+  online: MarkdownProjectionState[],
+  drop: {
+    previousPrice: number;
+    nextPrice: number;
+    reachedFloor: boolean;
+    source: 'AUTOMATIC' | 'MANUAL_CONFIRM';
+    note: string;
+    ebayApiConfigured: boolean;
+  },
+): MarkdownDecision {
+  const { ebayApiConfigured, ...rest } = drop;
   const ebay: EbayPriceUpdate[] = [];
   const manual: ManualPriceTask[] = [];
   for (const projection of online) {
     const offer = connectedEbayOffer(projection);
-    if (projection.marketplaceId === 'EBAY' && offer && options.ebayApiConfigured) {
+    if (projection.marketplaceId === 'EBAY' && offer && ebayApiConfigured) {
       ebay.push({ projectionId: projection.id, sku: offer.sku, offerId: offer.offerId });
       continue;
     }
     if (!isManualChannel(projection.marketplaceId) && projection.marketplaceId !== 'EBAY') continue;
-    manual.push(manualTask(projection, effective.nextPrice, options.ebayApiConfigured));
+    manual.push(manualTask(projection, drop.nextPrice, ebayApiConfigured));
   }
   if (ebay.length === 0 && manual.length === 0) return { type: 'skip', reason: 'no_online' };
+  return { type: 'drop', ...rest, ebay, manual };
+}
 
-  return {
-    type: 'drop',
-    previousPrice: effective.currentPrice,
-    nextPrice: effective.nextPrice,
-    reachedFloor: effective.nextPrice <= (effective.floorPrice ?? 0) + 0.001,
-    note: `Automatisch auf ${formatEuroDe(effective.nextPrice)} gesenkt.`,
-    ebay,
-    manual,
-  };
+/** Warum eine selbst ausgelöste Senkung nichts tut. */
+export function manualSkipMessage(reason: MarkdownSkipReason): string {
+  switch (reason) {
+    case 'waiting_for_confirm':
+      return 'Eine Senkung wartet schon auf deine Bestätigung.';
+    case 'no_floor':
+      return 'Mindestpreis fehlt. Trag ihn am Artikel ein.';
+    case 'at_floor':
+      return 'Mindestpreis ist erreicht.';
+    default:
+      return 'Nicht online.';
+  }
 }
 
 export function planConfirm(input: {

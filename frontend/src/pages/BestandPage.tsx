@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BulkActions } from '../components/BulkActions';
 import { ItemRow } from '../components/ItemRow';
 import { ListSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
@@ -71,6 +72,8 @@ export function BestandPage() {
   const [channel, setChannel] = useState<ChannelFilter>('all');
   const [sort, setSort] = useState<SortKey>(readSort);
   const [search, setSearch] = useState('');
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     refresh();
@@ -83,6 +86,19 @@ export function BestandPage() {
     inChannel.filter((e) => matches(e, filter)),
     sort,
   );
+  // Was ein Filter ausblendet, zählt nicht mit. So ändert niemand Artikel, die er nicht sieht.
+  const selected = visible.filter((e) => picked.has(e.item.id));
+  const allSelected = visible.length > 0 && selected.length === visible.length;
+  const toggle = (id: string) =>
+    setPicked((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked(new Set());
+  };
   const soldCount = entries?.filter((e) => e.item.status === 'SOLD').length ?? 0;
 
   return (
@@ -97,10 +113,17 @@ export function BestandPage() {
             : undefined
         }
         action={
-          soldCount > 0 && entries ? (
-            <Button variant="ghost" size="sm" icon="download" onClick={() => exportSoldCsv(entries)} aria-label="Verkaufte Artikel als CSV herunterladen">
-              Verkaufsliste
-            </Button>
+          entries && entries.length > 0 ? (
+            <div className="flex items-center gap-1">
+              {soldCount > 0 && !selecting && (
+                <Button variant="ghost" size="sm" icon="download" onClick={() => exportSoldCsv(entries)} aria-label="Verkaufte Artikel als CSV herunterladen">
+                  Verkaufsliste
+                </Button>
+              )}
+              <Button variant="secondary" size="sm" onClick={selecting ? stopSelecting : () => setSelecting(true)}>
+                {selecting ? 'Fertig' : 'Auswählen'}
+              </Button>
+            </div>
           ) : undefined
         }
       />
@@ -230,11 +253,31 @@ export function BestandPage() {
         />
       )}
 
+      {selecting && visible.length > 0 && (
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-label text-ink-muted tabular-nums" aria-live="polite">
+            {selected.length} von {visible.length} ausgewählt
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setPicked(new Set(allSelected ? [] : visible.map((e) => e.item.id)))}
+          >
+            {allSelected ? 'Keine auswählen' : 'Alle auswählen'}
+          </Button>
+        </div>
+      )}
+
       <div aria-live="polite" className="space-y-2">
         {visible.map((e) => (
-          <ItemRow key={e.item.id} entry={e} />
+          <ItemRow
+            key={e.item.id}
+            entry={e}
+            selection={selecting ? { selected: picked.has(e.item.id), onToggle: () => toggle(e.item.id) } : undefined}
+          />
         ))}
       </div>
+      {selecting && <BulkActions entries={selected} onChanged={refresh} />}
     </div>
   );
 }

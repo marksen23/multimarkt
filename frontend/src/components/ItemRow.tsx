@@ -8,19 +8,20 @@ export function ItemRow({
   entry: { item, listings, thumbnailUrl, soldPrice },
   action,
   meta,
+  selection,
 }: {
   entry: ItemListEntry;
   /** Nächster Schritt als Aufforderung rechts (z. B. „Prüfen“). */
   action?: string;
   meta?: string;
+  /** Im Auswahlmodus wählt ein Tipp aus, statt den Artikel zu öffnen. */
+  selection?: { selected: boolean; onToggle: () => void };
 }) {
   const { phase } = statusInfo(item.status);
   const price = soldPrice ?? listings[0]?.sellingPrice;
-  return (
-    <Link
-      to={`/items/${item.id}`}
-      className={`tw-press tw-flat tw-wide group flex items-center gap-3 bg-surface border rounded-card shadow-card p-3 hover:border-accent/40 outline-none [--tw-hover-fill:transparent] focus-visible:ring-2 focus-visible:ring-accent ${PHASE_BORDER[phase]}`}
-    >
+  const rowClass = `tw-press tw-flat tw-wide group flex items-center gap-3 bg-surface border rounded-card shadow-card p-3 hover:border-accent/40 outline-none [--tw-hover-fill:transparent] focus-visible:ring-2 focus-visible:ring-accent ${PHASE_BORDER[phase]}`;
+  const content = (
+    <>
       {thumbnailUrl ? (
         <img src={thumbnailUrl} alt="" className="w-14 h-14 rounded-control object-cover border border-line shrink-0" />
       ) : (
@@ -42,7 +43,15 @@ export function ItemRow({
         </div>
         <ChannelMarks listings={listings} />
       </div>
-      {action ? (
+      {selection ? (
+        <span
+          className={`shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center ${
+            selection.selected ? 'bg-accent border-accent text-accent-ink' : 'border-ink-faint'
+          }`}
+        >
+          {selection.selected && <Icon name="check" size={14} strokeWidth={3} />}
+        </span>
+      ) : action ? (
         <span className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full bg-accent text-accent-ink text-label">
           {action}
           <Icon name="chevronRight" size={14} strokeWidth={2.4} />
@@ -52,6 +61,25 @@ export function ItemRow({
       ) : (
         <Icon name="chevronRight" className="text-ink-faint group-hover:text-accent" />
       )}
+    </>
+  );
+  if (selection) {
+    return (
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={selection.selected}
+        aria-label={item.title ?? 'Unbenannter Artikel'}
+        onClick={selection.onToggle}
+        className={`${rowClass} w-full text-left`}
+      >
+        {content}
+      </button>
+    );
+  }
+  return (
+    <Link to={`/items/${item.id}`} className={rowClass}>
+      {content}
     </Link>
   );
 }

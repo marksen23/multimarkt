@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -9,19 +10,20 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { MarkdownService } from '../../application/markdown/markdown.service';
+import { type ManualDropPreview, MarkdownService } from '../../application/markdown/markdown.service';
 import {
   ItemMarkdownView,
   MarkdownSettingsView,
   MarkdownTaskView,
   TaskActionResult,
 } from '../../application/markdown/markdown.store';
+import type { ManualDropResult } from '../../application/markdown/markdown-run';
 import { AttentionCard } from '../../domain/pricing/markdown-plan';
 import { ActorContext } from '../../domain/actor-context';
 import { HumanGateBypassException } from '../../domain/errors/state-transition.errors';
 import { CurrentActor } from '../auth/actor.decorator';
 import { ActorContextGuard } from '../auth/actor-context.guard';
-import { UpdateItemMarkdownDto, UpdateMarkdownSettingsDto } from '../dto/markdown.dto';
+import { ApplyPriceDropDto, PreviewPriceDropDto, UpdateItemMarkdownDto, UpdateMarkdownSettingsDto } from '../dto/markdown.dto';
 import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.interceptor';
 
 @Controller()
@@ -70,6 +72,22 @@ export class MarkdownController {
   ): Promise<TaskActionResult> {
     this.requireUser(actor);
     return this.markdown.dismissTask(actor.userId!, id);
+  }
+
+  @Post('markdown/price-drop/preview')
+  @HttpCode(200)
+  previewDrop(@Body() dto: PreviewPriceDropDto, @CurrentActor() actor: ActorContext): Promise<ManualDropPreview[]> {
+    return this.markdown.previewDrop(actor.userId!, dto.itemIds, dto.percent);
+  }
+
+  @Post('items/:id/markdown/price-drop')
+  dropNow(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ApplyPriceDropDto,
+    @CurrentActor() actor: ActorContext,
+  ): Promise<ManualDropResult> {
+    this.requireUser(actor);
+    return this.markdown.dropNow(actor.userId!, id, dto.percent, dto.seenPrice);
   }
 
   @Get('items/:id/markdown')

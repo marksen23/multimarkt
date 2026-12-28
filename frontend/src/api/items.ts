@@ -58,6 +58,8 @@ export const itemsApi = {
     condition?: string | null;
     url?: string | null;
   }) => api.post<Item>('/items/from-purchase', body),
+  updateStorageLocations: (itemIds: string[], storageLocation: string | null) =>
+    api.patch<{ updated: number }>('/items/storage-location', { itemIds, storageLocation }),
   updateStorageLocation: (id: string, storageLocation: string | null) =>
     api.patch<Item>(`/items/${id}/storage-location`, { storageLocation }),
   updateLogistics: (id: string, body: LogisticsDraft) =>
