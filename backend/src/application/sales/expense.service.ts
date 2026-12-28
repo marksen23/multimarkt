@@ -25,7 +25,8 @@ export class ExpenseService {
   }
 
   async create(userId: string, input: ExpenseInput): Promise<ExpenseView> {
-    return toView(await this.expenses.save(this.expenses.create({ userId, ...values(input) })));
+    const expense = await this.expenses.save(this.expenses.create({ userId, ...values(input) }));
+    return toView({ ...expense, receiptCount: 0 });
   }
 
   async update(userId: string, id: string, input: ExpenseInput): Promise<ExpenseView> {
@@ -62,5 +63,6 @@ function toView(row: ExpenseEntity): ExpenseView {
     amountEur: row.amountEur,
     category: row.category,
     note: row.note,
+    receiptCount: row.receiptCount,
   };
 }

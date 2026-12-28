@@ -49,6 +49,7 @@ import { ItemsController } from './controllers/items.controller';
 import { ListingsController } from './controllers/listings.controller';
 import { SaleEventsController } from './controllers/sale-events.controller';
 import { ExpensesController } from './controllers/expenses.controller';
+import { ReceiptsController } from './controllers/receipts.controller';
 import { SalesController } from './controllers/sales.controller';
 import { StorageController } from './controllers/storage.controller';
 import { EbaySetupController } from './controllers/ebay-setup.controller';
@@ -110,6 +111,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     SaleEventsController,
     SalesController,
     ExpensesController,
+    ReceiptsController,
     ExportController,
     StorageController,
     AccountController,

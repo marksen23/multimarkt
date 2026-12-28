@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, VirtualColumn } from 'typeorm';
 import type { ExpenseCategory } from '../../../domain/sales/expense';
 import { numericTransformer } from '../transformers/numeric.transformer';
 
@@ -23,6 +23,12 @@ export class ExpenseEntity {
 
   @Column({ type: 'text', nullable: true })
   note: string | null;
+
+  @VirtualColumn({
+    type: 'integer',
+    query: (alias) => `SELECT COUNT(*)::int FROM receipts WHERE receipts.expense_id = ${alias}.id`,
+  })
+  receiptCount: number;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

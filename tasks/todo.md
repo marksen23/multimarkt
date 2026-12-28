@@ -1,10 +1,11 @@
 # Ausgaben
 
-Status: **PR offen** auf Branch `claude/ausgaben`
+Status: Ausgaben **gemergt** (#66), Belege **gemergt** (#67)
 
 - [x] Ausgaben ohne Artikelbezug auf der Seite Verkäufe: Betrag, Datum, Art und Notiz, dazu Ändern und Löschen.
 - [x] Summe und „Gewinn nach Ausgaben“ für den gewählten Zeitraum, Ausgaben auch in der lesbaren Sicherung.
-- [ ] Belege als Foto oder PDF (eigener PR). Sie brauchen einen Ablageort, der nur mit Anmeldung lesbar ist.
+- [x] Belege als Foto oder PDF an Ausgabe und Einkauf. Sie liegen in der Datenbank: nur mit Anmeldung lesbar und immer in der Nacht-Sicherung.
+- [ ] Beleg mit dem echten Handy fotografieren (Markus, nach dem Deploy).
 
 ---
 

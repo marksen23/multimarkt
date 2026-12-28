@@ -12,6 +12,7 @@ export interface ExpenseInput {
 
 export interface Expense extends ExpenseInput {
   id: string;
+  receiptCount: number;
 }
 
 /** Die Liste je Zeitraum steht in `salesApi.overview`. */

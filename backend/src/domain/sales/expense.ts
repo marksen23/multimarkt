@@ -28,6 +28,7 @@ export interface ExpenseView {
   amountEur: number;
   category: ExpenseCategory;
   note: string | null;
+  receiptCount: number;
 }
 
 export interface ExpenseSummary {

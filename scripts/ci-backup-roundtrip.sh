@@ -32,6 +32,10 @@ INSERT INTO item_photos (item_id, url, storage_key)
 SELECT id, '/uploads/${photo_key}', '${photo_key}'
 FROM items
 WHERE title = 'CI-Sicherungsschrank';
+INSERT INTO receipts (user_id, item_id, filename, mime_type, size_bytes, content)
+SELECT user_id, id, 'bon.pdf', 'application/pdf', 5, '%PDF-'
+FROM items
+WHERE title = 'CI-Sicherungsschrank';
 SQL
 
 npm run backup:create
@@ -53,6 +57,12 @@ npm run backup:restore -- "${archives[0]}"
 title="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "SELECT title FROM items WHERE title = 'CI-Sicherungsschrank'")"
 if [[ "$title" != "CI-Sicherungsschrank" ]]; then
   echo "Titel nach Wiederherstellung: '$title'" >&2
+  exit 1
+fi
+
+receipt="$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -tAc "SELECT convert_from(content, 'UTF8') FROM receipts WHERE filename = 'bon.pdf'")"
+if [[ "$receipt" != "%PDF-" ]]; then
+  echo "Beleg nach Wiederherstellung: '$receipt'" >&2
   exit 1
 fi
 
