@@ -1,6 +1,15 @@
+# Zugangsprüfung
+
+Status: **PR offen** auf Branch `claude/zugang-pruefen`
+
+- [x] Alle App-Routen verlangen ein gültiges Token. Ein Signatur-Header allein gilt nur noch auf `/webhooks/*` und wird dort geprüft.
+- [x] `sale-events` verlangt jetzt ebenfalls ein Token. Ein Test prüft alle App-Routen; ohne Token bleibt nur die Rückkehr von eBay, sie ist über einen signierten Wert abgesichert.
+
+---
+
 # Mitteilungen aufs Handy
 
-Status: **PR offen** auf Branch `claude/mitteilungen`
+Status: **Gemergt** (#62)
 
 - [x] Seite „Mitteilungen“ unter Mehr: Gerät ein- und ausschalten, Testmitteilung, Hinweis bei fehlendem https und auf dem iPhone ohne Home-Bildschirm.
 - [x] Alle fünf Minuten: neuer erkannter eBay-Verkauf, fehlgeschlagene oder überfällige Sicherung, abgelaufene oder ungültige eBay-Verbindung. Jedes Ereignis einmal.
