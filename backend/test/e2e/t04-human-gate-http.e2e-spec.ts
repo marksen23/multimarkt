@@ -21,8 +21,9 @@ import { AppModule } from '../../src/app.module';
  * Service. Diese Datei beweist zusätzlich, dass die HTTP-Schicht
  * (ActorContextGuard + Controller + DomainExceptionFilter) dieselben
  * Ergebnisse korrekt als HTTP-Statuscodes nach außen trägt — insbesondere,
- * dass ein WEBHOOK- oder SYSTEM-Actor an einem Human-Gate-Endpoint mit
- * echtem HTTP 403 abgewiesen wird (T04-1), nicht nur intern als Exception.
+ * dass ein SYSTEM-Actor an einem Human-Gate-Endpoint mit echtem HTTP 403
+ * abgewiesen wird (T04-1) und ein Signatur-Header ohne Token gar nicht erst
+ * hineinkommt (401).
  */
 describe('T04 Human-Gate Authority (HTTP)', () => {
   const APP_USER_ID = randomUUID();
@@ -125,14 +126,13 @@ describe('T04 Human-Gate Authority (HTTP)', () => {
     expect(res.status).toBe(401);
   });
 
-  it('T04-1: rejects a WEBHOOK actor calling the human-gated confirm-truth endpoint (403)', async () => {
+  it('T04-1: a webhook signature header is no login for confirm-truth (401)', async () => {
     const res = await request(app.getHttpServer())
       .post(`/items/${itemId}/confirm-truth`)
       .set(webhookAuthHeader())
       .send({ condition: 'good' });
 
-    expect(res.status).toBe(403);
-    expect(res.body.error_code).toBe('ERR_HUMAN_GATE_BYPASS');
+    expect(res.status).toBe(401);
   });
 
   it('T04-1 (variant): rejects a SYSTEM actor (internal service token) calling confirm-truth (403)', async () => {
@@ -145,7 +145,7 @@ describe('T04 Human-Gate Authority (HTTP)', () => {
     expect(res.body.error_code).toBe('ERR_HUMAN_GATE_BYPASS');
   });
 
-  it('T04-1 (resolve-conflict): rejects a WEBHOOK actor calling resolve-conflict (403)', async () => {
+  it('T04-1 (resolve-conflict): a webhook signature header is no login for resolve-conflict (401)', async () => {
     await dataSource.query("UPDATE items SET status = 'SALE_CONFLICT' WHERE id = $1", [itemId]);
 
     const res = await request(app.getHttpServer())
@@ -153,8 +153,7 @@ describe('T04 Human-Gate Authority (HTTP)', () => {
       .set(webhookAuthHeader())
       .send({ winningSaleEventId: randomUUID() });
 
-    expect(res.status).toBe(403);
-    expect(res.body.error_code).toBe('ERR_HUMAN_GATE_BYPASS');
+    expect(res.status).toBe(401);
   });
 
   it('allows a genuine USER actor to confirm truth and returns the envelope shape { data, meta }', async () => {

@@ -5,21 +5,17 @@ import { ActorContext } from '../../domain/actor-context';
 /**
  * Actor Authority Model (Doc 03 §2, Doc 04 §2/§4) an der HTTP-Grenze.
  *
- * Bewusst EIN generischer Guard statt drei separater Auth-Strategien: er
- * ermittelt NUR, welcher Actor-Typ einen Request gestellt hat (USER via
- * Bearer-Token, WEBHOOK via Signatur-Header, SYSTEM via internes
- * Service-Token). Ob dieser Actor-Typ die konkrete Aktion ausführen DARF
- * (Human-Gate), entscheidet ausschließlich der StateGuardService bzw. die
- * jeweiligen Application-Services — nie dieser Guard. Das ist bewusst so
- * geschnitten, damit z.B. ein Webhook-Actor technisch jede Route erreichen
- * kann (er wird korrekt authentifiziert), aber an jedem Human-Gate von der
- * immer gleichen, in Schritt 3 bewiesenen Logik mit HTTP 403 abgewiesen
- * wird (Doc 05 T04-1) — statt an einer route-spezifischen Guard-Liste, die
- * bei jeder neuen Route separat gepflegt werden müsste.
+ * Lässt nur Anfragen mit gültigem Bearer-Token durch: USER mit dem
+ * Zugangstoken, SYSTEM mit dem internen Service-Token. Ob dieser Actor-Typ
+ * die konkrete Aktion ausführen DARF (Human-Gate), entscheidet der
+ * StateGuardService bzw. der jeweilige Application-Service.
  *
- * "Single User"-Vereinfachung (kein Login-Flow, kein in Doc 04 nicht
- * spezifizierter `/auth`-Endpoint): der USER-Bearer-Token ist ein
- * statisches, über Render/`.env` konfiguriertes Secret.
+ * Webhooks kommen hier nicht vorbei. Sie haben nur `/webhooks/*`, dort prüft
+ * der WebhookSignatureService die Signatur. Auf allen anderen Routen zählt
+ * ein Signatur-Header nicht als Anmeldung (401).
+ *
+ * "Single User"-Vereinfachung (kein Login-Flow): der USER-Bearer-Token ist
+ * ein statisches, über Coolify oder `.env` konfiguriertes Secret.
  */
 @Injectable()
 export class ActorContextGuard implements CanActivate {
@@ -28,38 +24,30 @@ export class ActorContextGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
     const authHeader: string | undefined = request.headers['authorization'];
-    const webhookSignature: string | undefined = request.headers['x-webhook-signature'];
+    if (!authHeader?.startsWith('Bearer ')) {
+      throw new UnauthorizedException('Missing Authorization header');
+    }
+    const token = authHeader.slice('Bearer '.length);
+    const internalPrefix = 'internal:';
 
-    if (webhookSignature) {
-      // Echte kryptographische Prüfung findet ausschließlich im dedizierten
-      // Webhook-Controller statt (WebhookSignatureService, Doc 03 §12). Für
-      // alle anderen Routen ist die bloße Anwesenheit dieses Headers bereits
-      // anomal genug, um als WEBHOOK-Actor markiert zu werden — legitime
-      // Webhook-Traffic zielt ohnehin ausschließlich auf `/webhooks/*`.
-      request.actor = { type: 'WEBHOOK' } satisfies ActorContext;
+    if (token.startsWith(internalPrefix)) {
+      if (!this.matches(token.slice(internalPrefix.length), 'INTERNAL_SERVICE_TOKEN')) {
+        throw new UnauthorizedException('Invalid internal service token');
+      }
+      request.actor = { type: 'SYSTEM' } satisfies ActorContext;
       return true;
     }
 
-    if (authHeader?.startsWith('Bearer ')) {
-      const token = authHeader.slice('Bearer '.length);
-      const internalPrefix = 'internal:';
-
-      if (token.startsWith(internalPrefix)) {
-        const internalToken = token.slice(internalPrefix.length);
-        if (internalToken === this.config.get<string>('INTERNAL_SERVICE_TOKEN')) {
-          request.actor = { type: 'SYSTEM' } satisfies ActorContext;
-          return true;
-        }
-        throw new UnauthorizedException('Invalid internal service token');
-      }
-
-      if (token === this.config.get<string>('APP_ACCESS_TOKEN')) {
-        request.actor = { type: 'USER', userId: this.config.get<string>('APP_USER_ID') } satisfies ActorContext;
-        return true;
-      }
+    if (!this.matches(token, 'APP_ACCESS_TOKEN')) {
       throw new UnauthorizedException('Invalid bearer token');
     }
+    request.actor = { type: 'USER', userId: this.config.get<string>('APP_USER_ID') } satisfies ActorContext;
+    return true;
+  }
 
-    throw new UnauthorizedException('Missing Authorization or webhook signature header');
+  /** Ein leeres Geheimnis auf dem Server öffnet nichts. */
+  private matches(token: string, key: 'APP_ACCESS_TOKEN' | 'INTERNAL_SERVICE_TOKEN'): boolean {
+    const expected = this.config.get<string>(key);
+    return Boolean(expected) && token === expected;
   }
 }
