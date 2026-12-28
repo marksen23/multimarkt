@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { summarizeExpenses, type ExpenseSummary, type ExpenseView } from '../../domain/sales/expense';
 import { berlinIsoDate } from '../../domain/sales/recent-weeks';
 import {
   adjustSaleMoney,
@@ -20,6 +21,7 @@ import {
   summarizeSales,
 } from '../../domain/sales/sales-report';
 import { inSalesPeriod, parseSalesPeriod, periodRange, SalesPeriod } from '../../domain/sales/sales-period';
+import { ExpenseService } from './expense.service';
 
 export interface SalesOverview {
   period: SalesPeriod;
@@ -30,6 +32,8 @@ export interface SalesOverview {
   channels: ChannelBreakdown[];
   dac7: Dac7PlatformProgress[];
   items: SaleLedgerRow[];
+  /** Ausgaben ohne Artikelbezug im selben Zeitraum. */
+  expenses: ExpenseSummary & { items: ExpenseView[] };
 }
 
 export interface SalesCsvFile {
@@ -66,12 +70,15 @@ interface SoldRow {
  */
 @Injectable()
 export class SalesOverviewService {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(
+    @InjectDataSource() private readonly dataSource: DataSource,
+    private readonly expenses: ExpenseService,
+  ) {}
 
   async overview(userId: string, periodParam?: string, now = new Date()): Promise<SalesOverview> {
     const period = this.period(periodParam);
-    const rows = await this.load(userId);
     const range = periodRange(period, now);
+    const [rows, expenses] = await Promise.all([this.load(userId), this.expenses.list(userId, range)]);
     const selected = rows.filter((row) => inSalesPeriod(row.saleDate, range));
     const year = Number(berlinIsoDate(now).slice(0, 4));
     const summary = summarizeSales(selected);
@@ -84,6 +91,7 @@ export class SalesOverviewService {
       channels: summary.channels,
       dac7: dac7Progress(rows, year),
       items: selected,
+      expenses: { ...summarizeExpenses(expenses, summary.kpis.netProfitEur), items: expenses },
     };
   }
 

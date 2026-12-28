@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+import type { ExpenseService } from './expense.service';
 import { SalesOverviewService } from './sales-overview.service';
 
 const now = new Date('2026-11-27T12:00:00.000Z');
@@ -25,14 +26,17 @@ function sold(overrides: Record<string, unknown> = {}) {
 }
 
 describe('SalesOverviewService', () => {
+  const list = jest.fn(async (): Promise<unknown[]> => []);
+  const expenses = { list } as unknown as ExpenseService;
+
   function serviceWith(rows: unknown[]): SalesOverviewService {
     const query = jest.fn(async () => rows);
-    return new SalesOverviewService({ query } as unknown as DataSource);
+    return new SalesOverviewService({ query } as unknown as DataSource, expenses);
   }
 
   it('rejects an unknown period before reading the database', async () => {
     const query = jest.fn();
-    const service = new SalesOverviewService({ query } as unknown as DataSource);
+    const service = new SalesOverviewService({ query } as unknown as DataSource, expenses);
     await expect(service.overview('user-1', 'quartal', now)).rejects.toBeInstanceOf(
       BadRequestException,
     );
@@ -80,6 +84,15 @@ describe('SalesOverviewService', () => {
     expect(lastYear.dac7).toEqual([
       expect.objectContaining({ channel: 'eBay', year: 2026, salesCount: 1 }),
     ]);
+  });
+
+  it('subtracts the expenses of the same period after the profit of the sales', async () => {
+    const expense = { id: 'expense-1', spentOn: '2026-11-12', amountEur: 6.5, category: 'packaging', note: null };
+    list.mockResolvedValueOnce([expense]);
+    const month = await serviceWith([sold()]).overview('user-1', 'this_month', now);
+    expect(list).toHaveBeenLastCalledWith('user-1', { from: '2026-11-01', to: '2026-11-30' });
+    expect(month.kpis.netProfitEur).toBe(16);
+    expect(month.expenses).toEqual({ totalEur: 6.5, profitAfterExpensesEur: 9.5, items: [expense] });
   });
 
   it('exports the filtered rows as German CSV', async () => {

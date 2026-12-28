@@ -6,6 +6,7 @@ import { ListSkeleton } from '../components/Skeleton';
 import { formatEuro } from '../lib/format';
 import { dac7Line, profitHint, SALES_PERIODS } from '../sales/report';
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
+import { ExpensesSection } from '../components/ExpensesSection';
 import { SaleAdjustments } from '../components/SaleAdjustments';
 import { Button, Card, EmptyState, Icon, Notice, PageHeader, SectionLabel } from '../ui';
 
@@ -77,6 +78,7 @@ export function SalesPage() {
     }
   };
 
+  const reload = () => setRevision((value) => value + 1);
   const hint = overview ? profitHint(overview.kpis) : null;
 
   return (
@@ -166,6 +168,18 @@ export function SalesPage() {
                 hint="von der Erfassung bis zum Verkauf"
               />
             </div>
+            {overview.expenses.items.length > 0 && (
+              <div className="grid grid-cols-2 gap-2 mt-2">
+                <Kpi label="Ausgaben" value={money(overview.expenses.totalEur)} hint="ohne Artikelbezug" />
+                <Kpi
+                  label="Gewinn nach Ausgaben"
+                  value={money(overview.expenses.profitAfterExpensesEur)}
+                  negative={
+                    overview.expenses.profitAfterExpensesEur != null && overview.expenses.profitAfterExpensesEur < 0
+                  }
+                />
+              </div>
+            )}
             {hint && <p className="text-label font-normal text-ink-muted mt-2">{hint}</p>}
             {overview.kpis.proceedsMissingCount > 0 && (
               <p className="text-label font-normal text-ink-muted mt-1">
@@ -175,12 +189,20 @@ export function SalesPage() {
             )}
           </section>
 
+          <ExpensesSection
+            key={overview.period}
+            expenses={overview.expenses}
+            from={overview.from}
+            to={overview.to}
+            onChanged={reload}
+          />
           <ChannelSection channels={overview.channels} />
           <Dac7Section year={overview.year} rows={overview.dac7} />
-          <SalesList items={overview.items} onChanged={() => setRevision((value) => value + 1)} />
+          <SalesList items={overview.items} onChanged={reload} />
           <p className="text-label font-normal text-ink-faint">
             Die CSV nutzt Semikolon und Dezimalkomma und öffnet in Excel. Gebühr und Versand stehen als echt oder
-            geschätzt. Erstattung, Datum und der korrigierte Gewinn haben eigene Spalten.
+            geschätzt. Erstattung, Datum und der korrigierte Gewinn haben eigene Spalten. Die Ausgaben stehen nicht in
+            der CSV, sondern in der Datei unter Sicherung.
           </p>
         </>
       )}

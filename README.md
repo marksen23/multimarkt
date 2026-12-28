@@ -78,7 +78,7 @@ Der kostenlose Render-Postgres-Plan läuft 30 Tage und verlängert sich nicht. D
 
 ### Sicherung
 
-Unter **Sicherung** (`/sicherung`) liegt die lesbare Abschrift: Artikel, Einkäufe, Verkäufe, die Fotoliste und die Zahlen des Monats. Dieselbe Datei kommt über `GET /api/export/download`. Das ist kein Wiederherstellen der Datenbank.
+Unter **Sicherung** (`/sicherung`) liegt die lesbare Abschrift: Artikel, Einkäufe, Verkäufe, Ausgaben, die Fotoliste und die Zahlen des Monats. Dieselbe Datei kommt über `GET /api/export/download`. Das ist kein Wiederherstellen der Datenbank.
 
 Die Nacht-Sicherung ist etwas anderes. Sie schreibt einen Postgres-Dump (pg_dump, Format custom, Client 16) und die Fotos. Ohne `S3_BUCKET` kommen die Fotodateien mit in das Archiv. Mit `S3_BUCKET` steht im Archiv nur die Liste der Schlüssel, die Bytes bleiben im Foto-Bucket. Auf der Seite **Einrichtung** siehst du Zeit, Größe, Ziel und Status, und du kannst **Jetzt sichern** tippen. Ein Fehler bleibt in der Zeile stehen. Die App stürzt davon nicht ab.
 
@@ -131,6 +131,10 @@ Keine dieser Variablen ist Pflicht. Ein leerer oder ungültiger Wert lässt den 
 | `STATUS_BACKUP_MAX_AGE_HOURS` | `26` | Ab diesem Alter ist eine tägliche Sicherung überfällig |
 | `STATUS_EBAY_REFRESH_WARN_DAYS` | `14` | Refresh-Token läuft bald ab |
 | `STATUS_JOB_GRACE_RATIO` | `0.25` | Zuschlag auf das Intervall eines wiederkehrenden Jobs |
+
+### Ausgaben
+
+Unter **Verkäufe** trägst du Ausgaben ein, die zu keinem einzelnen Artikel gehören, zum Beispiel Kartons oder Fahrten. Für den gewählten Zeitraum steht dort die Summe und der Gewinn nach Ausgaben. Einkauf, Gebühren und Versand eines Artikels stehen schon beim Verkauf und gehören nicht noch einmal hierher. Fehlt bei allen Verkäufen des Zeitraums der Einkaufspreis, bleibt auch der Gewinn nach Ausgaben leer. Die Ausgaben stehen in der lesbaren Sicherung, nicht in der Verkaufs-CSV. Das ersetzt keine Steuerberatung.
 
 ### Suchaufträge im Ankauf
 

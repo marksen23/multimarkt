@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { ItemEntity } from '../../infrastructure/database/entities';
+import { ExpenseEntity, ItemEntity } from '../../infrastructure/database/entities';
 import { BackupExportService } from './backup-export.service';
 
 const now = new Date('2026-10-06T12:00:00+02:00');
@@ -64,7 +64,7 @@ describe('BackupExportService', () => {
     expect(summary.onlineCount).toBe(0);
   });
 
-  it('writes articles, purchases, sales and the photo list into one file', async () => {
+  it('writes articles, purchases, sales, expenses and the photo list into one file', async () => {
     const item = {
       id: 'item-1',
       title: 'Jacke',
@@ -96,7 +96,8 @@ describe('BackupExportService', () => {
       saleNetProfitEur: 12,
       soldAt: new Date('2026-10-04T10:00:00.000Z'),
     } as ItemEntity;
-    const find = jest.fn(async () => [item]);
+    const expense = { id: 'expense-1', spentOn: '2026-10-02', amountEur: 12.5, category: 'travel', note: null };
+    const find = jest.fn(async (entity: unknown) => (entity === ExpenseEntity ? [expense] : [item]));
     const query = jest.fn(async () => [
       {
         id: 'photo-1',
@@ -114,6 +115,7 @@ describe('BackupExportService', () => {
       articles: unknown[];
       purchases: Array<{ itemId: string }>;
       sales: Array<{ saleNetProfitEur: number }>;
+      expenses: Array<{ category: string }>;
       photos: Array<{ storageKey: string }>;
     };
 
@@ -125,6 +127,8 @@ describe('BackupExportService', () => {
     expect(body.articles).toHaveLength(1);
     expect(body.purchases.map((row) => row.itemId)).toEqual(['item-1']);
     expect(body.sales[0].saleNetProfitEur).toBe(12);
+    expect(find).toHaveBeenCalledWith(ExpenseEntity, expect.objectContaining({ where: { userId: 'user-1' } }));
+    expect(body.expenses).toEqual([{ ...expense, category: 'Fahrtkosten' }]);
     expect(body.photos[0].storageKey).toBe('jacke.jpg');
   });
 });

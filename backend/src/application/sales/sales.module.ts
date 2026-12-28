@@ -1,13 +1,16 @@
 import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ExpenseEntity } from '../../infrastructure/database/entities';
 import { StateGuardModule } from '../state-guard/state-guard.module';
+import { ExpenseService } from './expense.service';
 import { HandoverService } from './handover.service';
 import { SaleCloseoutService } from './sale-closeout.service';
 import { SaleRefundService } from './sale-refund.service';
 import { SalesOverviewService } from './sales-overview.service';
 
 @Module({
-  imports: [StateGuardModule],
-  providers: [SaleCloseoutService, SaleRefundService, SalesOverviewService, HandoverService],
-  exports: [SaleCloseoutService, SaleRefundService, SalesOverviewService, HandoverService],
+  imports: [StateGuardModule, TypeOrmModule.forFeature([ExpenseEntity])],
+  providers: [SaleCloseoutService, SaleRefundService, SalesOverviewService, HandoverService, ExpenseService],
+  exports: [SaleCloseoutService, SaleRefundService, SalesOverviewService, HandoverService, ExpenseService],
 })
 export class SalesModule {}
