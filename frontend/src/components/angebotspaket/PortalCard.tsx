@@ -41,6 +41,9 @@ export function PortalCard({
   listingUrl,
   zipBusy,
   onDownloadPhotos,
+  shareBusy,
+  shareReady,
+  onSharePhotos,
   onPublishEbay,
   onRetry,
   onTitleChange,
@@ -58,6 +61,11 @@ export function PortalCard({
   listingUrl: string | null;
   zipBusy: boolean;
   onDownloadPhotos: () => void;
+  shareBusy: boolean;
+  /** Fotos sind geladen, der Browser wartet auf einen zweiten Tipp. */
+  shareReady: boolean;
+  /** `null`: Dieses Gerät hat kein Teilen-Menü für Fotos. */
+  onSharePhotos: (() => void) | null;
   onPublishEbay: () => void;
   onRetry: () => void;
   onTitleChange: (v: string) => void;
@@ -169,6 +177,13 @@ export function PortalCard({
             >
               <input readOnly value={facts.kleinanzeigenCategory.path} className={inputClass} />
             </Field>
+          )}
+
+          {/* Über die eBay-Schnittstelle gehen die Fotos von selbst mit. */}
+          {onSharePhotos && !loading && !(rec.marketplace === 'EBAY' && ebaySell?.ready) && (
+            <Button block variant="secondary" icon="share" loading={shareBusy} onClick={onSharePhotos}>
+              {shareReady ? 'Fotos geladen, jetzt teilen' : 'Fotos teilen'}
+            </Button>
           )}
 
           {rec.marketplace === 'KLEINANZEIGEN' && !loading && (
