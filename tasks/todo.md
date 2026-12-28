@@ -1,3 +1,14 @@
+# Mehrere Artikel auf einmal ändern
+
+Status: **PR offen** auf Branch `claude/sammelaktionen`
+
+- [x] Auswahl im Bestand, auch alle sichtbaren auf einmal. Was ein Filter ausblendet, wird nicht mitgeändert.
+- [x] Lagerort gemeinsam setzen oder entfernen.
+- [x] Preis um einen Prozentsatz senken, mit Vorschau und nie unter den Mindestpreis.
+- [ ] Senkung an einem echten eBay-Angebot prüfen. Wartet auf den Test mit dem echten eBay-Konto.
+
+---
+
 # Ausgaben
 
 Status: Ausgaben **gemergt** (#66), Belege **gemergt** (#67)

@@ -20,7 +20,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, In } from 'typeorm';
 import type { Response } from 'express';
 import { memoryStorage } from 'multer';
 import { CurrentActor } from '../auth/actor.decorator';
@@ -36,6 +36,7 @@ import {
   ReanalyzeItemDto,
   SaveChannelPackageDto,
   STORAGE_LOCATION_MAX,
+  BulkStorageLocationDto,
   UpdateStorageLocationDto,
   UpdateTitleDto,
 } from '../dto/items.dto';
@@ -813,6 +814,19 @@ export class ItemsController {
     item.logisticsCaptured = true;
     this.listingTemplates.markLogisticsManual(item);
     return this.dataSource.manager.save(item);
+  }
+
+  @Patch('storage-location')
+  async updateStorageLocations(
+    @CurrentActor() actor: ActorContext,
+    @Body() dto: BulkStorageLocationDto,
+  ): Promise<{ updated: number }> {
+    const { affected } = await this.dataSource.manager.update(
+      ItemEntity,
+      { id: In(dto.itemIds), userId: actor.userId! },
+      { storageLocation: blankToNull(dto.storageLocation) },
+    );
+    return { updated: affected ?? 0 };
   }
 
   @Patch(':id/storage-location')

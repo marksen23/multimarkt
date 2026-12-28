@@ -1,9 +1,14 @@
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import {
+  decideManualDrop,
   decideMarkdown,
+  formatEuroDe,
   formatPricePaste,
+  manualSkipMessage,
+  MarkdownDecision,
   MarkdownItemState,
   MarkdownRunOptions,
+  marketplaceLabel,
 } from '../../domain/pricing/markdown-plan';
 
 export interface MarkdownStore {
@@ -58,8 +63,50 @@ export async function runMarkdownItem(
   const state = await store.loadLocked(itemId);
   if (!state) return;
   const decision = decideMarkdown(state, options);
-  if (decision.type !== 'drop') return;
+  if (decision.type === 'drop') await applyDrop(store, ebay, state, decision, options.now);
+}
 
+export interface ManualDropResult {
+  status: 'lowered' | 'task' | 'skipped' | 'failed';
+  message: string;
+}
+
+/**
+ * Eine Senkung, die der Verkäufer selbst auslöst. `seenPrice` ist der Preis
+ * aus seiner Vorschau. Weicht er ab, passiert nichts: So senkt ein zweiter
+ * Versuch nach einem Verbindungsabbruch nicht noch einmal.
+ */
+export async function runManualDrop(
+  store: MarkdownStore,
+  ebay: EbayPricePort,
+  request: { itemId: string; userId: string; percent: number; seenPrice: number },
+  options: { now: Date; ebayApiConfigured: boolean },
+): Promise<ManualDropResult | null> {
+  const state = await store.loadLocked(request.itemId);
+  if (!state || state.userId !== request.userId) return null;
+  const decision = decideManualDrop(state, request.percent, options);
+  if (decision.type === 'skip') return { status: 'skipped', message: manualSkipMessage(decision.reason) };
+  if (Math.abs(decision.previousPrice - request.seenPrice) > 0.001) {
+    return {
+      status: 'skipped',
+      message: `Der Preis steht inzwischen auf ${formatEuroDe(decision.previousPrice)}. Nichts geändert.`,
+    };
+  }
+  const failure = await applyDrop(store, ebay, state, decision, options.now);
+  if (failure) return { status: 'failed', message: failure };
+  if (decision.manual.length === 0) return { status: 'lowered', message: `Auf ${formatEuroDe(decision.nextPrice)} gesenkt.` };
+  const portals = decision.manual.map((task) => marketplaceLabel(task.marketplaceId)).join(' und ');
+  return { status: 'task', message: `Auf ${portals} selbst auf ${formatEuroDe(decision.nextPrice)} senken.` };
+}
+
+/** Liefert die Fehlermeldung, wenn eBay die Änderung nicht angenommen hat. */
+async function applyDrop(
+  store: MarkdownStore,
+  ebay: EbayPricePort,
+  state: MarkdownItemState,
+  decision: Extract<MarkdownDecision, { type: 'drop' }>,
+  now: Date,
+): Promise<string | null> {
   const failures: string[] = [];
   let remoteUpdates = 0;
   for (const offer of decision.ebay) {
@@ -78,7 +125,7 @@ export async function runMarkdownItem(
         ? 'Ein eBay-Angebot wurde schon geändert. Der Preis in der App bleibt, bis die Änderung überall durch ist.'
         : 'Der Preis bleibt.';
     await store.touchPlan(state.itemId, state.userId, {
-      lastAttemptAt: options.now,
+      lastAttemptAt: now,
       lastError: `${failures[0]} ${extra}`,
     });
     await store.saveTask({
@@ -93,7 +140,7 @@ export async function runMarkdownItem(
       detail: extra,
       copyText: formatPricePaste(decision.nextPrice),
     });
-    return;
+    return `${failures[0]} ${extra}`;
   }
 
   if (decision.ebay.length > 0 && state.listingId) {
@@ -106,15 +153,15 @@ export async function runMarkdownItem(
       listingId: state.listingId,
       previousPrice: decision.previousPrice,
       newPrice: decision.nextPrice,
-      source: 'AUTOMATIC',
+      source: decision.source,
       marketplaceId: 'EBAY',
       note: decision.note,
     });
-    await store.dismissOpenErrors(state.itemId, options.now);
+    await store.dismissOpenErrors(state.itemId, now);
   }
 
   if (decision.manual.length > 0) {
-    await store.supersedeOpenManual(state.itemId, options.now);
+    await store.supersedeOpenManual(state.itemId, now);
     for (const task of decision.manual) {
       await store.saveTask({
         itemId: state.itemId,
@@ -132,10 +179,11 @@ export async function runMarkdownItem(
   }
 
   await store.touchPlan(state.itemId, state.userId, {
-    lastAppliedAt: options.now,
-    lastAttemptAt: options.now,
+    lastAppliedAt: now,
+    lastAttemptAt: now,
     lastError: null,
   });
+  return null;
 }
 
 export function germanEbayFailure(error: unknown): string {

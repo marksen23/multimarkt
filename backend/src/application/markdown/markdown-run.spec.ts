@@ -1,6 +1,6 @@
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import { MarkdownItemState, priceDropMessage } from '../../domain/pricing/markdown-plan';
-import { EbayPricePort, MarkdownStore, runMarkdownItem } from './markdown-run';
+import { EbayPricePort, MarkdownStore, runManualDrop, runMarkdownItem } from './markdown-run';
 
 const now = new Date('2026-10-09T10:00:00.000Z');
 const onlineSince = new Date('2026-10-01T10:00:00.000Z');
@@ -156,5 +156,76 @@ describe('runMarkdownItem', () => {
         copyText: '36,00',
       }),
     ]);
+  });
+});
+
+describe('runManualDrop', () => {
+  const ebayOnline = {
+    id: 'ebay-1',
+    marketplaceId: 'EBAY',
+    status: 'ONLINE',
+    externalPlatformId: '334455667788',
+    publishMeta: { sku: 'sku-1', offerId: 'offer-9' },
+    onlineSince,
+  };
+  const stopped = {
+    status: 'STOPPED' as const,
+    percent: null,
+    intervalDays: null,
+    floorPrice: 38,
+    lastAppliedAt: now,
+    lastAttemptAt: now,
+    lastError: null,
+  };
+  const request = { itemId: 'item-1', userId: 'user-1', percent: 20, seenPrice: 40 };
+  const ebayPort = () => ({ update: jest.fn(async () => undefined) });
+
+  it('lowers eBay at once, even when the plan is stopped, but never below the floor', async () => {
+    const store = new MemoryStore(state({ projections: [ebayOnline], override: stopped }));
+    const ebay = ebayPort();
+    const result = await runManualDrop(store, ebay, request, options);
+    expect(result).toEqual({ status: 'lowered', message: 'Auf 38,00 € gesenkt.' });
+    expect(ebay.update).toHaveBeenCalledWith({ sku: 'sku-1', offerId: 'offer-9', priceEur: 38 });
+    expect(store.price).toBe(38);
+    expect(store.history).toEqual([expect.objectContaining({ source: 'MANUAL_CONFIRM', newPrice: 38 })]);
+  });
+
+  it('creates a task where no API exists', async () => {
+    const store = new MemoryStore(state());
+    const result = await runManualDrop(store, ebayPort(), request, options);
+    expect(result).toEqual({ status: 'task', message: 'Auf Kleinanzeigen selbst auf 32,00 € senken.' });
+    expect(store.price).toBe(40);
+    expect(store.tasks).toHaveLength(1);
+  });
+
+  it('does not lower twice when the price moved since the preview', async () => {
+    const store = new MemoryStore(state({ projections: [ebayOnline], currentPrice: 36 }));
+    const ebay = ebayPort();
+    const result = await runManualDrop(store, ebay, request, options);
+    expect(result?.status).toBe('skipped');
+    expect(ebay.update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [{ itemStatus: 'SOLD' }, /Nicht online/],
+    [{ projections: [] }, /Nicht online/],
+    [{ suggestionFloor: null }, /Mindestpreis fehlt/],
+    [{ suggestionFloor: 40 }, /Mindestpreis ist erreicht/],
+  ])('says why nothing happens: %j', async (partial, message) => {
+    const store = new MemoryStore(state(partial));
+    const result = await runManualDrop(store, ebayPort(), request, options);
+    expect(result).toEqual({ status: 'skipped', message: expect.stringMatching(message) });
+    expect(store.tasks).toEqual([]);
+  });
+
+  it('reports a rejected eBay change and hides foreign articles', async () => {
+    const store = new MemoryStore(state({ projections: [ebayOnline] }));
+    const ebay = { update: jest.fn().mockRejectedValue(new EbaySellException('Abgelehnt.')) };
+    expect(await runManualDrop(store, ebay, request, options)).toEqual({
+      status: 'failed',
+      message: 'Abgelehnt. Der Preis bleibt.',
+    });
+    expect(store.price).toBe(40);
+    expect(await runManualDrop(store, ebay, { ...request, userId: 'user-2' }, options)).toBeNull();
   });
 });

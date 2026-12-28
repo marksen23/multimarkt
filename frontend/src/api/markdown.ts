@@ -91,12 +91,33 @@ export interface ItemMarkdownInput {
   floorPrice: number | null;
 }
 
+export interface PriceDropPreview {
+  itemId: string;
+  title: string | null;
+  currentPrice: number | null;
+  /** Null, wenn die Senkung nichts tut. Dann steht der Grund in `reason`. */
+  nextPrice: number | null;
+  reachedFloor: boolean;
+  /** Portale, auf denen du den Preis selbst änderst. */
+  manualPortals: string[];
+  reason: string | null;
+}
+
+export interface PriceDropResult {
+  status: 'lowered' | 'task' | 'skipped' | 'failed';
+  message: string;
+}
+
 export const markdownApi = {
   settings: () => api.get<MarkdownSettings>('/account/markdown-settings'),
   saveSettings: (body: MarkdownSettings) => api.patch<MarkdownSettings>('/account/markdown-settings', body),
   forItem: (itemId: string) => api.get<ItemMarkdown>(`/items/${itemId}/markdown`),
   savePlan: (itemId: string, body: ItemMarkdownInput) =>
     api.patch<ItemMarkdown>(`/items/${itemId}/markdown`, body),
+  previewDrop: (itemIds: string[], percent: number) =>
+    api.post<PriceDropPreview[]>('/markdown/price-drop/preview', { itemIds, percent }),
+  dropNow: (itemId: string, percent: number, seenPrice: number) =>
+    api.post<PriceDropResult>(`/items/${itemId}/markdown/price-drop`, { percent, seenPrice }),
   attention: () => api.get<AttentionCard[]>('/markdown/attention'),
   tasks: () => api.get<MarkdownTask[]>('/markdown/tasks'),
   confirmTask: (id: string) => api.post<TaskActionResult>(`/markdown/tasks/${id}/confirm`),

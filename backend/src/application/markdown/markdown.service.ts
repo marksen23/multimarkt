@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -6,12 +6,15 @@ import { ebaySellGaps } from '../../domain/listing/ebay-sell-readiness';
 import { EbaySetupService } from '../ebay/ebay-setup.service';
 import {
   AttentionCard,
+  decideManualDrop,
   DEFAULT_MARKDOWN_RETRY_MS,
+  manualSkipMessage,
+  marketplaceLabel,
 } from '../../domain/pricing/markdown-plan';
 import { ItemEntity } from '../../infrastructure/database/entities';
 import { PriceRecommendationService } from '../pricing/price-recommendation.service';
 import { EbayOfferPriceUpdater } from './ebay-offer-price';
-import { runMarkdownItem } from './markdown-run';
+import { type ManualDropResult, runManualDrop, runMarkdownItem } from './markdown-run';
 import {
   ItemMarkdownInput,
   ItemMarkdownView,
@@ -26,6 +29,18 @@ import {
  * Der Takt kommt aus BullMQ. Dieser Service ändert keinen Preis,
  * wenn der Artikel nicht mehr LISTED ist.
  */
+export interface ManualDropPreview {
+  itemId: string;
+  title: string | null;
+  currentPrice: number | null;
+  /** Null, wenn die Senkung nichts tut. Dann steht der Grund in `reason`. */
+  nextPrice: number | null;
+  reachedFloor: boolean;
+  /** Portale, auf denen der Verkäufer den Preis selbst ändert. */
+  manualPortals: string[];
+  reason: string | null;
+}
+
 @Injectable()
 export class MarkdownService {
   private readonly logger = new Logger(MarkdownService.name);
@@ -71,6 +86,39 @@ export class MarkdownService {
     return this.store().dismiss(userId, taskId, now);
   }
 
+  /** Was eine Senkung um `percent` bei jedem Artikel täte. Ändert nichts. */
+  async previewDrop(userId: string, itemIds: string[], percent: number, now = new Date()): Promise<ManualDropPreview[]> {
+    const options = { now, ebayApiConfigured: await this.ebayApiConfigured() };
+    const store = this.store();
+    const previews: ManualDropPreview[] = [];
+    for (const itemId of itemIds) {
+      const state = await store.read(itemId);
+      if (!state || state.userId !== userId) continue;
+      const decision = decideManualDrop(state, percent, options);
+      const drop = decision.type === 'drop' ? decision : null;
+      previews.push({
+        itemId,
+        title: state.title,
+        currentPrice: state.currentPrice,
+        nextPrice: drop?.nextPrice ?? null,
+        reachedFloor: drop?.reachedFloor ?? false,
+        manualPortals: drop?.manual.map((task) => marketplaceLabel(task.marketplaceId)) ?? [],
+        reason: decision.type === 'skip' ? manualSkipMessage(decision.reason) : null,
+      });
+    }
+    return previews;
+  }
+
+  /** Senkt einen Artikel sofort. `seenPrice` ist der Preis aus der Vorschau. */
+  async dropNow(userId: string, itemId: string, percent: number, seenPrice: number): Promise<ManualDropResult> {
+    const options = { now: new Date(), ebayApiConfigured: await this.ebayApiConfigured() };
+    const result = await this.dataSource.transaction((manager) =>
+      runManualDrop(this.store(manager), this.ebay, { itemId, userId, percent, seenPrice }, options),
+    );
+    if (!result) throw new NotFoundException('Artikel nicht gefunden.');
+    return result;
+  }
+
   async runDue(now = new Date()): Promise<void> {
     const items = await this.dataSource.manager.find(ItemEntity, {
       where: { status: 'LISTED' },
@@ -89,11 +137,15 @@ export class MarkdownService {
     const options = {
       now,
       retryMs: this.retryMs(),
-      ebayApiConfigured: ebaySellGaps(await this.ebaySetup.resolve()).length === 0,
+      ebayApiConfigured: await this.ebayApiConfigured(),
     };
     await this.dataSource.transaction((manager) =>
       runMarkdownItem(this.store(manager), this.ebay, itemId, options),
     );
+  }
+
+  private async ebayApiConfigured(): Promise<boolean> {
+    return ebaySellGaps(await this.ebaySetup.resolve()).length === 0;
   }
 
   private store(manager = this.dataSource.manager): TypeOrmMarkdownStore {

@@ -138,6 +138,10 @@ Unter **Verkäufe** trägst du Ausgaben ein, die zu keinem einzelnen Artikel geh
 
 An eine Ausgabe und an den Einkauf eines Artikels passen je bis zu 10 Belege als PDF oder Foto, höchstens 15 MB je Datei. Belege enthalten oft Namen und Adressen. Sie liegen deshalb in der Datenbank (Tabelle `receipts`) und nicht im Foto-Speicher, sind nur mit Anmeldung lesbar und stecken im Datenbank-Dump der Nacht-Sicherung. Fotos verkleinert der Server auf höchstens 2000 Pixel und entfernt Metadaten wie den Aufnahmeort. Wer eine Ausgabe löscht, löscht auch ihre Belege.
 
+### Mehrere Artikel auf einmal ändern
+
+Im **Bestand** wählst du über **Auswählen** bis zu 200 Artikel aus und setzt gemeinsam den Lagerort oder senkst den Preis um einen Prozentsatz. Vor dem Senken zeigt eine Vorschau den neuen Preis je Artikel. Es gelten dieselben Regeln wie bei der automatischen Senkung: nie unter den Mindestpreis, ohne Mindestpreis gar nicht, und nur für Artikel, die online sind. Verbundene eBay-Angebote ändert die App selbst, für andere Portale legt sie eine Aufgabe auf **Heute** an. Pause und Stopp der automatischen Senkung halten diese Aktion nicht auf. Die nächste automatische Senkung zählt ab dann neu.
+
 ### Suchaufträge im Ankauf
 
 Unter **Ankauf** legst du bis zu 20 Suchaufträge mit Höchstpreis an. Der Server fragt eBay alle 30 Minuten je Auftrag einmal, also höchstens 960-mal am Tag. eBay erlaubt für die Browse API standardmäßig 5.000 Abfragen am Tag, die Preisrecherche nutzt denselben Topf. Gesucht wird nach Sofort-Kaufen-Angeboten in Deutschland, ohne Auktionen und ohne „defekt“. Nennt eBay einen festen Versandpreis, zählt er zum Höchstpreis. Was der erste Lauf findet, steht nur in der Liste. Spätere neue Treffer kommen zusätzlich als Mitteilung. Nötig sind `EBAY_CLIENT_ID` und `EBAY_CLIENT_SECRET`.
