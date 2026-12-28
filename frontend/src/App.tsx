@@ -18,6 +18,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { SalesPage } from './pages/SalesPage';
 import { SicherungPage } from './pages/SicherungPage';
 import { EinrichtungPage } from './pages/EinrichtungPage';
+import { MitteilungenPage } from './pages/MitteilungenPage';
 import { VorlagenPage } from './pages/VorlagenPage';
 import { WiedervorlagePage } from './pages/WiedervorlagePage';
 
@@ -42,6 +43,7 @@ function App() {
               <Route path="/bundles/:id" element={<BundleDetailPage />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/einrichtung" element={<EinrichtungPage />} />
+              <Route path="/mitteilungen" element={<MitteilungenPage />} />
               <Route path="/vorlagen" element={<VorlagenPage />} />
               <Route path="/wiedervorlage" element={<WiedervorlagePage />} />
               <Route path="*" element={<NotFoundPage />} />

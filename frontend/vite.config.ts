@@ -30,7 +30,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Zeigt Mitteilungen an und öffnet beim Tippen die passende Seite.
+        importScripts: ['push-handler.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globIgnores: ['push-handler.js'],
         // API-Aufrufe niemals aus dem Service-Worker-Cache beantworten —
         // ProductTruth muss immer frisch vom Backend kommen. /healthz und
         // /ready ebenfalls ausschließen (September 2026, echter Deploy-Bug:

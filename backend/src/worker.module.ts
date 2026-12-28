@@ -9,6 +9,7 @@ import { ProductAnalysisWorkerModule } from './application/product-analysis/prod
 import { BackupWorkerModule } from './application/backup/backup-worker.module';
 import { EbayOrderSyncWorkerModule } from './application/ebay-orders/ebay-order-sync-worker.module';
 import { EbayOfferSyncWorkerModule } from './application/ebay-offers/ebay-offer-sync-worker.module';
+import { PushWorkerModule } from './application/push/push-worker.module';
 
 /**
  * Root-Modul für den Render "Background Worker" Service (BullMQ-Consumer).
@@ -29,6 +30,7 @@ import { EbayOfferSyncWorkerModule } from './application/ebay-offers/ebay-offer-
     BackupWorkerModule,
     EbayOrderSyncWorkerModule,
     EbayOfferSyncWorkerModule,
+    PushWorkerModule,
   ],
 })
 export class WorkerModule {}

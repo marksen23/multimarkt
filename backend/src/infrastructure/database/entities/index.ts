@@ -23,3 +23,5 @@ export * from './item-photo.entity';
 export * from './backup-run.entity';
 export * from './job-run.entity';
 export * from './listing-template.entity';
+export * from './push-subscription.entity';
+export * from './push-notice.entity';
