@@ -2,9 +2,18 @@ import { BadRequestException, Injectable, Logger, NotFoundException } from '@nes
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
-import { ALERT_PREFIX, SALE_PREFIX, alertNotices, saleNotice, type PushMessage } from '../../domain/push/notices';
+import {
+  ALERT_PREFIX,
+  OFFER_PREFIX,
+  SALE_PREFIX,
+  alertNotices,
+  offerNotices,
+  saleNotice,
+  type PushMessage,
+} from '../../domain/push/notices';
 import { arePushKeys, isPushServiceEndpoint } from '../../domain/push/push-endpoint';
 import {
+  AnkaufWatchOfferEntity,
   DetectedEbaySaleEntity,
   PushNoticeEntity,
   PushSubscriptionEntity,
@@ -30,6 +39,7 @@ export class PushService {
     @InjectRepository(PushSubscriptionEntity) private readonly subscriptions: Repository<PushSubscriptionEntity>,
     @InjectRepository(PushNoticeEntity) private readonly notices: Repository<PushNoticeEntity>,
     @InjectRepository(DetectedEbaySaleEntity) private readonly sales: Repository<DetectedEbaySaleEntity>,
+    @InjectRepository(AnkaufWatchOfferEntity) private readonly offers: Repository<AnkaufWatchOfferEntity>,
   ) {}
 
   publicKey(): string {
@@ -57,7 +67,7 @@ export class PushService {
   }
 
   /**
-   * Ein Durchgang: neue Verkäufe und offene Störungen melden, jede einmal.
+   * Ein Durchgang: neue Verkäufe, offene Störungen und neue Angebote melden, jede einmal.
    * Eine Störung darf erneut klingeln, wenn sie zwischendurch weg war.
    */
   async notifyDue(): Promise<number> {
@@ -66,7 +76,12 @@ export class PushService {
     let targets = await this.subscriptions.find({ where: { userId }, order: { createdAt: 'ASC' } });
     if (targets.length === 0) return 0;
 
-    const due = [saleNotice(await this.newSales(userId, targets[0].createdAt)), ...(await this.newAlerts(userId))];
+    const since = targets[0].createdAt;
+    const due = [
+      saleNotice(await this.newSales(userId, since)),
+      ...(await this.newAlerts(userId)),
+      ...offerNotices(await this.newOffers(userId, since)),
+    ];
     let sent = 0;
     for (const notice of due) {
       if (!notice) continue;
@@ -74,13 +89,42 @@ export class PushService {
       targets = targets.filter((_, index) => results[index] !== 'gone');
       // Hat kein Gerät sie angenommen, versucht es der nächste Durchgang wieder.
       if (!results.includes('delivered')) continue;
-      await this.notices.upsert(
-        notice.keys.map((noticeKey) => ({ userId, noticeKey })),
-        ['userId', 'noticeKey'],
-      );
+      await this.markSent(userId, notice.keys);
       sent += 1;
     }
     return sent;
+  }
+
+  private async markSent(userId: string, keys: string[]): Promise<void> {
+    const offerIds = keys.filter((key) => key.startsWith(OFFER_PREFIX)).map((key) => key.slice(OFFER_PREFIX.length));
+    if (offerIds.length > 0) {
+      await this.offers.update({ id: In(offerIds) }, { announcedAt: new Date() });
+      return;
+    }
+    await this.notices.upsert(
+      keys.map((noticeKey) => ({ userId, noticeKey })),
+      ['userId', 'noticeKey'],
+    );
+  }
+
+  /** Neue Treffer der Suchaufträge, solange der letzte Lauf sie noch gesehen hat. */
+  private async newOffers(userId: string, since: Date) {
+    const rows = await this.offers
+      .createQueryBuilder('offer')
+      .innerJoinAndSelect('offer.watch', 'watch')
+      .where('watch.userId = :userId', { userId })
+      .andWhere('offer.announcedAt IS NULL')
+      .andWhere('offer.createdAt >= :since', { since })
+      .andWhere('offer.lastSeenAt = watch.lastCheckedAt')
+      .orderBy('offer.priceEur', 'ASC')
+      .getMany();
+    return rows.map((row) => ({
+      id: row.id,
+      watchId: row.watchId,
+      keywords: row.watch.keywords,
+      title: row.title,
+      priceEur: row.priceEur,
+    }));
   }
 
   /** Verkäufe von vor dem Einschalten bleiben still. */

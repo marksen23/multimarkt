@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import {
+  AnkaufWatchOfferEntity,
   DetectedEbaySaleEntity,
   PushNoticeEntity,
   PushSubscriptionEntity,
@@ -14,7 +15,7 @@ import { PushService } from './push.service';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([PushSubscriptionEntity, PushNoticeEntity, DetectedEbaySaleEntity]),
+    TypeOrmModule.forFeature([PushSubscriptionEntity, PushNoticeEntity, DetectedEbaySaleEntity, AnkaufWatchOfferEntity]),
     BullModule.registerQueue({ name: PUSH_NOTICE_QUEUE }),
     OpsStatusModule,
   ],

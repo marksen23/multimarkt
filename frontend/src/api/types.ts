@@ -667,6 +667,26 @@ export interface AnkaufSearchSummary {
   searchedAt: string;
 }
 
+export interface AnkaufWatch {
+  id: string;
+  keywords: string;
+  minPriceEur: number | null;
+  maxPriceEur: number;
+  lastCheckedAt: string | null;
+  lastError: string | null;
+  offerCount: number;
+}
+
+export interface AnkaufWatchOffer {
+  id: string;
+  title: string;
+  priceEur: number;
+  shippingKnown: boolean;
+  url: string | null;
+  condition: string | null;
+  foundAt: string;
+}
+
 export interface ApiError {
   error_code: string;
   message: string;

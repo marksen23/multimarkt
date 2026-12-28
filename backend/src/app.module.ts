@@ -14,6 +14,7 @@ import { MarkdownWorkerModule } from './application/markdown/markdown-worker.mod
 import { BackupWorkerModule } from './application/backup/backup-worker.module';
 import { EbayOrderSyncWorkerModule } from './application/ebay-orders/ebay-order-sync-worker.module';
 import { EbayOfferSyncWorkerModule } from './application/ebay-offers/ebay-offer-sync-worker.module';
+import { AnkaufWatchWorkerModule } from './application/ankauf/ankauf-watch-worker.module';
 import { PushWorkerModule } from './application/push/push-worker.module';
 import { PhotoEnhancementWorkerModule } from './application/photo-enhancement/photo-enhancement-worker.module';
 import { ProductAnalysisWorkerModule } from './application/product-analysis/product-analysis-worker.module';
@@ -51,6 +52,7 @@ import { HealthModule } from './health/health.module';
     EbayOrderSyncWorkerModule,
     EbayOfferSyncWorkerModule,
     PushWorkerModule,
+    AnkaufWatchWorkerModule,
     ApiModule,
   ],
   controllers: [AppController],

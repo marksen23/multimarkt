@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -11,6 +12,8 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { AnkaufProfileService } from '../../application/ankauf/ankauf-profile.service';
+import { AnkaufWatchService } from '../../application/ankauf/ankauf-watch.service';
+import type { AnkaufWatchOfferView, AnkaufWatchView } from '../../domain/ankauf/watch';
 import type {
   AnkaufResearchResult,
   AnkaufSearchProfile,
@@ -19,7 +22,7 @@ import type {
 import type { ActorContext } from '../../domain/actor-context';
 import { CurrentActor } from '../auth/actor.decorator';
 import { ActorContextGuard } from '../auth/actor-context.guard';
-import { AnkaufSearchRequestDto, UpdateAnkaufProfileDto } from '../dto/ankauf.dto';
+import { AnkaufSearchRequestDto, CreateAnkaufWatchDto, UpdateAnkaufProfileDto } from '../dto/ankauf.dto';
 import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.interceptor';
 
 /** Feature-Plan 2.6 — Ankaufsuche an PLZ und Umkreis des Nutzers. */
@@ -27,7 +30,10 @@ import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.i
 @UseGuards(ActorContextGuard)
 @UseInterceptors(ResponseEnvelopeInterceptor)
 export class AnkaufController {
-  constructor(private readonly profile: AnkaufProfileService) {}
+  constructor(
+    private readonly profile: AnkaufProfileService,
+    private readonly watches: AnkaufWatchService,
+  ) {}
 
   @Get('profile')
   getProfile(@CurrentActor() actor: ActorContext): Promise<AnkaufSearchProfile> {
@@ -62,5 +68,29 @@ export class AnkaufController {
     @CurrentActor() actor: ActorContext,
   ): Promise<AnkaufResearchResult> {
     return this.profile.search(actor.userId!, body.keywords ?? '');
+  }
+
+  @Get('watches')
+  listWatches(@CurrentActor() actor: ActorContext): Promise<AnkaufWatchView[]> {
+    return this.watches.list(actor.userId!);
+  }
+
+  @Post('watches')
+  createWatch(@Body() body: CreateAnkaufWatchDto, @CurrentActor() actor: ActorContext): Promise<AnkaufWatchView> {
+    return this.watches.create(actor.userId!, { ...body, minPriceEur: body.minPriceEur ?? null });
+  }
+
+  @Delete('watches/:id')
+  async removeWatch(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: ActorContext) {
+    await this.watches.remove(actor.userId!, id);
+    return { removed: true };
+  }
+
+  @Get('watches/:id/offers')
+  watchOffers(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: ActorContext,
+  ): Promise<AnkaufWatchOfferView[]> {
+    return this.watches.listOffers(actor.userId!, id);
   }
 }
