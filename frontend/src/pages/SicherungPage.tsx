@@ -82,7 +82,7 @@ export function SicherungPage() {
     <div className="max-w-2xl mx-auto px-4 pt-6 pb-8 space-y-6">
       <PageHeader
         title="Sicherung und Monatsauswertung"
-        subtitle="Eine Datei mit Artikeln, Einkäufen, Verkäufen und der Fotoliste, plus die Zahlen des Monats. Kein Steuerprogramm."
+        subtitle="Eine Datei mit Artikeln, Einkäufen, Verkäufen, Ausgaben und der Fotoliste, plus die Zahlen des Monats. Kein Steuerprogramm."
       />
 
       {error && <Notice tone="danger">{error}</Notice>}
@@ -161,7 +161,7 @@ export function SicherungPage() {
                 <Link to="/einrichtung" className="text-accent">
                   Einrichtung
                 </Link>
-                . Diese Datei ist die lesbare Abschrift: Artikel, Einkäufe, Verkäufe und die Fotoliste.
+                . Diese Datei ist die lesbare Abschrift: Artikel, Einkäufe, Verkäufe, Ausgaben und die Fotoliste.
                 Die Fotos selbst bleiben im Speicher.
               </p>
               {downloadError && <Notice tone="danger">{downloadError}</Notice>}

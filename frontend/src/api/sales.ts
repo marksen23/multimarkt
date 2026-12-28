@@ -1,4 +1,5 @@
 import { api } from './client';
+import type { Expense } from './expenses';
 
 export type SalesPeriod = 'this_month' | 'last_month' | 'this_year' | 'last_year' | 'all';
 
@@ -106,6 +107,13 @@ export interface SalesOverview {
   channels: SalesChannel[];
   dac7: Dac7Progress[];
   items: SoldSaleItem[];
+  /** Ausgaben ohne Artikelbezug im selben Zeitraum. */
+  expenses: {
+    totalEur: number;
+    /** Null, solange der Netto-Gewinn unbekannt ist. */
+    profitAfterExpensesEur: number | null;
+    items: Expense[];
+  };
 }
 
 export interface HandoverUpdate {

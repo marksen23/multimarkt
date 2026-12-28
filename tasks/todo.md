@@ -1,6 +1,16 @@
+# Ausgaben
+
+Status: **PR offen** auf Branch `claude/ausgaben`
+
+- [x] Ausgaben ohne Artikelbezug auf der Seite Verkäufe: Betrag, Datum, Art und Notiz, dazu Ändern und Löschen.
+- [x] Summe und „Gewinn nach Ausgaben“ für den gewählten Zeitraum, Ausgaben auch in der lesbaren Sicherung.
+- [ ] Belege als Foto oder PDF (eigener PR). Sie brauchen einen Ablageort, der nur mit Anmeldung lesbar ist.
+
+---
+
 # Suchaufträge im Ankauf
 
-Status: **PR offen** auf Branch `claude/suchauftraege`
+Status: **Gemergt** (#65)
 
 - [x] Suchauftrag mit Höchstpreis und freiwilligem Mindestpreis, bis zu 20. Der Server sucht alle 30 Minuten auf eBay und meldet neue Treffer aufs Handy.
 - [x] Der erste Lauf füllt nur die Liste. Fehler von eBay stehen am Auftrag, der nächste Lauf versucht es wieder.

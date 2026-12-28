@@ -14,7 +14,7 @@ import {
   parseMonth,
   summarizeMonth,
 } from '../../domain/export/monthly-summary';
-import { ItemEntity } from '../../infrastructure/database/entities';
+import { ExpenseEntity, ItemEntity } from '../../infrastructure/database/entities';
 
 export interface MonthlySummaryResponse extends MonthlySummary {
   currentMonth: string;
@@ -59,16 +59,20 @@ export class BackupExportService {
   }
 
   async file(userId: string, now = new Date()): Promise<BackupFile> {
-    const [items, photos] = await Promise.all([
+    const [items, photos, expenses] = await Promise.all([
       this.dataSource.manager.find(ItemEntity, {
         where: { userId },
         order: { createdAt: 'ASC' },
       }),
       this.photos(userId),
+      this.dataSource.manager.find(ExpenseEntity, {
+        where: { userId },
+        order: { spentOn: 'ASC', createdAt: 'ASC' },
+      }),
     ]);
     return {
       filename: backupFilename(now),
-      body: JSON.stringify(buildBackupDocument(items, photos, now), null, 2),
+      body: JSON.stringify(buildBackupDocument(items, photos, expenses, now), null, 2),
     };
   }
 

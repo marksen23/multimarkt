@@ -1,13 +1,14 @@
 /**
  * Sicherung (Feature-Plan 3.12). Eine Datei mit Artikel, Einkäufen,
- * Verkäufen und der Fotoliste. Die Bilddateien selbst liegen nicht darin.
+ * Verkäufen, Ausgaben und der Fotoliste. Die Bilddateien selbst liegen nicht darin.
  * Kein Steuer- oder Buchhaltungsexport.
  */
 
+import { EXPENSE_CATEGORY_LABELS, type ExpenseView } from '../sales/expense';
 import { berlinIsoDate } from '../sales/recent-weeks';
 
 export const BACKUP_NOTE =
-  'Sicherung der Artikel, Einkäufe, Verkäufe und der Fotoliste. Die Fotos selbst sind nicht in der Datei. Kein Steuer- oder Buchhaltungsexport.';
+  'Sicherung der Artikel, Einkäufe, Verkäufe, Ausgaben und der Fotoliste. Die Fotos selbst sind nicht in der Datei. Kein Steuer- oder Buchhaltungsexport.';
 
 export interface BackupArticleSource {
   id: string;
@@ -115,12 +116,21 @@ export interface BackupPhoto {
   createdAt: string;
 }
 
+export interface BackupExpense {
+  id: string;
+  spentOn: string;
+  amountEur: number;
+  category: string;
+  note: string | null;
+}
+
 export interface BackupDocument {
   exportedAt: string;
   note: string;
   articles: BackupArticle[];
   purchases: BackupPurchase[];
   sales: BackupSale[];
+  expenses: BackupExpense[];
   photos: BackupPhoto[];
 }
 
@@ -131,6 +141,7 @@ export function backupFilename(now: Date): string {
 export function buildBackupDocument(
   items: BackupArticleSource[],
   photos: BackupPhotoSource[],
+  expenses: ExpenseView[],
   now: Date,
 ): BackupDocument {
   return {
@@ -139,6 +150,7 @@ export function buildBackupDocument(
     articles: items.map(toArticle),
     purchases: items.filter(hasPurchase).map(toPurchase),
     sales: items.filter((item) => item.status === 'SOLD').map(toSale),
+    expenses: expenses.map(toExpense),
     photos: photos.map(toPhoto),
   };
 }
@@ -204,6 +216,16 @@ function toSale(item: BackupArticleSource): BackupSale {
     handoverStatus: item.handoverStatus ?? null,
     handedOverAt: item.handedOverAt?.toISOString() ?? null,
     trackingNumber: item.trackingNumber ?? null,
+  };
+}
+
+function toExpense(expense: ExpenseView): BackupExpense {
+  return {
+    id: expense.id,
+    spentOn: expense.spentOn,
+    amountEur: expense.amountEur,
+    category: EXPENSE_CATEGORY_LABELS[expense.category],
+    note: expense.note,
   };
 }
 

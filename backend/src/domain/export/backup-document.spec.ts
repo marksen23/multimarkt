@@ -85,6 +85,7 @@ describe('buildBackupDocument', () => {
           createdAt: '2026-10-01T09:00:00.000Z',
         },
       ],
+      [{ id: 'expense-1', spentOn: '2026-10-02', amountEur: 12.5, category: 'packaging', note: 'Kartons' }],
       now,
     );
 
@@ -136,6 +137,9 @@ describe('buildBackupDocument', () => {
         trackingNumber: '0034',
       },
     ]);
+    expect(document.expenses).toEqual([
+      { id: 'expense-1', spentOn: '2026-10-02', amountEur: 12.5, category: 'Verpackung', note: 'Kartons' },
+    ]);
     expect(document.photos).toEqual([
       {
         id: 'photo-1',
@@ -150,9 +154,10 @@ describe('buildBackupDocument', () => {
   });
 
   it('leaves purchases and sales empty when nothing was recorded', () => {
-    const document = buildBackupDocument([item()], [], now);
+    const document = buildBackupDocument([item()], [], [], now);
     expect(document.purchases).toEqual([]);
     expect(document.sales).toEqual([]);
+    expect(document.expenses).toEqual([]);
     expect(document.photos).toEqual([]);
   });
 });
