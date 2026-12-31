@@ -14,6 +14,7 @@ import {
 function row(overrides: Partial<SaleLedgerRow> = {}): SaleLedgerRow {
   return {
     saleId: 'sale-1',
+    bundleId: null,
     id: 'item-1',
     title: 'Jacke',
     saleDate: '2026-11-11',
@@ -145,6 +146,17 @@ describe('canonicalChannel', () => {
 });
 
 describe('dac7Progress', () => {
+  it('counts a sold bundle as one sale and adds up its proceeds', () => {
+    const rows = [
+      row({ id: 'a', bundleId: 'bundle-1' }),
+      row({ id: 'b', bundleId: 'bundle-1', proceedsEur: 10 }),
+      row({ id: 'c', bundleId: 'bundle-2' }),
+      row({ id: 'd', saleId: null }),
+      row({ id: 'e', saleId: null }),
+    ];
+    expect(dac7Progress(rows, 2026)).toEqual([expect.objectContaining({ salesCount: 4, proceedsEur: 170 })]);
+  });
+
   it('counts only the given calendar year and flags 30 sales or 2000 euro', () => {
     const ebay = Array.from({ length: DAC7_SALES_THRESHOLD }, (_, index) =>
       row({

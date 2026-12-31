@@ -1,4 +1,5 @@
-import { buildStoreZip, photoZipName } from './photo-zip';
+import { buildStoreZip } from '../store-zip';
+import { photoZipName } from './photo-zip';
 
 describe('buildStoreZip', () => {
   it('stores the photo bytes under a stable name', () => {

@@ -7,11 +7,12 @@ import { HandoverService } from './handover.service';
 import { ReceiptService } from './receipt.service';
 import { SaleCloseoutService } from './sale-closeout.service';
 import { SaleRefundService } from './sale-refund.service';
+import { SalesArchiveService } from './sales-archive.service';
 import { SalesOverviewService } from './sales-overview.service';
 
 @Module({
   imports: [StateGuardModule, TypeOrmModule.forFeature([ExpenseEntity])],
-  providers: [SaleCloseoutService, SaleRefundService, SalesOverviewService, HandoverService, ExpenseService, ReceiptService],
-  exports: [SaleCloseoutService, SaleRefundService, SalesOverviewService, HandoverService, ExpenseService, ReceiptService],
+  providers: [SaleCloseoutService, SaleRefundService, SalesOverviewService, SalesArchiveService, HandoverService, ExpenseService, ReceiptService],
+  exports: [SaleCloseoutService, SaleRefundService, SalesOverviewService, SalesArchiveService, HandoverService, ExpenseService, ReceiptService],
 })
 export class SalesModule {}

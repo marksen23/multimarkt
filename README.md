@@ -134,9 +134,15 @@ Keine dieser Variablen ist Pflicht. Ein leerer oder ungültiger Wert lässt den 
 
 ### Ausgaben
 
-Unter **Verkäufe** trägst du Ausgaben ein, die zu keinem einzelnen Artikel gehören, zum Beispiel Kartons oder Fahrten. Für den gewählten Zeitraum steht dort die Summe und der Gewinn nach Ausgaben. Einkauf, Gebühren und Versand eines Artikels stehen schon beim Verkauf und gehören nicht noch einmal hierher. Fehlt bei allen Verkäufen des Zeitraums der Einkaufspreis, bleibt auch der Gewinn nach Ausgaben leer. Die Ausgaben stehen in der lesbaren Sicherung, nicht in der Verkaufs-CSV. Das ersetzt keine Steuerberatung.
+Unter **Verkäufe** trägst du Ausgaben ein, die zu keinem einzelnen Artikel gehören, zum Beispiel Kartons oder Fahrten. Für den gewählten Zeitraum steht dort die Summe und der Gewinn nach Ausgaben. Einkauf, Gebühren und Versand eines Artikels stehen schon beim Verkauf und gehören nicht noch einmal hierher. Fehlt bei allen Verkäufen des Zeitraums der Einkaufspreis, bleibt auch der Gewinn nach Ausgaben leer. Die Ausgaben stehen in der lesbaren Sicherung und in den Unterlagen, nicht in der Verkaufs-CSV. Das ersetzt keine Steuerberatung.
 
 An eine Ausgabe und an den Einkauf eines Artikels passen je bis zu 10 Belege als PDF oder Foto, höchstens 15 MB je Datei. Belege enthalten oft Namen und Adressen. Sie liegen deshalb in der Datenbank (Tabelle `receipts`) und nicht im Foto-Speicher, sind nur mit Anmeldung lesbar und stecken im Datenbank-Dump der Nacht-Sicherung. Fotos verkleinert der Server auf höchstens 2000 Pixel und entfernt Metadaten wie den Aufnahmeort. Wer eine Ausgabe löscht, löscht auch ihre Belege.
+
+### Jahresabschluss
+
+Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewählten Zeitraums. Nach dem Jahreswechsel zeigt **Letztes Jahr** den Stand des alten Jahres, **Alle** zeigt das laufende. Ein verkauftes Bundle zählt als ein Verkauf.
+
+**Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
 ### Mehrere Artikel auf einmal ändern
 

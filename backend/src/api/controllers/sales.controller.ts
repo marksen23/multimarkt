@@ -13,6 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { SalesArchiveService } from '../../application/sales/sales-archive.service';
 import { SalesOverview, SalesOverviewService } from '../../application/sales/sales-overview.service';
 import { SaleRecordView, SaleRefundService } from '../../application/sales/sale-refund.service';
 import { HandoverResult, HandoverService } from '../../application/sales/handover.service';
@@ -24,13 +25,14 @@ import { UpdateHandoverDto } from '../dto/handover.dto';
 import { RecordSaleRefundDto, UpdateSaleCostsDto } from '../dto/sale-refund.dto';
 import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.interceptor';
 
-/** Verkäufe & Gewinn: Kennzahlen, Kanäle, DAC7-Zähler und CSV. */
+/** Verkäufe & Gewinn: Kennzahlen, Kanäle, DAC7-Zähler, CSV und Unterlagen als ZIP. */
 @Controller('sales')
 @UseGuards(ActorContextGuard)
 @UseInterceptors(ResponseEnvelopeInterceptor)
 export class SalesController {
   constructor(
     private readonly salesOverview: SalesOverviewService,
+    private readonly salesArchive: SalesArchiveService,
     private readonly refunds: SaleRefundService,
     private readonly handover: HandoverService,
   ) {}
@@ -53,6 +55,24 @@ export class SalesController {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
     return new StreamableFile(Buffer.from(file.body, 'utf8'));
+  }
+
+  /** Verkäufe und Ausgaben als CSV, dazu alle Belege des Zeitraums. */
+  @Get('archive')
+  async archive(
+    @CurrentActor() actor: ActorContext,
+    @Query('period') period: string | undefined,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const archive = await this.salesArchive.archive(actor.userId!, period);
+    res.setHeader('Cache-Control', 'private, no-store');
+    const file = new StreamableFile(archive.content, {
+      type: 'application/zip',
+      disposition: `attachment; filename="${archive.filename}"`,
+    });
+    // Nest beendet die Antwort sonst sauber, und ein halbes ZIP sähe fertig aus.
+    file.setErrorHandler(() => res.destroy());
+    return file;
   }
 
   /** Offener Verkauf eines Artikels, inklusive Erstattungen. */

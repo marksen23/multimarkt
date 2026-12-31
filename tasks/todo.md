@@ -1,6 +1,16 @@
+# Jahresabschluss
+
+Status: **PR offen** auf Branch `claude/jahresabschluss`
+
+- [x] Der Plattform-Zähler folgt dem Jahr des gewählten Zeitraums. Vorher war das alte Jahr ab 1. Januar nicht mehr zu sehen.
+- [x] Ein verkauftes Bundle zählt im Plattform-Zähler als ein Verkauf, nicht je Artikel.
+- [x] Unterlagen eines Zeitraums als ZIP: Verkäufe, Ausgaben und alle Belege.
+
+---
+
 # Mehrere Artikel auf einmal ändern
 
-Status: **PR offen** auf Branch `claude/sammelaktionen`
+Status: **Gemergt** (#68)
 
 - [x] Auswahl im Bestand, auch alle sichtbaren auf einmal. Was ein Filter ausblendet, wird nicht mitgeändert.
 - [x] Lagerort gemeinsam setzen oder entfernen.

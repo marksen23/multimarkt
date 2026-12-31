@@ -101,7 +101,8 @@ import {
 import { PhotoEnhancementService } from '../../application/photo-enhancement/photo-enhancement.service';
 import { PhotoQualityService } from '../../application/photo-quality/photo-quality.service';
 import { buildListingCopyFacts } from '../../domain/listing/kleinanzeigen-category';
-import { buildStoreZip, photoZipName } from '../../domain/listing/photo-zip';
+import { photoZipName } from '../../domain/listing/photo-zip';
+import { buildStoreZip } from '../../domain/store-zip';
 import { coverThumbnailUrl, publishablePhoto, toPublicPhoto } from '../../domain/photo/publishable-photo';
 import { buildPhotoBriefing, isPhotoShot } from '../../domain/photo-quality/photo-briefing';
 import { PhotoQualityReport } from '../../domain/photo-quality/photo-quality.types';
