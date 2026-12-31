@@ -8,6 +8,14 @@ set -uo pipefail
   -Pandroid.testInstrumentationRunnerArguments.token="$APP_ACCESS_TOKEN"
 status=$?
 
+# Ein Absturz steht nur im Log des Geräts, nicht in der Ausgabe von Gradle.
+if [[ "$status" -ne 0 ]]; then
+  echo "----- Abstürze -----"
+  adb logcat -d -b crash | tail -n 80
+  echo "----- Beendete Prozesse -----"
+  adb logcat -d -b events,system | grep -E "am_(crash|anr|kill|proc_died)|ANR in|Killing" | grep -E "multimarkt|webview" | tail -n 30
+fi
+
 mkdir -p screenshots
 for file in $(adb shell 'ls /sdcard/Download/*.png' 2>/dev/null | tr -d '\r'); do
   adb pull "$file" screenshots/ >/dev/null
