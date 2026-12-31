@@ -6,6 +6,7 @@ import { clearAccessToken } from '../components/TokenGate';
 import { useTheme } from '../hooks/useTheme';
 import type { DeletionAuditLog, ItemListEntry } from '../api/types';
 import { MarkdownSettingsCard } from '../components/MarkdownPanel';
+import { TiedCapitalCard } from '../components/TiedCapitalCard';
 import { Button, ButtonLink, Card, Icon, Notice, PageHeader, SectionLabel, SegmentIndicator, useSegmentIndicator } from '../ui';
 import { formatEuro, realizedPrice } from '../lib/format';
 
@@ -107,6 +108,7 @@ export function AccountPage() {
               <span className="text-title tabular-nums text-accent">{formatEuro(lagerwert, 0)}</span>
             </Card>
           )}
+          <TiedCapitalCard entries={entries} />
         </div>
       )}
 

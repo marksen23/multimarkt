@@ -33,5 +33,9 @@ test.describe('Kernstrecke', () => {
     expect(csv).toContain(TITLE);
     expect(csv).toContain('25,00');
     expect(csv).toMatch(/Verkaufspreis EUR/);
+
+    // Auch ein von Hand eingetragener Verkauf zählt zum Erlös.
+    await page.goto('/account');
+    await expect(page.getByText('Erlös', { exact: true }).locator('..')).toContainText(/\d €/);
   });
 });
