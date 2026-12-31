@@ -150,6 +150,10 @@ Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewähl
 
 **Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
+### Fotos ordnen und löschen
+
+Tippe am Artikel auf ein Foto. In der großen Ansicht machst du es zum Titelbild, verschiebst es oder löschst es. Die Reihenfolge gilt für Galerie, ZIP, Teilen und neue eBay-Anzeigen. Ein Foto muss bleiben. Während einer Analyse und solange der Artikel auf eBay online ist, lässt sich kein Foto löschen.
+
 ### Etiketten mit QR-Code
 
 Unter **Mehr**, **Etiketten** druckst du QR-Codes für Lagerorte und Artikel. Einzelne Artikel wählst du im Bestand über **Auswählen**, **Etiketten** oder am Artikel im Menü **⋯**. Ein Scan mit der Handykamera öffnet im Browser den Artikel oder alles, was an diesem Lagerort liegt. Das Handy muss Multimarkt dafür erreichen und angemeldet sein.

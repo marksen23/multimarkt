@@ -1,5 +1,5 @@
 import { ConfigService } from '@nestjs/config';
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
 import { PhotoTipProvider } from '../../domain/ai/photo-tip-provider.interface';
@@ -44,9 +44,13 @@ describe('PhotoEnhancementService', () => {
   let dataSource: DataSource;
   let config: ConfigService;
   let service: PhotoEnhancementService;
+  let item: { status: string; analysisStatus: string | null };
+  let liveOnEbay: number;
 
   beforeEach(() => {
     photos.length = 0;
+    item = { status: 'READY', analysisStatus: 'ready' };
+    liveOnEbay = 0;
     enhance.mockReset();
     enhance.mockResolvedValue({
       buffer: Buffer.from('enhanced-bytes'),
@@ -65,14 +69,22 @@ describe('PhotoEnhancementService', () => {
     tips = { available: false, advise: jest.fn() };
     configValues = {};
     const manager = {
-      findOneBy: jest.fn(async (_entity: unknown, where: { id: string }) => photos.find((item) => item.id === where.id) ?? null),
+      findOneBy: jest.fn(async (entity: unknown, where: { id: string }) =>
+        entity === ItemPhotoEntity ? (photos.find((candidate) => candidate.id === where.id) ?? null) : item,
+      ),
+      countBy: jest.fn(async () => liveOnEbay),
+      delete: jest.fn(async (_entity: unknown, where: { id: string }) => {
+        photos.splice(photos.findIndex((candidate) => candidate.id === where.id), 1);
+      }),
       find: jest.fn(async (_entity: unknown, options: { where: { itemId: string } }) =>
         photos.filter((item) => item.itemId === options.where.itemId),
       ),
       save: jest.fn(async (_entity: unknown, value?: unknown) => value ?? _entity),
       update: jest.fn(async (_entity: unknown, where: { id: string | { value?: string[] } }, patch: Partial<ItemPhotoEntity>) => {
         const ids = typeof where.id === 'string' ? [where.id] : (where.id.value ?? []);
-        for (const target of photos.filter((item) => ids.includes(item.id))) Object.assign(target, patch);
+        const targets = photos.filter((candidate) => ids.includes(candidate.id));
+        for (const target of targets) Object.assign(target, patch);
+        return { affected: targets.length };
       }),
     };
     dataSource = { manager } as unknown as DataSource;
@@ -214,6 +226,58 @@ describe('PhotoEnhancementService', () => {
 
     expect(stored.enhancementStatus).toBe('failed');
     expect(stored.enhancementError).toContain('Original bleibt');
+  });
+
+  it('orders photos and leaves the enhancement alone while the cover stays', async () => {
+    photos.push(...['a', 'b', 'c'].map((id, sortOrder) => photo({ id, sortOrder, enhancementStatus: 'ready' })));
+
+    const ordered = await service.reorder('item-1', ['a', 'c', 'b']);
+    expect(ordered.map((entry) => entry.id)).toEqual(['a', 'c', 'b']);
+    expect(photos.map((entry) => entry.sortOrder)).toEqual([0, 2, 1]);
+    expect(queue.add).not.toHaveBeenCalled();
+
+    await expect(service.reorder('item-1', ['a', 'c'])).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.reorder('item-1', ['a', 'c', 'c'])).rejects.toBeInstanceOf(ConflictException);
+  });
+
+  it('deletes a photo with both files and prepares the next one as cover', async () => {
+    photos.push(
+      photo({ id: 'a', storageKey: 'a.jpg', enhancedStorageKey: 'a-enhanced.jpg', enhancementStatus: 'ready' }),
+      photo({ id: 'b', storageKey: 'b.jpg', sortOrder: 1, enhancementStatus: 'ready' }),
+    );
+
+    const remaining = await service.remove('item-1', 'a');
+
+    expect(remaining.map((entry) => entry.id)).toEqual(['b']);
+    expect(storage.delete.mock.calls.map(([key]) => key)).toEqual(['a.jpg', 'a-enhanced.jpg']);
+    expect(queue.add).toHaveBeenCalledWith('enhance', { photoId: 'b' }, expect.any(Object));
+    await expect(service.remove('item-1', 'b')).rejects.toThrow('Ein Foto muss bleiben');
+  });
+
+  it('keeps photos that an analysis or a live eBay listing still needs', async () => {
+    photos.push(photo({ id: 'a' }), photo({ id: 'b', sortOrder: 1 }));
+
+    item.analysisStatus = 'running';
+    await expect(service.remove('item-1', 'b')).rejects.toThrow('gerade analysiert');
+    item.analysisStatus = 'ready';
+    liveOnEbay = 1;
+    await expect(service.remove('item-1', 'b')).rejects.toThrow('auf eBay online');
+
+    expect(photos).toHaveLength(2);
+    expect(storage.delete).not.toHaveBeenCalled();
+  });
+
+  it('does not bring back a photo that was deleted during the enhancement', async () => {
+    photos.push(photo());
+    storage.upload.mockImplementation(async () => {
+      photos.length = 0;
+      return { url: '/uploads/enhanced.jpg', key: 'enhanced.jpg' };
+    });
+
+    await service.enhancePhoto('photo-1');
+
+    expect(photos).toHaveLength(0);
+    expect(storage.delete).toHaveBeenCalledWith('enhanced.jpg');
   });
 
   it('rejects a cover change for an unknown photo', async () => {

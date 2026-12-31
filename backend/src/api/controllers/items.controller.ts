@@ -11,6 +11,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
   Res,
   StreamableFile,
@@ -29,6 +30,7 @@ import { ActorContextGuard } from '../auth/actor-context.guard';
 import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.interceptor';
 import {
   AssignPhotoShotDto,
+  ReorderPhotosDto,
   BundleItemsDto,
   ConfirmAttributeDto,
   ConfirmTruthDto,
@@ -765,6 +767,21 @@ export class ItemsController {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
     if (!item) throw new NotFoundException(`Item ${id} not found`);
     const photos = await this.photoEnhancement.makeCover(id, photoId);
+    return photos.map((photo) => toPublicPhoto(photo));
+  }
+
+  @Put(':id/photos/order')
+  async reorderPhotos(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ReorderPhotosDto) {
+    const photos = await this.photoEnhancement.reorder(id, dto.photoIds);
+    return photos.map((photo) => toPublicPhoto(photo));
+  }
+
+  @Delete(':id/photos/:photoId')
+  async deletePhoto(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('photoId', ParseUUIDPipe) photoId: string,
+  ) {
+    const photos = await this.photoEnhancement.remove(id, photoId);
     return photos.map((photo) => toPublicPhoto(photo));
   }
 

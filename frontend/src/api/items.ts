@@ -106,6 +106,8 @@ export const itemsApi = {
     api.patch<ItemPhoto>(`/items/${id}/photos/${photoId}`, { preferEnhanced }),
   makeCoverPhoto: (id: string, photoId: string) =>
     api.post<ItemPhoto[]>(`/items/${id}/photos/${photoId}/cover`, {}),
+  reorderPhotos: (id: string, photoIds: string[]) => api.put<ItemPhoto[]>(`/items/${id}/photos/order`, { photoIds }),
+  deletePhoto: (id: string, photoId: string) => api.delete<ItemPhoto[]>(`/items/${id}/photos/${photoId}`),
   generateTitle: (id: string, channel: ListingChannel) =>
     api.get<TitleSuggestion>(`/items/${id}/generate-title?channel=${channel}`),
   updateTitle: (id: string, title: string) => api.patch<Item>(`/items/${id}/title`, { title }),

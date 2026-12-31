@@ -112,6 +112,14 @@ export class AssignPhotoShotDto {
   preferEnhanced?: boolean;
 }
 
+export class ReorderPhotosDto {
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(200)
+  @IsUUID('4', { each: true })
+  photoIds: string[];
+}
+
 export class BundleItemsDto {
   @IsString()
   @MinLength(1)
