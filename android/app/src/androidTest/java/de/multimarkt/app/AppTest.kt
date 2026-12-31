@@ -90,7 +90,7 @@ class AppTest {
                     .putExtra(Intent.EXTRA_STREAM, photo),
             )
         }
-        waitFor("Foto im Formular", "location.pathname === '/new' && document.body.innerText.includes('Titelbild')")
+        waitFor("Foto im Formular", "location.pathname === '/new' && ${hasPhoto(1)}")
         waitFor("Vorschau", "[...document.images].some((i) => i.src.startsWith('blob:') && i.naturalWidth === 640)")
         screenshot("3-geteiltes-foto")
 
@@ -103,7 +103,7 @@ class AppTest {
                     .putParcelableArrayListExtra(Intent.EXTRA_STREAM, arrayListOf(photo)),
             )
         }
-        waitFor("zweites Foto", "document.body.innerText.includes('Foto 2')")
+        waitFor("zweites Foto", hasPhoto(2))
 
         js("[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Analysieren').click(); true")
         waitFor("angelegter Artikel", "location.pathname.startsWith('/items/')")
@@ -116,12 +116,12 @@ class AppTest {
         waitFor("Formular", "document.body.innerText.includes('Aus der Galerie')")
 
         tap("Fotos aufnehmen")
-        waitFor("Kamerafoto", "document.body.innerText.includes('Titelbild')")
+        waitFor("Kamerafoto", hasPhoto(1))
         assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, outside.opened.last().action)
 
         outside.galleryPhoto = galleryPhoto()
         tap("Aus der Galerie")
-        waitFor("Galeriefoto", "document.body.innerText.includes('Foto 2')")
+        waitFor("Galeriefoto", hasPhoto(2))
         val gallery = outside.opened.last()
         assertEquals(Intent.ACTION_GET_CONTENT, gallery.action)
         assertTrue(gallery.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false))
@@ -195,6 +195,9 @@ class AppTest {
         waitFor("angemeldet", "!window.vorher && location.pathname === '$path' && document.querySelector('nav') !== null")
     }
 
+    /** Nicht am Text erkennbar: „Titelbild“ steht auch im leeren Formular. */
+    private fun hasPhoto(number: Int) = "document.querySelector('[aria-label=\"Foto $number entfernen\"]') !== null"
+
     private fun setServer(origin: String?) {
         val editor = context.getSharedPreferences("server", Context.MODE_PRIVATE).edit()
         if (origin == null) editor.clear() else editor.putString("origin", origin)
@@ -239,8 +242,11 @@ class AppTest {
         }
         screenshot("fehler-${what.replace(' ', '-')}")
         val page = js("location.href + ' ' + document.body.innerText.slice(0, 400)")
-        throw AssertionError("$what kam nicht. Seite: $page, geöffnet: ${outside.opened}")
+        throw AssertionError("$what kam nicht. Seite: $page, geöffnet: ${outside.opened}, vorn: ${foreground()}")
     }
+
+    /** Liegt ein fremdes Fenster über der App, gehen Tipps ins Leere. */
+    private fun foreground() = device.executeShellCommand("dumpsys window").lines().filter { "mCurrentFocus" in it }.joinToString { it.trim() }
 
     private fun screenshot(name: String) {
         Thread.sleep(700)
