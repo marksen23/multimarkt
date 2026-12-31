@@ -31,6 +31,7 @@ export type ItemMachineEvent =
   | { type: 'ARCHIVE'; actor: ActorContext }
   | { type: 'RETURN_TO_INVENTORY'; actor: ActorContext }
   | { type: 'DISCARD'; actor: ActorContext }
+  | { type: 'RESTORE'; actor: ActorContext; analyzed: boolean; hasPhotos: boolean }
   | { type: 'BUNDLE_SOLD'; actor: ActorContext }
   | { type: 'BUNDLE_CANCELLED'; actor: ActorContext };
 
@@ -137,6 +138,15 @@ export const itemMachine = createMachine({
       },
     },
     ARCHIVED: {},
-    CANCELLED: {},
+    CANCELLED: {
+      // Zurückholen nach einem Fehltipp. Der Zustand wird
+      // danach neu bestätigt, deshalb nie direkt nach READY.
+      on: {
+        RESTORE: [
+          { target: 'REVIEW_REQUIRED', guard: ({ event }) => isUser(event.actor) && event.analyzed },
+          { target: 'NEW', guard: ({ event }) => isUser(event.actor) },
+        ],
+      },
+    },
   },
 });

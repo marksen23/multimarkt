@@ -43,6 +43,7 @@ const ITEM_HUMAN_GATED_EVENTS = new Set<ItemMachineEvent['type']>([
   'MARK_SOLD_MANUALLY',
   'RETURN_TO_INVENTORY',
   'DISCARD',
+  'RESTORE',
 ]);
 
 const LISTING_HUMAN_GATED_EVENTS = new Set<ListingMachineEvent['type']>([
@@ -119,6 +120,13 @@ export class StateGuardService {
     if (event.type === 'CONFIRM_TRUTH') {
       await this.upsertConfirmedCondition(manager, itemId, event.condition!);
       item.condition = event.condition!;
+    }
+
+    if (event.type === 'RESTORE') {
+      // Eine beim Verwerfen offene Analyse läuft nicht weiter. Mit Fotos bietet die App sie neu an.
+      const interrupted = !event.analyzed && event.hasPhotos;
+      item.analysisStatus = event.analyzed ? 'ready' : interrupted ? 'failed' : null;
+      item.analysisError = interrupted ? 'Die Analyse war beim Verwerfen noch nicht fertig.' : null;
     }
 
     return manager.save(ItemEntity, item);
@@ -304,7 +312,7 @@ export class StateGuardService {
       }
     }
 
-    if (event.type === 'RETURN_TO_INVENTORY') {
+    if (event.type === 'RETURN_TO_INVENTORY' || event.type === 'RESTORE') {
       const activeCount = await manager
         .createQueryBuilder(MarketplaceProjectionEntity, 'projection')
         .innerJoin(

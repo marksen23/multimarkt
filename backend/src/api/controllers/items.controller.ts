@@ -31,6 +31,7 @@ import { ResponseEnvelopeInterceptor } from '../interceptors/response-envelope.i
 import {
   AssignPhotoShotDto,
   ReorderPhotosDto,
+  UpdatePrivateNoteDto,
   BundleItemsDto,
   ConfirmAttributeDto,
   ConfirmTruthDto,
@@ -543,6 +544,25 @@ export class ItemsController {
     return this.stateGuard.transitionItem(id, { type: 'DISCARD', actor });
   }
 
+  /** Holt einen verworfenen Artikel zurück. Mit Merkmalen zum Prüfen, sonst an den Anfang. */
+  @Post(':id/restore')
+  async restore(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: ActorContext,
+  ): Promise<ItemEntity> {
+    const manager = this.dataSource.manager;
+    const [attributes, photos] = await Promise.all([
+      manager.countBy(ItemAttributeEntity, { itemId: id }),
+      manager.countBy(ItemPhotoEntity, { itemId: id }),
+    ]);
+    return this.stateGuard.transitionItem(id, {
+      type: 'RESTORE',
+      actor,
+      analyzed: attributes > 0,
+      hasPhotos: photos > 0,
+    });
+  }
+
   @Post(':id/mark-sold')
   async markSold(
     @Param('id', ParseUUIDPipe) id: string,
@@ -883,6 +903,17 @@ export class ItemsController {
   }
 
   /** Für jemanden zurücklegen. Bis zur Frist senkt die App den Preis nicht. */
+  @Patch(':id/private-note')
+  async updatePrivateNote(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdatePrivateNoteDto,
+  ): Promise<ItemEntity> {
+    const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
+    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    item.privateNote = blankToNull(dto.privateNote);
+    return this.dataSource.manager.save(item);
+  }
+
   @Patch(':id/reservation')
   async reserve(
     @CurrentActor() actor: ActorContext,

@@ -47,6 +47,9 @@ export function HandoverSection({ entries, onChanged }: { entries: HandoverEntry
                       {part.title ?? 'Unbenannter Artikel'}
                     </Link>
                     <p className="text-label text-ink-muted break-words">{part.storageLocation ?? 'Kein Lagerort'}</p>
+                    {part.privateNote && (
+                      <p className="text-label font-normal text-ink-muted break-words whitespace-pre-line">Notiz: {part.privateNote}</p>
+                    )}
                   </div>
                 ))}
                 <p className="text-label font-normal text-ink-faint">{handoverMeta(entry)}</p>

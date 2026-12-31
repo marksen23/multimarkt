@@ -103,6 +103,16 @@ export function FinishedScreen({
       )}
       {sold && <HandoverCard key={`${item.handoverStatus}|${item.trackingNumber ?? ''}`} item={item} busy={busy} run={run} />}
       {sold && <SaleResultPanel item={item} busy={busy} onRecord={onRecordSale} onChanged={onChanged} />}
+      {item.status === 'CANCELLED' && (
+        <Card className="p-4 space-y-3">
+          <p className="text-body text-ink-muted">
+            Fotos und Angaben sind noch da. Nach dem Zurückholen prüfst du den Artikel einmal neu.
+          </p>
+          <Button variant="secondary" loading={busy} onClick={() => void run(() => itemsApi.restore(item.id))}>
+            Artikel zurückholen
+          </Button>
+        </Card>
+      )}
       <ActionBar>
         <ButtonLink to="/new" size="lg" icon="camera">
           Nächsten Artikel erfassen

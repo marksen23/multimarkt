@@ -22,12 +22,12 @@ export function rememberBatchLocation(location: string): void {
   }
 }
 
-/** Suche im Bestand: Titel, Zustand, Lagerort, Reservierung und Portal. */
+/** Suche im Bestand: Titel, Zustand, Lagerort, Notiz, Reservierung und Portal. */
 export function matchesSearch(entry: ItemListEntry, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  const { title, condition, storageLocation, reservedFor } = entry.item;
-  return `${title ?? ''} ${condition ?? ''} ${storageLocation ?? ''} ${reservedFor ?? ''} ${channelSearchText(entry.listings)}`
+  const { title, condition, storageLocation, privateNote, reservedFor } = entry.item;
+  return `${title ?? ''} ${condition ?? ''} ${storageLocation ?? ''} ${privateNote ?? ''} ${reservedFor ?? ''} ${channelSearchText(entry.listings)}`
     .toLowerCase()
     .includes(q);
 }

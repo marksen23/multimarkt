@@ -12,6 +12,7 @@ export interface HandoverRow {
   id: string;
   title: string | null;
   storageLocation: string | null;
+  privateNote: string | null;
   buyer: string | null;
   portal: string | null;
   pickup: boolean;
@@ -24,6 +25,7 @@ export interface HandoverPart {
   itemId: string;
   title: string | null;
   storageLocation: string | null;
+  privateNote: string | null;
 }
 
 /** Eine Sendung: ein Artikel oder ein verkauftes Bundle mit allen Artikeln. */
@@ -53,7 +55,12 @@ export function groupHandovers(rows: HandoverRow[]): HandoverEntry[] {
       };
       entries.set(key, entry);
     }
-    entry.parts.push({ itemId: row.id, title: row.title, storageLocation: row.storageLocation });
+    entry.parts.push({
+      itemId: row.id,
+      title: row.title,
+      storageLocation: row.storageLocation,
+      privateNote: row.privateNote,
+    });
     entry.buyer ??= row.buyer;
     entry.portal ??= row.portal;
     if (row.pickup) entry.method = 'pickup';

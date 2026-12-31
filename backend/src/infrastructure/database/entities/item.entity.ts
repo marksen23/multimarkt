@@ -219,6 +219,10 @@ export class ItemEntity {
   @Column({ name: 'storage_location', type: 'text', nullable: true })
   storageLocation: string | null;
 
+  /** Eigene Notiz wie „Ladekabel liegt in der Schublade“. Nur intern, erscheint in keiner Anzeige. */
+  @Column({ name: 'private_note', type: 'text', nullable: true })
+  privateNote: string | null;
+
   /** Für wen der Artikel zurückgelegt ist. Nur zusammen mit `reservedUntil`. */
   @Column({ name: 'reserved_for', type: 'text', nullable: true })
   reservedFor: string | null;

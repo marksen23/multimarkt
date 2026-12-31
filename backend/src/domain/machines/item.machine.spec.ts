@@ -82,6 +82,13 @@ describe('itemMachine', () => {
     expect(transition('READY', { type: 'DISCARD', actor: user })).toBe('CANCELLED');
   });
 
+  it('restores a cancelled item for a new review, or to the start without an analysis', () => {
+    expect(transition('CANCELLED', { type: 'RESTORE', actor: user, analyzed: true })).toBe('REVIEW_REQUIRED');
+    expect(transition('CANCELLED', { type: 'RESTORE', actor: user, analyzed: false })).toBe('NEW');
+    expect(transition('CANCELLED', { type: 'RESTORE', actor: system, analyzed: true })).toBe('CANCELLED');
+    expect(transition('SOLD', { type: 'RESTORE', actor: user, analyzed: true })).toBe('SOLD');
+  });
+
   it('blocks DISCARD for a non-USER actor (human-gate guard)', () => {
     expect(transition('READY', { type: 'DISCARD', actor: system })).toBe('READY');
   });

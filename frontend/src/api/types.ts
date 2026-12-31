@@ -64,6 +64,8 @@ export interface Item {
   postalCode: string | null;
   logisticsCaptured: boolean;
   storageLocation: string | null;
+  /** Eigene Notiz, nur intern. */
+  privateNote: string | null;
   /** Beides gesetzt oder beides null. `reservedUntil` ist der letzte Tag, JJJJ-MM-TT. */
   reservedFor: string | null;
   reservedUntil: string | null;
@@ -221,7 +223,7 @@ export type HandoverMethod = 'shipping' | 'pickup';
 /** Eine Sendung: ein Artikel oder ein verkauftes Bundle. */
 export interface HandoverEntry {
   bundleTitle: string | null;
-  parts: { itemId: string; title: string | null; storageLocation: string | null }[];
+  parts: { itemId: string; title: string | null; storageLocation: string | null; privateNote: string | null }[];
   buyer: string | null;
   portal: string | null;
   method: HandoverMethod;
