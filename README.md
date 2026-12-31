@@ -150,6 +150,10 @@ Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewähl
 
 **Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
+### Was sich lohnt
+
+Die Seite **Verkäufe & Gewinn** zeigt für den gewählten Zeitraum je Warenart Anzahl, Gewinn, Gewinn je Stück und Tage bis zum Verkauf. Der höchste Gewinn steht oben. Verkäufe ohne bekannten Einkaufspreis zählen bei der Anzahl, aber nicht beim Gewinn. Volle Retouren zählen mit, weil auch sie Geld kosten können. Ausgaben ohne Artikelbezug sind nicht abgezogen.
+
 ### Eigene Notiz
 
 Am Artikel unter **Notiz** hältst du fest, was nur du wissen musst. Die Notiz steht in keiner Anzeige. Die Suche im Bestand findet sie, und nach dem Verkauf steht sie auf **Heute** bei der Sendung.

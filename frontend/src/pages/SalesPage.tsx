@@ -192,6 +192,7 @@ export function SalesPage() {
             to={overview.to}
             onChanged={reload}
           />
+          <CategorySection categories={overview.categories} />
           <ChannelSection channels={overview.channels} />
           <Dac7Section year={overview.year} rows={overview.dac7} />
           <section aria-label="Unterlagen">
@@ -245,6 +246,64 @@ function Kpi({
       <p className={`text-title tabular-nums mt-1 ${negative ? 'text-danger' : 'text-ink'}`}>{value}</p>
       {hint && <p className="text-micro text-ink-faint mt-1">{hint}</p>}
     </Card>
+  );
+}
+
+/** Ab so vielen Verkäufen steht der Hinweis auf zu wenige Daten nicht mehr da. */
+const ENOUGH_SALES = 10;
+
+function CategorySection({ categories }: { categories: SalesOverview['categories'] }) {
+  if (categories.length === 0) return null;
+  const total = categories.reduce((sum, entry) => sum + entry.salesCount, 0);
+  const unknown = total - categories.reduce((sum, entry) => sum + entry.profitCount, 0);
+  return (
+    <section aria-label="Was sich lohnt">
+      <SectionLabel>Was sich lohnt</SectionLabel>
+      <Card className="p-4 space-y-3">
+        <div className="overflow-x-auto">
+          <table className="w-full text-body">
+            <caption className="sr-only">Verkäufe nach Warenart</caption>
+            <thead>
+              <tr className="text-left text-micro uppercase text-ink-faint">
+                <th className="py-2 pr-3">Warenart</th>
+                <th className="py-2 pr-3 text-right">Zahl</th>
+                <th className="py-2 pr-3 text-right">Gewinn</th>
+                <th className="py-2 pr-3 text-right">Ø je Stück</th>
+                <th className="py-2 text-right">Ø Tage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categories.map((entry) => (
+                <tr key={entry.category} className="border-t border-line">
+                  <td className="py-2 pr-3 text-ink">{entry.category}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">{entry.salesCount}</td>
+                  <td
+                    className={`py-2 pr-3 text-right tabular-nums font-bold ${
+                      entry.netProfitEur != null && entry.netProfitEur < 0 ? 'text-danger' : 'text-ink'
+                    }`}
+                  >
+                    {money(entry.netProfitEur)}
+                  </td>
+                  <td className="py-2 pr-3 text-right tabular-nums text-ink">{money(entry.averageProfitEur)}</td>
+                  <td className="py-2 text-right tabular-nums text-ink">{formatDays(entry.averageDaysToSale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {(unknown > 0 || total < ENOUGH_SALES) && (
+          <p className="text-label font-normal text-ink-muted">
+            {[
+              unknown > 0 &&
+                `Bei ${unknown} ${unknown === 1 ? 'Verkauf' : 'Verkäufen'} ist der Gewinn unbekannt, meist fehlt der Einkaufspreis.`,
+              total < ENOUGH_SALES && 'Mit so wenigen Verkäufen ist das nur ein erster Eindruck.',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          </p>
+        )}
+      </Card>
+    </section>
   );
 }
 

@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { resolveCategory } from '../../domain/category/taxonomy';
 import { summarizeExpenses, type ExpenseSummary, type ExpenseView } from '../../domain/sales/expense';
 import { berlinIsoDate } from '../../domain/sales/recent-weeks';
 import {
@@ -12,12 +13,14 @@ import {
 import {
   buildSalesCsv,
   canonicalChannel,
+  CategoryBreakdown,
   ChannelBreakdown,
   dac7Progress,
   Dac7PlatformProgress,
   SaleLedgerRow,
   SalesKpis,
   salesCsvFilename,
+  summarizeCategories,
   summarizeSales,
 } from '../../domain/sales/sales-report';
 import { inSalesPeriod, parseSalesPeriod, periodRange, SalesPeriod } from '../../domain/sales/sales-period';
@@ -31,6 +34,7 @@ export interface SalesOverview {
   year: number;
   kpis: SalesKpis;
   channels: ChannelBreakdown[];
+  categories: CategoryBreakdown[];
   dac7: Dac7PlatformProgress[];
   items: SaleLedgerRow[];
   /** Ausgaben ohne Artikelbezug im selben Zeitraum. */
@@ -43,6 +47,7 @@ export interface SalesCsvFile {
 }
 
 interface SoldRow {
+  category?: string | null;
   bundle_id?: string | null;
   sale_id?: string | null;
   id: string;
@@ -91,6 +96,7 @@ export class SalesOverviewService {
       year,
       kpis: summary.kpis,
       channels: summary.channels,
+      categories: summarizeCategories(selected),
       dac7: dac7Progress(rows, year),
       items: selected,
       expenses: { ...summarizeExpenses(expenses, summary.kpis.netProfitEur), items: expenses },
@@ -118,7 +124,7 @@ export class SalesOverviewService {
   private async load(userId: string): Promise<SaleLedgerRow[]> {
     const rows: SoldRow[] = await this.dataSource.query(
       `
-      SELECT sales.*, sold_bundle.id AS bundle_id FROM (
+      SELECT sales.*, sold_bundle.id AS bundle_id, kind.attribute_value AS category FROM (
           SELECT s.id AS sale_id,
                  i.id,
                  i.title,
@@ -195,6 +201,10 @@ export class SalesOverviewService {
             AND NOT sales.restocked
           LIMIT 1
       ) sold_bundle ON TRUE
+      LEFT JOIN item_attributes kind
+             ON kind.item_id = sales.id
+            AND kind.attribute_key = 'category'
+            AND kind.truth_state <> 'UNKNOWN'
       ORDER BY COALESCE(sale_date, (sold_at AT TIME ZONE 'Europe/Berlin')::date) DESC NULLS LAST,
                sold_at DESC NULLS LAST,
                sales.id ASC
@@ -216,6 +226,7 @@ export class SalesOverviewService {
       saleDate,
       createdOn,
       channel: canonicalChannel(row.sale_portal),
+      category: resolveCategory(row.category),
       proceedsEur: money(row.sale_proceeds_eur),
       feeEur: money(row.sale_fee_eur),
       feeSource: source(row.sale_fee_source),
