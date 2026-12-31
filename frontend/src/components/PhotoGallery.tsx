@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { ItemPhoto } from '../api/types';
 import {
   isPhotoShot,
@@ -13,7 +13,8 @@ import {
   showingEnhanced,
   shownPhotoUrl,
 } from '../lib/photo-display';
-import { Icon, SegmentIndicator, useSegmentIndicator } from '../ui';
+import { moveItem } from '../lib/photo-order';
+import { Button, Icon, SegmentIndicator, Sheet, useSegmentIndicator } from '../ui';
 
 /**
  * Fotogalerie pro Artikel. Sobald die Kategorie feststeht, trägt jedes
@@ -29,6 +30,8 @@ export function PhotoGallery({
   onAdd,
   onPrefer,
   onMakeCover,
+  onReorder,
+  onDelete,
 }: {
   photos: ItemPhoto[];
   requiredShots?: PhotoShotNeed[];
@@ -38,9 +41,15 @@ export function PhotoGallery({
   onAdd?: (file: File, shot: string | null) => void;
   onPrefer?: (photoId: string, preferEnhanced: boolean) => void;
   onMakeCover?: (photoId: string) => void;
+  onReorder?: (photoIds: string[]) => void;
+  onDelete?: (photoId: string) => Promise<void>;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [lightbox, setLightbox] = useState<number | null>(null);
+  // Die ID statt der Stelle: beim Verschieben bleibt dasselbe Foto offen.
+  const [openId, setOpenId] = useState<string | null>(null);
+  const lightbox = photos.findIndex((photo) => photo.id === openId);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const deletingPhoto = photos.find((photo) => photo.id === deleting);
   const missingKey = missingShots.map((shot) => shot.shot).join('|');
   const [picked, setPicked] = useState<string | null>(null);
   const [pickedFor, setPickedFor] = useState(missingKey);
@@ -110,7 +119,7 @@ export function PhotoGallery({
           <div key={photo.id} className="space-y-1">
           <button
             type="button"
-            onClick={() => setLightbox(i)}
+            onClick={() => setOpenId(photo.id)}
             className="tw-press tw-flat tw-wide relative aspect-square w-full rounded-control overflow-hidden border border-line hover:opacity-90 [--tw-hover-fill:transparent] focus:outline-none focus:ring-2 focus:ring-accent-soft"
             aria-label={`Foto ${i + 1} vergrößern`}
           >
@@ -209,15 +218,82 @@ export function PhotoGallery({
         </div>
       )}
 
-      {lightbox !== null && (
+      {lightbox >= 0 && (
         <PhotoLightbox
           photos={photos}
           index={lightbox}
-          onChange={setLightbox}
-          onClose={() => setLightbox(null)}
-        />
+          onChange={(index) => setOpenId(photos[index].id)}
+          onClose={() => setOpenId(null)}
+        >
+          {photos.length > 1 && onMakeCover && onReorder && onDelete && (
+            <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Foto bearbeiten">
+              <LightboxAction disabled={busy || lightbox === 0} onClick={() => onMakeCover(photos[lightbox].id)}>
+                Titelbild
+              </LightboxAction>
+              <LightboxAction
+                disabled={busy || lightbox === 0}
+                onClick={() => onReorder(moveItem(photos, lightbox, -1).map((photo) => photo.id))}
+              >
+                Nach vorn
+              </LightboxAction>
+              <LightboxAction
+                disabled={busy || lightbox === photos.length - 1}
+                onClick={() => onReorder(moveItem(photos, lightbox, 1).map((photo) => photo.id))}
+              >
+                Nach hinten
+              </LightboxAction>
+              <LightboxAction
+                disabled={busy}
+                onClick={() => {
+                  setDeleting(photos[lightbox].id);
+                  setOpenId(null);
+                }}
+              >
+                Löschen
+              </LightboxAction>
+            </div>
+          )}
+        </PhotoLightbox>
       )}
+
+      <Sheet open={deleting !== null} onClose={() => setDeleting(null)} title="Foto löschen?">
+        <div className="flex items-start gap-3 mb-4">
+          {deletingPhoto && (
+            <img src={shownPhotoUrl(deletingPhoto)} alt="" className="w-16 h-16 shrink-0 rounded-control object-cover" />
+          )}
+          <p className="text-body text-ink-muted">
+            Das Foto wird mit seiner verbesserten Version gelöscht. In Anzeigen, in die du es schon hochgeladen hast, bleibt es.
+          </p>
+        </div>
+        <div className="flex gap-2 [&>*]:flex-1">
+          <Button variant="secondary" onClick={() => setDeleting(null)}>
+            Abbrechen
+          </Button>
+          <Button
+            variant="danger"
+            loading={busy}
+            onClick={() => {
+              if (deleting && onDelete) void onDelete(deleting).then(() => setDeleting(null));
+            }}
+          >
+            Löschen
+          </Button>
+        </div>
+      </Sheet>
     </div>
+  );
+}
+
+function LightboxAction({ disabled, onClick, children }: { disabled?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="tw-press tw-flat h-10 px-3 rounded-control bg-white/15 text-white text-label font-semibold hover:bg-white/25 disabled:opacity-40 [--tw-hover-fill:transparent]"
+    >
+      {children}
+    </button>
   );
 }
 
@@ -226,11 +302,13 @@ function PhotoLightbox({
   index,
   onChange,
   onClose,
+  children,
 }: {
   photos: ItemPhoto[];
   index: number;
   onChange: (i: number) => void;
   onClose: () => void;
+  children?: ReactNode;
 }) {
   const canPrev = index > 0;
   const canNext = index < photos.length - 1;
@@ -257,7 +335,7 @@ function PhotoLightbox({
       <img
         src={shownPhotoUrl(photos[index])}
         alt=""
-        className="max-h-[85vh] max-w-[90vw] object-contain rounded-control shadow-float"
+        className="max-h-[70vh] max-w-[90vw] object-contain rounded-control shadow-float"
         onClick={(e) => e.stopPropagation()}
       />
 
@@ -303,12 +381,14 @@ function PhotoLightbox({
         </button>
       )}
 
-      {/* Thumbnail strip for multi-photo */}
+      {/* Aktionen und Vorschauleiste */}
+      <div
+        className="absolute inset-x-0 bottom-4 flex flex-col items-center gap-3 px-4"
+        onClick={(e) => e.stopPropagation()}
+      >
+      {children}
       {photos.length > 1 && (
-        <div
-          className="absolute bottom-4 flex gap-1.5 px-4"
-          onClick={(e) => e.stopPropagation()}
-        >
+        <div className="flex max-w-full gap-1.5 overflow-x-auto">
           {photos.map((p, i) => (
             <button
               key={p.id}
@@ -324,6 +404,7 @@ function PhotoLightbox({
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -273,6 +273,13 @@ export function ItemDetailPage() {
             onAdd={(file, shot) => run(() => itemsApi.addPhoto(id, file, shot))}
             onPrefer={(photoId, preferEnhanced) => run(() => itemsApi.setPhotoVersion(id, photoId, preferEnhanced))}
             onMakeCover={(photoId) => run(() => itemsApi.makeCoverPhoto(id, photoId))}
+            onReorder={(photoIds) => run(() => itemsApi.reorderPhotos(id, photoIds))}
+            onDelete={(photoId) =>
+              run(async () => {
+                await itemsApi.deletePhoto(id, photoId);
+                toast('Foto gelöscht.', 'success');
+              })
+            }
           />
           {DISCARDABLE.has(item.status) && (
             <PhotoQualityPanel itemId={id} photoCount={detail.photos.length} briefing={briefing} />

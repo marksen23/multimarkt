@@ -1,6 +1,16 @@
+# Fotos löschen und ordnen
+
+Status: **PR offen** auf Branch `claude/fotos-ordnen`
+
+- [x] Foto in der großen Ansicht löschen, verschieben, zum Titelbild machen.
+- [x] Schutz: letztes Foto, laufende Analyse, laufende eBay-Anzeige.
+- [x] Eine Verbesserung im Hintergrund holt ein gelöschtes Foto nicht zurück und überschreibt die Reihenfolge nicht.
+
+---
+
 # Etiketten mit QR-Code
 
-Status: **PR offen** auf Branch `claude/qr-etiketten`
+Status: **Gemergt** (#76)
 
 - [x] Etiketten für Lagerorte und Artikel, 24 je A4-Blatt, angefangene Bögen nutzbar.
 - [x] Scan öffnet den Artikel oder genau diesen Lagerort im Bestand.

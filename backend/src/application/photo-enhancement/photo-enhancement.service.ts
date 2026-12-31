@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
@@ -10,7 +10,7 @@ import { PhotoTip } from '../../domain/photo/photo-enhancement.types';
 import { coverScore, heuristicTips } from '../../domain/photo/photo-tips';
 import { comparePhotoOrder } from '../../domain/photo/publishable-photo';
 import { STORAGE_PROVIDER, StorageProvider } from '../../domain/storage/storage-provider.interface';
-import { ItemPhotoEntity } from '../../infrastructure/database/entities';
+import { ItemEntity, ItemPhotoEntity, MarketplaceProjectionEntity } from '../../infrastructure/database/entities';
 import { PHOTO_ENHANCEMENT_QUEUE } from '../../infrastructure/queue/queue-names';
 
 const FAILED_MESSAGE = 'Die Verbesserung ist fehlgeschlagen. Das Original bleibt erhalten.';
@@ -55,9 +55,11 @@ export class PhotoEnhancementService {
       return;
     }
 
-    photo.enhancementStatus = 'processing';
-    photo.enhancementError = null;
-    await this.dataSource.manager.save(photo);
+    await this.dataSource.manager.update(
+      ItemPhotoEntity,
+      { id: photoId },
+      { enhancementStatus: 'processing', enhancementError: null },
+    );
 
     const original = await this.storage.read(photo.storageKey);
     const siblings = await this.photosForItem(photo.itemId);
@@ -73,21 +75,26 @@ export class PhotoEnhancementService {
     const previousKey = photo.enhancedStorageKey;
     const tips = await this.tipsFor(original, photo.storageKey, result.capture);
 
-    photo.enhancedUrl = stored.url;
-    photo.enhancedStorageKey = stored.key;
-    photo.enhancementStatus = 'ready';
-    photo.enhancementError = null;
-    photo.tips = tips;
-    photo.coverScore = coverScore(result.capture);
-    await this.dataSource.manager.save(photo);
-
-    if (previousKey && previousKey !== stored.key) {
-      try {
-        await this.storage.delete(previousKey);
-      } catch (error) {
-        this.logger.warn(`Alte verbesserte Datei bleibt liegen: ${(error as Error).message}`);
-      }
+    // Nur die eigenen Felder: Reihenfolge und Zuordnung können sich inzwischen
+    // geändert haben, und ein gelöschtes Foto darf nicht wieder auftauchen.
+    const { affected } = await this.dataSource.manager.update(
+      ItemPhotoEntity,
+      { id: photoId },
+      {
+        enhancedUrl: stored.url,
+        enhancedStorageKey: stored.key,
+        enhancementStatus: 'ready',
+        enhancementError: null,
+        tips,
+        coverScore: coverScore(result.capture),
+      },
+    );
+    if (affected === 0) {
+      await this.deleteFile(stored.key);
+      return;
     }
+
+    if (previousKey && previousKey !== stored.key) await this.deleteFile(previousKey);
     await this.refreshCoverSuggestion(photo.itemId);
   }
 
@@ -109,23 +116,82 @@ export class PhotoEnhancementService {
 
   async makeCover(itemId: string, photoId: string): Promise<ItemPhotoEntity[]> {
     const photos = await this.photosForItem(itemId);
-    const chosen = photos.find((photo) => photo.id === photoId);
-    if (!chosen) throw new NotFoundException(`Photo ${photoId} not found`);
-    if (photos[0]?.id === photoId) return photos;
+    if (!photos.some((photo) => photo.id === photoId)) throw new NotFoundException(`Photo ${photoId} not found`);
+    return this.applyOrder(photos, [photoId, ...photos.map((photo) => photo.id).filter((id) => id !== photoId)]);
+  }
 
-    const previousCoverId = photos[0].id;
-    const ordered = [chosen, ...photos.filter((photo) => photo.id !== photoId)];
-    for (let index = 0; index < ordered.length; index += 1) {
-      ordered[index].sortOrder = index;
-      ordered[index].suggestedCover = false;
-      if (ordered[index].id === photoId || ordered[index].id === previousCoverId) {
-        ordered[index].enhancementStatus = 'pending';
-        ordered[index].enhancementError = null;
-      }
+  /** Legt die Reihenfolge fest. Sie gilt für Galerie, ZIP, Teilen und eBay. */
+  async reorder(itemId: string, photoIds: string[]): Promise<ItemPhotoEntity[]> {
+    const photos = await this.photosForItem(itemId);
+    const known = new Set(photos.map((photo) => photo.id));
+    if (photoIds.length !== photos.length || new Set(photoIds).size !== photos.length || !photoIds.every((id) => known.has(id))) {
+      throw new ConflictException('Die Fotos haben sich inzwischen geändert. Lade die Seite neu.');
     }
-    await this.dataSource.manager.save(ItemPhotoEntity, ordered);
-    await this.enqueue([photoId, previousCoverId]);
+    return this.applyOrder(photos, photoIds);
+  }
+
+  /** Löscht ein Foto mit beiden Dateien. Das nächste Foto rückt als Titelbild nach. */
+  async remove(itemId: string, photoId: string): Promise<ItemPhotoEntity[]> {
+    const photos = await this.photosForItem(itemId);
+    const photo = photos.find((candidate) => candidate.id === photoId);
+    if (!photo) throw new NotFoundException(`Photo ${photoId} not found`);
+    if (photos.length === 1) {
+      throw new ConflictException('Ein Foto muss bleiben. Füge zuerst ein anderes hinzu.');
+    }
+    const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId });
+    if (item?.status === 'ANALYZING' || item?.analysisStatus === 'queued' || item?.analysisStatus === 'running') {
+      throw new ConflictException('Die Fotos werden gerade analysiert. Lösche das Foto danach.');
+    }
+    // eBay bekommt die Fotos als Adresse. Ob dort eine Kopie liegt, ist nicht gesichert.
+    const liveOnEbay = await this.dataSource.manager.countBy(MarketplaceProjectionEntity, {
+      marketplaceId: 'EBAY',
+      status: In(['PUBLISHING', 'ONLINE', 'CANCEL_PENDING']),
+      canonicalListing: { itemId },
+    });
+    if (liveOnEbay > 0) {
+      throw new ConflictException('Der Artikel ist auf eBay online, und die Anzeige nutzt dieses Foto. Beende sie zuerst.');
+    }
+
+    await this.dataSource.manager.delete(ItemPhotoEntity, { id: photoId });
+    await this.deleteFile(photo.storageKey);
+    if (photo.enhancedStorageKey) await this.deleteFile(photo.enhancedStorageKey);
+
+    const remaining = photos.filter((candidate) => candidate.id !== photoId);
+    if (photos[0].id === photoId) await this.renewCovers(remaining, [remaining[0].id]);
+    else await this.refreshCoverSuggestion(itemId);
+    return this.photosForItem(itemId);
+  }
+
+  private async applyOrder(photos: ItemPhotoEntity[], photoIds: string[]): Promise<ItemPhotoEntity[]> {
+    const ordered = photoIds.map((id) => photos.find((photo) => photo.id === id)!);
+    for (const [index, photo] of ordered.entries()) {
+      photo.sortOrder = index;
+      await this.dataSource.manager.update(ItemPhotoEntity, { id: photo.id }, { sortOrder: index });
+    }
+    if (ordered[0].id !== photos[0].id) await this.renewCovers(ordered, [ordered[0].id, photos[0].id]);
     return ordered;
+  }
+
+  /** Nur das Titelbild bekommt den weißen Hintergrund. Nach einem Wechsel werden die betroffenen Fotos neu gerechnet. */
+  private async renewCovers(photos: ItemPhotoEntity[], changedIds: string[]): Promise<void> {
+    for (const photo of photos) {
+      photo.suggestedCover = false;
+      const patch: Partial<ItemPhotoEntity> = { suggestedCover: false };
+      if (changedIds.includes(photo.id)) {
+        Object.assign(patch, { enhancementStatus: 'pending', enhancementError: null });
+        Object.assign(photo, patch);
+      }
+      await this.dataSource.manager.update(ItemPhotoEntity, { id: photo.id }, patch);
+    }
+    await this.enqueue(changedIds);
+  }
+
+  private async deleteFile(key: string): Promise<void> {
+    try {
+      await this.storage.delete(key);
+    } catch (error) {
+      this.logger.warn(`Fotodatei bleibt liegen: ${(error as Error).message}`);
+    }
   }
 
   private async tipsFor(
