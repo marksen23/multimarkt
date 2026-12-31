@@ -1,4 +1,5 @@
 import { isEndedEbayStatus } from '../ebay/offer-sync';
+import { isReserved } from '../listing/reservation';
 import { daysOnline } from '../listing/follow-up';
 import { roundMoney } from './expected-margin';
 
@@ -67,6 +68,8 @@ export interface MarkdownItemState {
   itemId: string;
   itemStatus: string;
   title: string | null;
+  /** Letzter Tag der Reservierung, JJJJ-MM-TT. */
+  reservedUntil: string | null;
   settings: MarkdownSettings;
   override: MarkdownOverride | null;
   currentPrice: number | null;
@@ -85,6 +88,8 @@ export interface EffectiveMarkdown {
   running: boolean;
   paused: boolean;
   stopped: boolean;
+  /** Jemandem zugesagt. Bis zur Frist bleibt der Preis. */
+  reserved: boolean;
   percent: number;
   intervalDays: number;
   floorPrice: number | null;
@@ -102,6 +107,7 @@ export interface EffectiveMarkdown {
 
 export type MarkdownSkipReason =
   | 'not_listed'
+  | 'reserved'
   | 'stopped'
   | 'paused'
   | 'inactive'
@@ -164,6 +170,10 @@ const euro = new Intl.NumberFormat('de-DE', {
 
 export function formatEuroDe(value: number): string {
   return `${euro.format(roundMoney(value))} €`;
+}
+
+function formatDayDe(iso: string): string {
+  return iso.split('-').reverse().join('.');
 }
 
 /** Betrag zum Einfügen ins Preisfeld, mit Komma. */
@@ -258,6 +268,7 @@ export function describeMarkdown(state: MarkdownItemState, now: Date): Effective
     running,
     paused,
     stopped,
+    reserved: isReserved(state.reservedUntil, now),
     percent,
     intervalDays,
     floorPrice,
@@ -272,7 +283,10 @@ export function describeMarkdown(state: MarkdownItemState, now: Date): Effective
     waitingForConfirm,
     summary: '',
   };
-  effective.summary = planSummary(effective, state.settings.enabled, pendingPrice);
+  effective.summary =
+    effective.reserved && state.reservedUntil
+      ? `Reserviert bis ${formatDayDe(state.reservedUntil)}. So lange senkt die App nichts.`
+      : planSummary(effective, state.settings.enabled, pendingPrice);
   return effective;
 }
 
@@ -282,6 +296,7 @@ export function decideMarkdown(
 ): MarkdownDecision {
   const effective = describeMarkdown(state, options.now);
   if (state.itemStatus !== 'LISTED') return { type: 'skip', reason: 'not_listed' };
+  if (effective.reserved) return { type: 'skip', reason: 'reserved' };
   if (effective.stopped) return { type: 'skip', reason: 'stopped' };
   if (effective.paused) return { type: 'skip', reason: 'paused' };
   if (!effective.running) return { type: 'skip', reason: 'inactive' };
@@ -307,7 +322,7 @@ export function decideMarkdown(
 
 /**
  * Einmalige Senkung, die der Verkäufer selbst auslöst. Zeitplan, Pause und
- * Stopp gelten dafür nicht, der Mindestpreis schon.
+ * Stopp gelten dafür nicht, Mindestpreis und Reservierung schon.
  */
 export function decideManualDrop(
   state: MarkdownItemState,
@@ -316,6 +331,7 @@ export function decideManualDrop(
 ): MarkdownDecision {
   const effective = describeMarkdown(state, options.now);
   if (state.itemStatus !== 'LISTED') return { type: 'skip', reason: 'not_listed' };
+  if (effective.reserved) return { type: 'skip', reason: 'reserved' };
   if (!state.listingId || effective.currentPrice == null) return { type: 'skip', reason: 'no_listing' };
   const online = state.projections.filter(projectionStillOnline);
   if (online.length === 0) return { type: 'skip', reason: 'no_online' };
@@ -364,6 +380,8 @@ function dropOnChannels(
 /** Warum eine selbst ausgelöste Senkung nichts tut. */
 export function manualSkipMessage(reason: MarkdownSkipReason): string {
   switch (reason) {
+    case 'reserved':
+      return 'Reserviert. Gib den Artikel zuerst frei.';
     case 'waiting_for_confirm':
       return 'Eine Senkung wartet schon auf deine Bestätigung.';
     case 'no_floor':
@@ -442,6 +460,7 @@ export function attentionCard(state: MarkdownItemState, now: Date): AttentionCar
   const days = daysOnline(state.onlineSince, now);
   if (days < clampAttentionDays(state.settings.attentionAfterDays)) return null;
   const effective = describeMarkdown(state, now);
+  if (effective.reserved) return null;
   return {
     itemId: state.itemId,
     title: state.title,

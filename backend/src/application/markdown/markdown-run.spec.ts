@@ -16,6 +16,7 @@ function state(partial: Partial<MarkdownItemState> = {}): MarkdownItemState {
     currentPrice: 40,
     listingId: 'listing-1',
     onlineSince,
+    reservedUntil: null,
     suggestionFloor: 30,
     projections: [
       {
@@ -209,6 +210,7 @@ describe('runManualDrop', () => {
   it.each([
     [{ itemStatus: 'SOLD' }, /Nicht online/],
     [{ projections: [] }, /Nicht online/],
+    [{ reservedUntil: '2999-01-01' }, /Reserviert/],
     [{ suggestionFloor: null }, /Mindestpreis fehlt/],
     [{ suggestionFloor: 40 }, /Mindestpreis ist erreicht/],
   ])('says why nothing happens: %j', async (partial, message) => {

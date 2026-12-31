@@ -22,10 +22,12 @@ import { PhotoGallery } from '../components/PhotoGallery';
 import { PhotoQualityPanel } from '../components/PhotoQualityPanel';
 import { ReceiptList } from '../components/ReceiptList';
 import { PurchasePanel } from '../components/PurchasePanel';
+import { ReservationForm } from '../components/ReservationForm';
 import { StorageLocationForm } from '../components/StorageLocationForm';
 import { DetailPageSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
 import { formatEuro } from '../lib/format';
+import { RESERVABLE, reservationLabel, reservationOf } from '../lib/reservation';
 import { nextStepHint } from '../lib/next-step';
 import { AnalyzeStep } from './item-detail/AnalyzeStep';
 import { ConflictResolutionPanel } from './item-detail/ConflictResolutionPanel';
@@ -171,6 +173,7 @@ export function ItemDetailPage() {
   if (!detail || !id) return <DetailPageSkeleton />;
 
   const { item } = detail;
+  const reservation = reservationOf(item);
   const briefing = buildPhotoBriefing(
     detail.attributes,
     detail.photos.map((photo) => photo.shot),
@@ -218,6 +221,7 @@ export function ItemDetailPage() {
           {item.condition && <span className="text-label font-normal text-ink-muted">{item.condition}</span>}
           {detail.listings[0] && <span className="text-label tabular-nums text-ink">{formatEuro(detail.listings[0].sellingPrice)}</span>}
         </div>
+        {reservation && <p className="text-body font-semibold text-accent">{reservationLabel(reservation)}</p>}
         {nextStepHint(item.status) && (
           <p className="text-body text-ink-muted">{nextStepHint(item.status)}</p>
         )}
@@ -309,7 +313,7 @@ export function ItemDetailPage() {
       {item.status === 'LISTED' && (
         <div className="space-y-5">
           <NegotiationEntry itemId={id} />
-          <MarkdownPanel itemId={id} onChanged={() => void reload()} />
+          <MarkdownPanel key={item.reservedUntil} itemId={id} onChanged={() => void reload()} />
           {followUp && <FollowUpPanel itemId={id} followUp={followUp} busy={busy} onRecord={run} />}
           <section aria-label="Online auf">
             <SectionLabel>Online auf</SectionLabel>
@@ -380,6 +384,24 @@ export function ItemDetailPage() {
           onRecordSale={(draft) => run(() => itemsApi.recordSaleCloseout(id, draft))}
           onChanged={() => void reload()}
         />
+      )}
+
+      {RESERVABLE.has(item.status) && (
+        <details className="rounded-card border border-line bg-surface shadow-card">
+          <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
+            <span className="text-body font-semibold text-ink">Reservierung</span>
+            <span className="min-w-0 truncate text-label font-normal text-ink-faint">{reservation?.reservedFor ?? 'keine'}</span>
+          </summary>
+          <div className="px-4 pb-4">
+            <ReservationForm
+              key={`${item.reservedFor}|${item.reservedUntil}`}
+              item={item}
+              busy={busy}
+              onReserve={(reservedFor, reservedUntil) => run(() => itemsApi.reserve(id, reservedFor, reservedUntil))}
+              onRelease={() => run(() => itemsApi.release(id))}
+            />
+          </div>
+        </details>
       )}
 
       <details className="rounded-card border border-line bg-surface shadow-card">

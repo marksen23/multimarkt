@@ -67,6 +67,7 @@ function markdownState(partial: Partial<MarkdownItemState> = {}): MarkdownItemSt
     currentPrice: 40,
     listingId: LISTING,
     onlineSince,
+    reservedUntil: null,
     suggestionFloor: 30,
     projections: [projectionState()],
     openTasks: [],

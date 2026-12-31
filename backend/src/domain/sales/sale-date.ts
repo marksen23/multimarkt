@@ -38,7 +38,7 @@ export function saleInstant(isoDate: string): Date {
   return new Date(`${isoDate}T12:00:00.000Z`);
 }
 
-function isRealCalendarDay(iso: string): boolean {
+export function isRealCalendarDay(iso: string): boolean {
   const [year, month, day] = iso.split('-').map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   return (

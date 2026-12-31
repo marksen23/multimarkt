@@ -436,6 +436,7 @@ export class TypeOrmMarkdownStore implements MarkdownStore {
       currentPrice: listing ? roundMoney(listing.sellingPrice) : null,
       listingId: listing?.id ?? null,
       onlineSince,
+      reservedUntil: item.reservedUntil,
       suggestionFloor: await this.suggestionFloor(item),
       projections: projections.map((projection) => ({
         id: projection.id,

@@ -6,6 +6,7 @@ import type { ItemListEntry, ReviewQueue, Worklist, WorklistBundleEntry } from '
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { HandoverSection } from '../components/HandoverSection';
 import { ItemRow } from '../components/ItemRow';
+import { ReservationSection } from '../components/ReservationSection';
 import { ReviewQueueSection } from '../components/ReviewQueueSection';
 import { MarkdownTaskList } from '../components/MarkdownTaskList';
 import { ListSkeleton } from '../components/Skeleton';
@@ -13,6 +14,7 @@ import { useToast } from '../components/Toast';
 import { useItems } from '../contexts/ItemsContext';
 import { ButtonLink, Card, EmptyState, Icon, Notice, PageHeader, SectionLabel, type IconName } from '../ui';
 import { formatEuro, realizedPrice } from '../lib/format';
+import { dueReservations } from '../lib/reservation';
 import { localSlotEntries, reasonMeta, REASON_ACTION, slotTitle, TODO_ORDER, type TodoSlot } from '../lib/todo';
 
 export function HeutePage() {
@@ -65,7 +67,8 @@ export function HeutePage() {
   const sections = entries && worklist ? buildSections(worklist, entries) : [];
 
   const handovers = worklist?.handovers ?? [];
-  const waiting = todo - handovers.length;
+  const reservations = entries ? dueReservations(entries) : [];
+  const waiting = todo - handovers.length - reservations.length;
 
   const listed = entries?.filter((e) => e.item.status === 'LISTED') ?? [];
   const pipeline = listed.reduce((s, e) => s + (e.listings[0]?.sellingPrice ?? 0), 0);
@@ -86,6 +89,9 @@ export function HeutePage() {
                 const parts: string[] = [];
                 if (detectedCount > 0) parts.push(`${detectedCount} ${detectedCount === 1 ? 'Verkauf erkannt' : 'Verkäufe erkannt'}`);
                 if (handovers.length > 0) parts.push(`${handovers.length} zu verschicken`);
+                if (reservations.length > 0) {
+                  parts.push(`${reservations.length} ${reservations.length === 1 ? 'Reservierung läuft' : 'Reservierungen laufen'} ab`);
+                }
                 if (reviewOpen > 0) parts.push(`${reviewOpen} zu prüfen`);
                 if (waiting > 0) parts.push(`${waiting} ${waiting === 1 ? 'Artikel wartet' : 'Artikel warten'}`);
                 if (tasks.length > 0) parts.push(`${tasks.length} ${tasks.length === 1 ? 'Preis' : 'Preise'}`);
@@ -101,6 +107,8 @@ export function HeutePage() {
       <DetectedSalesSection onCount={setDetectedCount} onChanged={refresh} />
 
       <HandoverSection entries={handovers} onChanged={refresh} />
+
+      <ReservationSection entries={reservations} onChanged={refresh} />
 
       {reviewQueue && (
         <ReviewQueueSection

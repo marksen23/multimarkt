@@ -290,6 +290,8 @@ function toView(sale: ItemSaleEntity, refunds: SaleRefundEntity[]): SaleRecordVi
 }
 
 function clearSaleMirror(item: ItemEntity): void {
+  item.reservedFor = null;
+  item.reservedUntil = null;
   item.saleProceedsEur = null;
   item.salePortal = null;
   item.saleFeeEur = null;

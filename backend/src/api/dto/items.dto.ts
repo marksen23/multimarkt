@@ -11,10 +11,12 @@ import {
   IsPositive,
   IsString,
   IsUUID,
+  Matches,
   MaxLength,
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { RESERVED_FOR_MAX } from '../../domain/listing/reservation';
 import { PHOTO_SHOTS, PhotoShot } from '../../domain/photo-quality/photo-briefing';
 
 export const STORAGE_LOCATION_MAX = 120;
@@ -43,6 +45,17 @@ export class BulkStorageLocationDto extends UpdateStorageLocationDto {
   @ArrayMaxSize(200, { message: 'Höchstens 200 Artikel auf einmal.' })
   @IsUUID(undefined, { each: true })
   itemIds: string[];
+}
+
+export class ReserveItemDto {
+  @IsString()
+  @Matches(/\S/, { message: 'Für wen ist der Artikel reserviert?' })
+  @MaxLength(RESERVED_FOR_MAX)
+  reservedFor: string;
+
+  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Die Frist muss die Form JJJJ-MM-TT haben.' })
+  reservedUntil: string;
 }
 
 export class ConfirmTruthDto {

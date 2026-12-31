@@ -36,6 +36,7 @@ function item(partial: Partial<MarkdownItemState> = {}): MarkdownItemState {
     currentPrice: 40,
     listingId: 'listing-1',
     onlineSince,
+    reservedUntil: null,
     suggestionFloor: 30,
     projections: [projection({})],
     openTasks: [],
@@ -56,6 +57,16 @@ describe('nextMarkdownPrice', () => {
 });
 
 describe('decideMarkdown', () => {
+  it('leaves a reserved article alone until the day after the deadline', () => {
+    const reserved = item({ onlineSince: new Date('2026-09-01T10:00:00.000Z'), reservedUntil: '2026-10-09' });
+    expect(decideMarkdown(reserved, due)).toEqual({ type: 'skip', reason: 'reserved' });
+    expect(describeMarkdown(reserved, now).summary).toBe('Reserviert bis 09.10.2026. So lange senkt die App nichts.');
+    expect(attentionCard(reserved, now)).toBeNull();
+    const nextDay = new Date('2026-10-10T10:00:00.000Z');
+    expect(decideMarkdown(reserved, { ...due, now: nextDay }).type).toBe('drop');
+    expect(attentionCard(reserved, nextDay)).not.toBeNull();
+  });
+
   it('stays quiet while the default is off', () => {
     const decision = decideMarkdown(
       item({ settings: { enabled: false, percent: 10, intervalDays: 7, attentionAfterDays: 21 } }),
