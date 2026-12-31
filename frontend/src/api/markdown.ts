@@ -12,6 +12,7 @@ export interface EffectiveMarkdown {
   running: boolean;
   paused: boolean;
   stopped: boolean;
+  reserved: boolean;
   percent: number;
   intervalDays: number;
   floorPrice: number | null;

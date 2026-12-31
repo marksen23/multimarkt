@@ -70,7 +70,7 @@ export function MarkdownPanel({ itemId, onChanged }: { itemId: string; onChanged
       <h2 className="text-micro uppercase text-ink-muted">Preissenkung</h2>
       <p className="text-body text-ink">{plan.effective.summary}</p>
       {plan.effective.lastError && <Notice tone="danger">{plan.effective.lastError}</Notice>}
-      {plan.effective.running && !plan.effective.waitingForConfirm && (
+      {plan.effective.running && !plan.effective.reserved && !plan.effective.waitingForConfirm && (
         <p className="text-label font-normal text-ink-faint">{dueLabel(plan.effective.nextDueAt, plan.effective.daysOnline)}</p>
       )}
       {error && <Notice tone="danger">{error}</Notice>}

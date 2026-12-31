@@ -25,6 +25,8 @@ function item(
     postalCode: '10115',
     logisticsCaptured: true,
     storageLocation: 'Regal 2',
+    reservedFor: 'Anna',
+    reservedUntil: '2026-10-09',
     purchasePriceEur: null,
     purchasePortal: null,
     purchaseDate: null,
@@ -96,6 +98,7 @@ describe('buildBackupDocument', () => {
       'item-2',
     ]);
     expect(document.articles[0].storageLocation).toBe('Regal 2');
+    expect(document.articles[0]).toMatchObject({ reservedFor: 'Anna', reservedUntil: '2026-10-09' });
     expect(document.articles[0]).not.toHaveProperty('purchasePriceEur');
     expect(document.purchases).toEqual([
       {

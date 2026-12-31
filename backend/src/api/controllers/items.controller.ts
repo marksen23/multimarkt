@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   Inject,
   Logger,
@@ -37,6 +38,7 @@ import {
   SaveChannelPackageDto,
   STORAGE_LOCATION_MAX,
   BulkStorageLocationDto,
+  ReserveItemDto,
   UpdateStorageLocationDto,
   UpdateTitleDto,
 } from '../dto/items.dto';
@@ -101,6 +103,7 @@ import {
 import { PhotoEnhancementService } from '../../application/photo-enhancement/photo-enhancement.service';
 import { PhotoQualityService } from '../../application/photo-quality/photo-quality.service';
 import { buildListingCopyFacts } from '../../domain/listing/kleinanzeigen-category';
+import { RESERVABLE_STATUSES, reservationDateError } from '../../domain/listing/reservation';
 import { photoZipName } from '../../domain/listing/photo-zip';
 import { buildStoreZip } from '../../domain/store-zip';
 import { coverThumbnailUrl, publishablePhoto, toPublicPhoto } from '../../domain/photo/publishable-photo';
@@ -839,6 +842,37 @@ export class ItemsController {
     if (!item) throw new NotFoundException(`Item ${id} not found`);
     item.storageLocation = blankToNull(dto.storageLocation);
     return this.dataSource.manager.save(item);
+  }
+
+  /** Für jemanden zurücklegen. Bis zur Frist senkt die App den Preis nicht. */
+  @Patch(':id/reservation')
+  async reserve(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReserveItemDto,
+  ): Promise<{ reserved: boolean }> {
+    const problem = reservationDateError(dto.reservedUntil, new Date());
+    if (problem) throw new BadRequestException(problem);
+    const { affected } = await this.dataSource.manager.update(
+      ItemEntity,
+      { id, userId: actor.userId!, status: In(RESERVABLE_STATUSES) },
+      { reservedFor: dto.reservedFor.trim(), reservedUntil: dto.reservedUntil },
+    );
+    if (!affected) throw new BadRequestException('Reservieren geht nur, solange der Artikel zu verkaufen ist.');
+    return { reserved: true };
+  }
+
+  @Delete(':id/reservation')
+  async release(
+    @CurrentActor() actor: ActorContext,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ reserved: boolean }> {
+    await this.dataSource.manager.update(
+      ItemEntity,
+      { id, userId: actor.userId! },
+      { reservedFor: null, reservedUntil: null },
+    );
+    return { reserved: false };
   }
 
   @Patch(':id/title')

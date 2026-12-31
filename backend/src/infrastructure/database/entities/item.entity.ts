@@ -219,6 +219,14 @@ export class ItemEntity {
   @Column({ name: 'storage_location', type: 'text', nullable: true })
   storageLocation: string | null;
 
+  /** Für wen der Artikel zurückgelegt ist. Nur zusammen mit `reservedUntil`. */
+  @Column({ name: 'reserved_for', type: 'text', nullable: true })
+  reservedFor: string | null;
+
+  /** Letzter Tag der Reservierung, JJJJ-MM-TT. */
+  @Column({ name: 'reserved_until', type: 'date', nullable: true })
+  reservedUntil: string | null;
+
   // Übergabe nach dem Verkauf. Zählt nur bei `status` = SOLD.
   @Column({ name: 'handover_status', type: 'text', default: 'open' })
   handoverStatus: HandoverStatus;

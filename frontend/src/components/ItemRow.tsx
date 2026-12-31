@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import type { ItemListEntry } from '../api/types';
 import { ChannelMarks } from './ChannelMarks';
 import { Icon, PhaseBadge, PHASE_BORDER, Spinner, statusInfo } from '../ui';
+import { reservationOf } from '../lib/reservation';
 import { formatEuro, relativeDate } from '../lib/format';
 
 export function ItemRow({
@@ -37,6 +38,7 @@ export function ItemRow({
         <div className="mt-1.5 flex items-center gap-2">
           <PhaseBadge status={item.status} />
           {price != null && <span className="text-label tabular-nums text-ink-muted">{formatEuro(price)}</span>}
+          {reservationOf(item) && <span className="shrink-0 text-label text-accent">Reserviert</span>}
           {item.storageLocation && (
             <span className="min-w-0 truncate text-label font-normal text-ink-muted">{item.storageLocation}</span>
           )}

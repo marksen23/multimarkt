@@ -5,6 +5,7 @@ import { systemApi, type DetectedSale } from '../../api/system';
 import type { ItemDetail } from '../../api/types';
 import { SaleCloseoutForm } from '../../components/SaleCloseoutForm';
 import { portalLabel } from '../../margin/sale-closeout';
+import { reservationOf } from '../../lib/reservation';
 import { Sheet } from '../../ui';
 
 export function SoldSheet({
@@ -74,7 +75,7 @@ export function SoldSheet({
             initialProceeds={initialProceeds}
             initialPortal={initialPortal}
             initialSoldOn={proposal?.soldOn}
-            initialBuyer={proposal?.buyer}
+            initialBuyer={proposal ? proposal.buyer : reservationOf(detail.item)?.reservedFor}
             initialFee={proposal?.marketplaceFeeEur}
             initialFeeSource={proposal?.marketplaceFeeEur != null ? 'actual' : null}
             initialShipping={proposal?.shippingEur}

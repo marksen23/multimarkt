@@ -1,6 +1,16 @@
+# Reservierung
+
+Status: **PR offen** auf Branch `claude/reservierung`
+
+- [x] Artikel mit Name und Frist zurücklegen, verlängern und freigeben. Der Name steht beim Verkauf als Käufer bereit.
+- [x] Bis zur Frist ruht die Preissenkung, auch die gemeinsame im Bestand.
+- [x] Am letzten Tag und danach steht der Artikel auf Heute.
+
+---
+
 # Jahresabschluss
 
-Status: **PR offen** auf Branch `claude/jahresabschluss`
+Status: **Gemergt** (#69)
 
 - [x] Der Plattform-Zähler folgt dem Jahr des gewählten Zeitraums. Vorher war das alte Jahr ab 1. Januar nicht mehr zu sehen.
 - [x] Ein verkauftes Bundle zählt im Plattform-Zähler als ein Verkauf, nicht je Artikel.

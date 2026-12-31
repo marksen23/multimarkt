@@ -62,6 +62,9 @@ export const itemsApi = {
     api.patch<{ updated: number }>('/items/storage-location', { itemIds, storageLocation }),
   updateStorageLocation: (id: string, storageLocation: string | null) =>
     api.patch<Item>(`/items/${id}/storage-location`, { storageLocation }),
+  reserve: (id: string, reservedFor: string, reservedUntil: string) =>
+    api.patch<{ reserved: boolean }>(`/items/${id}/reservation`, { reservedFor, reservedUntil }),
+  release: (id: string) => api.delete<{ reserved: boolean }>(`/items/${id}/reservation`),
   updateLogistics: (id: string, body: LogisticsDraft) =>
     api.patch<Item>(`/items/${id}/logistics`, body),
   updatePurchase: (

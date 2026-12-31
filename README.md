@@ -138,6 +138,10 @@ Unter **Verkäufe** trägst du Ausgaben ein, die zu keinem einzelnen Artikel geh
 
 An eine Ausgabe und an den Einkauf eines Artikels passen je bis zu 10 Belege als PDF oder Foto, höchstens 15 MB je Datei. Belege enthalten oft Namen und Adressen. Sie liegen deshalb in der Datenbank (Tabelle `receipts`) und nicht im Foto-Speicher, sind nur mit Anmeldung lesbar und stecken im Datenbank-Dump der Nacht-Sicherung. Fotos verkleinert der Server auf höchstens 2000 Pixel und entfernt Metadaten wie den Aufnahmeort. Wer eine Ausgabe löscht, löscht auch ihre Belege.
 
+### Reservierung
+
+Einen Artikel, der bereit oder online ist, legst du auf seiner Seite unter **Reservierung** für jemanden zurück, mit Name und Frist bis höchstens 90 Tage. Bis einschließlich dieses Tages senkt die App den Preis nicht, auch nicht über **Preis senken** im Bestand. Am letzten Tag und danach steht der Artikel auf **Heute**, bis du verlängerst, freigibst oder verkaufst. Nach der Frist läuft die Preissenkung weiter. Anzeigen ändert die Reservierung nicht: Bei eBay kann der Artikel trotzdem gekauft werden.
+
 ### Jahresabschluss
 
 Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewählten Zeitraums. Nach dem Jahreswechsel zeigt **Letztes Jahr** den Stand des alten Jahres, **Alle** zeigt das laufende. Ein verkauftes Bundle zählt als ein Verkauf.

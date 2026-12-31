@@ -46,6 +46,8 @@ describe('SaleRefundService', () => {
       saleShippingEur: 5,
       handoverStatus: 'shipped',
       trackingNumber: '0034',
+      reservedFor: 'Anna',
+      reservedUntil: '2026-10-09',
     } as ItemEntity;
     const refunds: SaleRefundEntity[] = [];
     const manager = {
@@ -109,6 +111,8 @@ describe('SaleRefundService', () => {
     expect(view.netProfitEur).toBe(-5);
     expect(item.status).toBe('READY');
     expect(item.saleProceedsEur).toBeNull();
+    expect(item.reservedFor).toBeNull();
+    expect(item.reservedUntil).toBeNull();
     expect(stored.restocked).toBe(true);
     expect(stateGuard.transitionItemWithManager).toHaveBeenCalledWith(
       expect.anything(),

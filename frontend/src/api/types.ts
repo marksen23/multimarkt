@@ -64,6 +64,9 @@ export interface Item {
   postalCode: string | null;
   logisticsCaptured: boolean;
   storageLocation: string | null;
+  /** Beides gesetzt oder beides null. `reservedUntil` ist der letzte Tag, JJJJ-MM-TT. */
+  reservedFor: string | null;
+  reservedUntil: string | null;
   /** Zählt nur bei verkauften Artikeln. `unknown`: verkauft, bevor es die Versandliste gab. */
   handoverStatus: 'open' | 'shipped' | 'picked_up' | 'unknown';
   handedOverAt: string | null;
