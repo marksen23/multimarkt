@@ -146,16 +146,6 @@ jobs:
           disable-animations: true
           script: bash ../scripts/ci-android-emulator.sh
 
-      # Vorübergehend, wird vor dem Merge entfernt.
-      - name: Ausgabe als Text
-        if: always()
-        run: |
-          for file in android/app/build/outputs/apk/release/app-release.apk android/screenshots/*.png; do
-            echo "BEGIN $(basename "$file") $(sha256sum "$file" | cut -d' ' -f1)"
-            base64 -w 4000 "$file"
-            echo "END"
-          done
-
       - name: Bildschirmfotos und Berichte
         if: always()
         uses: actions/upload-artifact@v4
