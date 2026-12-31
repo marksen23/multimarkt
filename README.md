@@ -150,6 +150,14 @@ Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewähl
 
 **Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
+### Eigene Notiz
+
+Am Artikel unter **Notiz** hältst du fest, was nur du wissen musst. Die Notiz steht in keiner Anzeige. Die Suche im Bestand findet sie, und nach dem Verkauf steht sie auf **Heute** bei der Sendung.
+
+### Verworfene Artikel zurückholen
+
+Verworfene Artikel stehen im Bestand unter **Archiv**. **Artikel zurückholen** bringt sie zurück zum Prüfen. Alte Anzeigen werden dabei nicht wieder geöffnet.
+
 ### Fotos ordnen und löschen
 
 Tippe am Artikel auf ein Foto. In der großen Ansicht machst du es zum Titelbild, verschiebst es oder löschst es. Die Reihenfolge gilt für Galerie, ZIP, Teilen und neue eBay-Anzeigen. Ein Foto muss bleiben. Während einer Analyse und solange der Artikel auf eBay online ist, lässt sich kein Foto löschen.

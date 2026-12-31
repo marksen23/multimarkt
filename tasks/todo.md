@@ -1,3 +1,12 @@
+# Eigene Notiz, verworfene Artikel zurückholen
+
+Status: **PR offen** auf Branch `claude/notiz-zurueckholen`, baut auf `claude/fotos-ordnen` auf
+
+- [x] Notiz am Artikel, in der Suche, bei der Sendung und in der lesbaren Sicherung.
+- [x] Zurückholen aus dem Archiv, nie direkt nach „Bereit“.
+
+---
+
 # Fotos löschen und ordnen
 
 Status: **PR offen** auf Branch `claude/fotos-ordnen`

@@ -5,6 +5,7 @@ function row(overrides: Partial<HandoverRow> = {}): HandoverRow {
     id: 'a',
     title: 'Jacke',
     storageLocation: 'Regal 2',
+    privateNote: null,
     buyer: null,
     portal: null,
     pickup: false,

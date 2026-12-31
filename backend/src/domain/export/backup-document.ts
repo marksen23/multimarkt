@@ -27,6 +27,7 @@ export interface BackupArticleSource {
   postalCode: string | null;
   logisticsCaptured: boolean;
   storageLocation: string | null;
+  privateNote?: string | null;
   reservedFor?: string | null;
   reservedUntil?: string | null;
   purchasePriceEur: number | null;
@@ -77,6 +78,7 @@ export interface BackupArticle {
   postalCode: string | null;
   logisticsCaptured: boolean;
   storageLocation: string | null;
+  privateNote: string | null;
   reservedFor: string | null;
   reservedUntil: string | null;
 }
@@ -189,6 +191,7 @@ function toArticle(item: BackupArticleSource): BackupArticle {
     postalCode: item.postalCode,
     logisticsCaptured: item.logisticsCaptured,
     storageLocation: item.storageLocation,
+    privateNote: item.privateNote ?? null,
     reservedFor: item.reservedFor ?? null,
     reservedUntil: item.reservedUntil ?? null,
   };

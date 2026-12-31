@@ -32,6 +32,15 @@ export class CreateItemDto {
   storageLocation?: string;
 }
 
+export const PRIVATE_NOTE_MAX = 1000;
+
+export class UpdatePrivateNoteDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(PRIVATE_NOTE_MAX)
+  privateNote?: string | null;
+}
+
 export class UpdateStorageLocationDto {
   @IsOptional()
   @IsString()

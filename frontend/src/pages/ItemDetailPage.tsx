@@ -21,6 +21,7 @@ import { nextReviewId } from '../lib/batch-session';
 import { PhotoGallery } from '../components/PhotoGallery';
 import { PhotoQualityPanel } from '../components/PhotoQualityPanel';
 import { ReceiptList } from '../components/ReceiptList';
+import { PrivateNoteForm } from '../components/PrivateNoteForm';
 import { PurchasePanel } from '../components/PurchasePanel';
 import { BuyerMessages } from '../components/BuyerMessages';
 import { ReservationForm } from '../components/ReservationForm';
@@ -451,6 +452,21 @@ export function ItemDetailPage() {
 
       <details className="rounded-card border border-line bg-surface shadow-card">
         <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
+          <span className="text-body font-semibold text-ink">Notiz</span>
+          <span className="min-w-0 truncate text-label font-normal text-ink-faint">{item.privateNote ?? 'optional'}</span>
+        </summary>
+        <div className="px-4 pb-4">
+          <PrivateNoteForm
+            key={item.privateNote ?? ''}
+            value={item.privateNote}
+            busy={busy}
+            onSave={(note) => run(() => itemsApi.updatePrivateNote(id, note))}
+          />
+        </div>
+      </details>
+
+      <details className="rounded-card border border-line bg-surface shadow-card">
+        <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
           <span className="text-body font-semibold text-ink">Einkauf</span>
           <span className="text-label font-normal text-ink-faint">
             {item.purchasePriceEur != null ? formatEuro(item.purchasePriceEur) : 'optional'}
@@ -480,7 +496,7 @@ export function ItemDetailPage() {
 
       <Sheet open={sheet === 'discard'} onClose={() => setSheet(null)} title="Artikel verwerfen?">
         <p className="text-body text-ink-muted mb-4">
-          Der Artikel wird storniert und verschwindet aus deinen Aufgaben. Das lässt sich nicht rückgängig machen.
+          Der Artikel verschwindet aus deinen Aufgaben. Du findest ihn im Bestand unter Archiv und kannst ihn dort zurückholen.
         </p>
         <div className="flex gap-2 [&>*]:flex-1">
           <Button variant="secondary" onClick={() => setSheet(null)}>

@@ -4,7 +4,7 @@ import { doneStatus, handoverMeta, handoverToast } from './handover-list';
 
 const entry: HandoverEntry = {
   bundleTitle: null,
-  parts: [{ itemId: 'a', title: 'Jacke', storageLocation: null }],
+  parts: [{ itemId: 'a', title: 'Jacke', storageLocation: null, privateNote: null }],
   buyer: 'Max',
   portal: 'Kleinanzeigen',
   method: 'shipping',

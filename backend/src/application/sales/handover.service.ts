@@ -31,6 +31,7 @@ export class HandoverService {
       SELECT i.id,
              i.title,
              i.storage_location AS "storageLocation",
+             i.private_note AS "privateNote",
              i.sale_buyer AS "buyer",
              i.sale_portal AS "portal",
              (i.pickup_only OR i.logistics_bulky) AS "pickup",
