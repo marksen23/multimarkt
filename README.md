@@ -8,6 +8,8 @@ Der Code ist der aktuelle Stand. Historische Entwürfe liegen unter `docs/archiv
 
 **Auf dem eigenen Windows-Rechner (mit Handy-Zugriff):** siehe [STARTANLEITUNG.md](STARTANLEITUNG.md), also `setup.ps1` einmalig, danach `start.ps1`.
 
+**Auf dem Android-Handy:** Die App dazu liegt in [android/](android/README.md).
+
 Für die Entwicklung: Node.js 20. Zwei Ordner: `backend/` und `frontend/`.
 
 ```bash

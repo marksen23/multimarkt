@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Multimarkt</string>
+    <string name="share_target">Neuer Artikel</string>
+    <string name="shortcut_new">Neuer Artikel</string>
+    <string name="shortcut_server">Serveradresse</string>
+
+    <string name="setup_title">Mit Multimarkt verbinden</string>
+    <string name="setup_text">Gib die Adresse ein, unter der du Multimarkt im Browser öffnest. In Coolify steht sie bei der App unter „Domains“.</string>
+    <string name="setup_label">Adresse</string>
+    <string name="setup_hint">https://resale.example.com</string>
+    <string name="setup_note">Mit http:// ist die Verbindung nicht verschlüsselt. Nutze das nur im eigenen WLAN.</string>
+    <string name="setup_connect">Verbinden</string>
+    <string name="setup_checking">Wird geprüft…</string>
+    <string name="setup_invalid">Das ist keine gültige Adresse.</string>
+    <string name="setup_unreachable">Unter dieser Adresse antwortet nichts. Läuft der PC, und ist das Handy im richtigen Netz? Beginnt die Adresse mit http://, gib das mit ein.</string>
+    <string name="setup_certificate">Das Zertifikat dieser Adresse ist nicht gültig. Prüfe die Domain in Coolify.</string>
+    <string name="setup_other">Unter dieser Adresse läuft etwas anderes als Multimarkt.</string>
+
+    <string name="error_title">Multimarkt ist nicht erreichbar</string>
+    <string name="error_text">%1$s antwortet nicht. Läuft der PC, und ist das Handy im richtigen Netz?</string>
+    <string name="error_retry">Erneut versuchen</string>
+    <string name="error_change">Adresse ändern</string>
+
+    <string name="saved">„%1$s“ liegt in Downloads.</string>
+    <string name="save_failed">„%1$s“ konnte nicht gespeichert werden.</string>
+    <string name="photos_failed">Die Fotos konnten nicht gelesen werden.</string>
+    <string name="no_app">Dafür ist keine passende App installiert.</string>
+</resources>
