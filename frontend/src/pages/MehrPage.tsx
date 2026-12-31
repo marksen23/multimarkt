@@ -12,6 +12,7 @@ const LINKS: { to: string; icon: IconName; title: string; text: string }[] = [
   { to: '/vorlagen', icon: 'tag', title: 'Vorlagen', text: 'Standardwerte für Versand, Abholung, Rückgabe und Zahlung' },
   { to: '/wiedervorlage', icon: 'inbox', title: 'Wiedervorlage', text: 'Artikel, die lange online sind und nicht verkauft wurden' },
   { to: '/bundles', icon: 'package', title: 'Bundles', text: 'Mehrere Artikel als Paket verkaufen' },
+  { to: '/etiketten', icon: 'qr', title: 'Etiketten', text: 'QR-Codes für Kisten und Artikel drucken' },
   { to: '/verkaeufe', icon: 'euro', title: 'Verkäufe & Gewinn', text: 'Gewinn, Ausgaben, Plattform-Zähler und CSV' },
   { to: '/sicherung', icon: 'download', title: 'Sicherung', text: 'Bestand exportieren und Fotos sichern' },
   { to: '/account', icon: 'user', title: 'Konto & Einstellungen', text: 'Statistik, Darstellung, Daten löschen' },

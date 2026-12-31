@@ -341,3 +341,56 @@ body {
     font-size: 16px !important;
   }
 }
+
+/* Etiketten: A4 mit 3 × 8 Stück zu je 70 × 37 mm. Maße in mm, damit sie auf Etikettenpapier passen. */
+@page labels {
+  size: A4 portrait;
+  margin: 0;
+}
+.label-print { display: none; }
+.label-sheet {
+  page: labels;
+  display: grid;
+  grid-template-columns: repeat(3, 70mm);
+  grid-auto-rows: 37mm;
+  align-content: start;
+  width: 210mm;
+  height: 296mm;
+  break-after: page;
+}
+.label-sheet:last-child { break-after: auto; }
+.label-cell {
+  display: flex;
+  align-items: center;
+  gap: 1mm;
+  width: 70mm;
+  height: 37mm;
+  padding: 3mm 4mm 3mm 3mm;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+}
+.label-code { flex: none; width: 31mm; height: 31mm; }
+.label-text { min-width: 0; flex: 1; }
+.label-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 10pt;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.label-title-large { font-size: 14pt; }
+.label-detail {
+  margin-top: 1mm;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 8pt;
+}
+@media print {
+  body:has(> .label-print) > :not(.label-print) { display: none; }
+  .label-print { display: block; }
+}

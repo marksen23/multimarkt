@@ -150,6 +150,12 @@ Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewähl
 
 **Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
+### Etiketten mit QR-Code
+
+Unter **Mehr**, **Etiketten** druckst du QR-Codes für Lagerorte und Artikel. Einzelne Artikel wählst du im Bestand über **Auswählen**, **Etiketten** oder am Artikel im Menü **⋯**. Ein Scan mit der Handykamera öffnet im Browser den Artikel oder alles, was an diesem Lagerort liegt. Das Handy muss Multimarkt dafür erreichen und angemeldet sein.
+
+Die Codes enthalten die Adresse, unter der du Multimarkt beim Drucken geöffnet hast. Drucke deshalb nicht über `localhost`. Ändert sich die Adresse, brauchst du neue Etiketten. Der Bogen ist A4 mit 24 Etiketten zu 70 × 37 mm. Stell beim Drucken die Skalierung auf 100 %. In der Android-App geht Drucken nicht.
+
 ### Ähnlichen Artikel anlegen
 
 Hast du das gleiche Stück noch einmal, wähle am Artikel im Menü **⋯** den Punkt **Ähnlichen Artikel anlegen**, auch bei verkauften Artikeln. Titel, Merkmale, Versandangaben und Lagerort kommen vom Vorbild. Fotos, Zustand, Mängel, Einkauf und Preis erfasst du neu. Übernommene Merkmale stehen in der Prüfung als unsicher. Was die neuen Fotos zeigen, geht vor, und bei einer anderen Kategorie fallen sie weg.

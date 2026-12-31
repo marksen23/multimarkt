@@ -19,6 +19,7 @@ import { SalesPage } from './pages/SalesPage';
 import { SicherungPage } from './pages/SicherungPage';
 import { EinkaufspreisePage } from './pages/EinkaufspreisePage';
 import { EinrichtungPage } from './pages/EinrichtungPage';
+import { EtikettenPage } from './pages/EtikettenPage';
 import { MitteilungenPage } from './pages/MitteilungenPage';
 import { VorlagenPage } from './pages/VorlagenPage';
 import { WiedervorlagePage } from './pages/WiedervorlagePage';
@@ -47,6 +48,7 @@ function App() {
               <Route path="/mitteilungen" element={<MitteilungenPage />} />
               <Route path="/vorlagen" element={<VorlagenPage />} />
               <Route path="/einkaufspreise" element={<EinkaufspreisePage />} />
+              <Route path="/etiketten" element={<EtikettenPage />} />
               <Route path="/wiedervorlage" element={<WiedervorlagePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

@@ -37,7 +37,7 @@ const BOTTOM_LEFT: NavItem[] = [
 ];
 const BOTTOM_RIGHT: NavItem[] = [
   { to: '/ankauf', label: 'Ankauf', icon: 'search' },
-  { to: '/mehr', label: 'Mehr', icon: 'grid', alsoActive: ['/bundles', '/account', '/verkaeufe', '/sicherung', '/einrichtung', '/vorlagen', '/wiedervorlage'] },
+  { to: '/mehr', label: 'Mehr', icon: 'grid', alsoActive: ['/bundles', '/account', '/verkaeufe', '/sicherung', '/einrichtung', '/vorlagen', '/wiedervorlage', '/etiketten', '/einkaufspreise'] },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
