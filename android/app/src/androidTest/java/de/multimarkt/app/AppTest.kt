@@ -70,6 +70,8 @@ class AppTest {
 
         device.findObject(By.res(context.packageName, "address")).text = server.removePrefix("http://")
         tapConnect()
+        waitFor("Multimarkt", "document.readyState === 'complete' && location.origin === '$server'")
+        js("localStorage.clear(); location.reload(); true")
         waitFor("Zugangsabfrage", "document.body.innerText.includes('Zugriffstoken')")
         js("localStorage.setItem('resale_os_access_token', '$token'); location.assign('/'); true")
         waitFor("Startseite", "document.querySelector('nav') !== null")
@@ -112,12 +114,12 @@ class AppTest {
         openApp("/new")
         waitFor("Formular", "document.body.innerText.includes('Aus der Galerie')")
 
-        device.wait(Until.findObject(By.textContains("Fotos aufnehmen")), WAIT).click()
+        tap("Fotos aufnehmen")
         waitFor("Kamerafoto", "document.body.innerText.includes('Titelbild')")
         assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, outside.opened.last().action)
 
         outside.galleryPhoto = galleryPhoto()
-        device.wait(Until.findObject(By.textContains("Aus der Galerie")), WAIT).click()
+        tap("Aus der Galerie")
         waitFor("Galeriefoto", "document.body.innerText.includes('Foto 2')")
         val gallery = outside.opened.last()
         assertEquals(Intent.ACTION_GET_CONTENT, gallery.action)
@@ -158,7 +160,15 @@ class AppTest {
     @Test
     fun fremdeSeitenOeffnenAusserhalb() {
         openApp("/bestand")
-        js("const a = document.createElement('a'); a.href = 'https://example.com/x'; a.target = '_blank'; document.body.append(a); a.click(); true")
+        js(
+            """
+            const a = document.createElement('a');
+            a.href = 'https://example.com/x'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Fremde Seite';
+            a.style = 'position:fixed;inset:30% 10% auto;padding:40px;z-index:999;background:#fff';
+            document.body.append(a); true
+            """,
+        )
+        tap("Fremde Seite")
         waitUntil("Browser") { outside.opened.any { it.action == Intent.ACTION_VIEW && it.dataString == "https://example.com/x" } }
         assertEquals("\"/bestand\"", js("location.pathname"))
     }
@@ -190,6 +200,19 @@ class AppTest {
     }
 
     private fun tapConnect() = device.findObject(By.res(context.packageName, "connect")).click()
+
+    /** Ein echter Tipp. Ohne ihn öffnet die WebView weder Dateiauswahl noch neue Seiten. */
+    private fun tap(label: String) {
+        val find = "[...document.querySelectorAll('button, a')].find((e) => e.innerText.includes('$label'))"
+        js("$find.scrollIntoView({ block: 'center' }); true")
+        Thread.sleep(1_000)
+        val spot = checkNotNull(
+            js("const r = $find.getBoundingClientRect(); [r.x + r.width / 2, r.y + r.height / 2].map((v) => v * devicePixelRatio).join(' ')"),
+        ).trim('"').split(' ').map { it.toFloat().toInt() }
+        val corner = IntArray(2)
+        scenario.onActivity { it.findViewById<ViewGroup>(R.id.web_container).getChildAt(0).getLocationOnScreen(corner) }
+        device.click(corner[0] + spot[0], corner[1] + spot[1])
+    }
 
     private fun js(script: String): String? {
         val done = CountDownLatch(1)

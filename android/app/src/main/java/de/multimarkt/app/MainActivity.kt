@@ -134,7 +134,6 @@ class MainActivity : ComponentActivity(), WebBridge.Host {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        setIntent(intent)
         if (intent.action == ACTION_NEW_ITEM) origin?.let { webView?.loadUrl("$it$NEW_ITEM_PATH") }
         handleIntent(intent)
     }
@@ -157,6 +156,8 @@ class MainActivity : ComponentActivity(), WebBridge.Host {
         if (intent.action == ACTION_NEW_ITEM) "$origin$NEW_ITEM_PATH" else "$origin/"
 
     private fun handleIntent(intent: Intent) {
+        // Aus der Übersicht geöffnet: Android wiederholt den alten Auftrag, die Fotos sind aber längst da.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         when (intent.action) {
             ACTION_CHANGE_SERVER -> showSetup()
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> receivePhotos(sharedUris(intent))

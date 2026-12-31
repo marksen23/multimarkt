@@ -35,7 +35,7 @@ jobs:
           persist-credentials: false
 
       - name: Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -109,7 +109,7 @@ jobs:
           node-version: 20.20.2
 
       - name: Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -145,6 +145,16 @@ jobs:
           working-directory: android
           disable-animations: true
           script: bash ../scripts/ci-android-emulator.sh
+
+      # Vorübergehend, wird vor dem Merge entfernt.
+      - name: Ausgabe als Text
+        if: always()
+        run: |
+          for file in android/app/build/outputs/apk/release/app-release.apk android/screenshots/*.png; do
+            echo "BEGIN $(basename "$file") $(sha256sum "$file" | cut -d' ' -f1)"
+            base64 -w 4000 "$file"
+            echo "END"
+          done
 
       - name: Bildschirmfotos und Berichte
         if: always()
