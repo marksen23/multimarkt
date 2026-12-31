@@ -7,6 +7,7 @@ import {
   feesAndShippingEur,
   formatCsvAmount,
   rowProfitEur,
+  summarizeCategories,
   SaleLedgerRow,
   summarizeSales,
 } from './sales-report';
@@ -20,6 +21,7 @@ function row(overrides: Partial<SaleLedgerRow> = {}): SaleLedgerRow {
     saleDate: '2026-11-11',
     createdOn: '2026-11-01',
     channel: 'eBay',
+    category: null,
     proceedsEur: 40,
     feeEur: 4,
     feeSource: null,
@@ -36,6 +38,31 @@ function row(overrides: Partial<SaleLedgerRow> = {}): SaleLedgerRow {
     ...overrides,
   };
 }
+
+describe('summarizeCategories', () => {
+  it('puts the best category first and averages only sales with a known profit', () => {
+    const categories = summarizeCategories([
+      row({ category: 'Medien', netProfitEur: 2 }),
+      row({ category: 'Kleidung', netProfitEur: 16 }),
+      row({ category: 'Kleidung', netProfitEur: 5, saleDate: '2026-11-05' }),
+      row({ category: 'Kleidung', netProfitEur: null, purchasePriceEur: null }),
+      row({ netProfitEur: null, purchasePriceEur: null }),
+      row({ category: 'Möbel', netProfitEur: null, purchasePriceEur: null }),
+    ]);
+
+    expect(categories.map((entry) => entry.category)).toEqual(['Kleidung', 'Medien', 'Möbel', 'Ohne Warenart']);
+    expect(categories[0]).toEqual({
+      category: 'Kleidung',
+      salesCount: 3,
+      netProfitEur: 21,
+      profitCount: 2,
+      averageProfitEur: 10.5,
+      averageDaysToSale: 8,
+    });
+    expect(categories[2]).toMatchObject({ netProfitEur: null, averageProfitEur: null, profitCount: 0 });
+    expect(summarizeCategories([])).toEqual([]);
+  });
+});
 
 describe('fees and profit', () => {
   it('adds fee and shipping after rounding each amount', () => {

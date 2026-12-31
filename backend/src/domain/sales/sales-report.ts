@@ -49,6 +49,8 @@ export interface SaleLedgerRow {
   saleDate: string | null;
   createdOn: string | null;
   channel: string;
+  /** Warenart aus den Merkmalen, null ohne Angabe. */
+  category: string | null;
   proceedsEur: number | null;
   feeEur: number | null;
   feeSource: MoneySource | null;
@@ -85,6 +87,18 @@ export interface ChannelBreakdown {
   purchaseCostEur: number;
   netProfitEur: number | null;
 }
+
+export interface CategoryBreakdown {
+  category: string;
+  salesCount: number;
+  netProfitEur: number | null;
+  /** So viele Verkäufe stecken im Gewinn. Ohne Verkaufs- oder Einkaufspreis fehlt einer. */
+  profitCount: number;
+  averageProfitEur: number | null;
+  averageDaysToSale: number | null;
+}
+
+export const NO_CATEGORY = 'Ohne Warenart';
 
 export interface Dac7PlatformProgress {
   channel: string;
@@ -144,6 +158,32 @@ export function summarizeSales(rows: SaleLedgerRow[]): {
         netProfitEur: group.netProfitEur,
       })),
   };
+}
+
+/** Je Warenart, der höchste Gewinn zuerst, Warenarten ohne bekannten Gewinn am Ende. */
+export function summarizeCategories(rows: SaleLedgerRow[]): CategoryBreakdown[] {
+  const byCategory = new Map<string, SaleLedgerRow[]>();
+  for (const row of rows) {
+    const category = row.category ?? NO_CATEGORY;
+    byCategory.set(category, [...(byCategory.get(category) ?? []), row]);
+  }
+  return [...byCategory.entries()]
+    .map(([category, group]) => {
+      const { salesCount, netProfitEur, averageDaysToSale } = summarizeGroup(group);
+      const profitCount = group.filter((row) => rowProfitEur(row) != null).length;
+      return {
+        category,
+        salesCount,
+        netProfitEur,
+        profitCount,
+        averageProfitEur: netProfitEur == null || profitCount === 0 ? null : roundMoney(netProfitEur / profitCount),
+        averageDaysToSale,
+      };
+    })
+    .sort(
+      (a, b) =>
+        (b.netProfitEur ?? -Infinity) - (a.netProfitEur ?? -Infinity) || a.category.localeCompare(b.category, 'de'),
+    );
 }
 
 /** Ein verkauftes Bundle ist ein Verkauf, egal wie viele Artikel darin sind. */

@@ -25,6 +25,16 @@ export interface SalesChannel {
   netProfitEur: number | null;
 }
 
+export interface SalesCategory {
+  category: string;
+  salesCount: number;
+  netProfitEur: number | null;
+  /** So viele Verkäufe stecken im Gewinn. */
+  profitCount: number;
+  averageProfitEur: number | null;
+  averageDaysToSale: number | null;
+}
+
 export interface Dac7Progress {
   channel: string;
   year: number;
@@ -106,6 +116,7 @@ export interface SalesOverview {
   year: number;
   kpis: SalesKpis;
   channels: SalesChannel[];
+  categories: SalesCategory[];
   dac7: Dac7Progress[];
   items: SoldSaleItem[];
   /** Ausgaben ohne Artikelbezug im selben Zeitraum. */

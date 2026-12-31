@@ -1,6 +1,15 @@
+# Was sich lohnt
+
+Status: **PR offen** auf Branch `claude/was-sich-lohnt`
+
+- [x] Gewinn, Gewinn je Stück und Verkaufsdauer je Warenart auf der Seite Verkäufe.
+- [x] Hinweis bei unbekanntem Gewinn und bei wenigen Verkäufen.
+
+---
+
 # Eigene Notiz, verworfene Artikel zurückholen
 
-Status: **PR offen** auf Branch `claude/notiz-zurueckholen`, baut auf `claude/fotos-ordnen` auf
+Status: **Gemergt** (#78)
 
 - [x] Notiz am Artikel, in der Suche, bei der Sendung und in der lesbaren Sicherung.
 - [x] Zurückholen aus dem Archiv, nie direkt nach „Bereit“.
@@ -9,7 +18,7 @@ Status: **PR offen** auf Branch `claude/notiz-zurueckholen`, baut auf `claude/fo
 
 # Fotos löschen und ordnen
 
-Status: **PR offen** auf Branch `claude/fotos-ordnen`
+Status: **Gemergt** (#77)
 
 - [x] Foto in der großen Ansicht löschen, verschieben, zum Titelbild machen.
 - [x] Schutz: letztes Foto, laufende Analyse, laufende eBay-Anzeige.
