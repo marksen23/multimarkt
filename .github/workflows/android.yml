@@ -144,7 +144,9 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          # Ohne Google-Dienste: Die starten nach dem Hochfahren neu, und Android
+          # beendet dabei jede App, die gerade ihre Schriften benutzt.
+          target: default
           arch: x86_64
           profile: pixel_6
           working-directory: android
