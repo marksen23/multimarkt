@@ -30,14 +30,12 @@ export function PurchasePanel({
   const [date, setDate] = useState(item.purchaseDate ? item.purchaseDate.slice(0, 10) : '');
   const [condition, setCondition] = useState(item.purchaseCondition ?? '');
   const [url, setUrl] = useState(item.purchaseUrl ?? '');
-  const [saved, setSaved] = useState(false);
 
   const priceNumber = price.trim() === '' ? null : Number(price.replace(',', '.'));
   const priceValid = priceNumber != null && Number.isFinite(priceNumber) && priceNumber >= 0;
 
   const save = async () => {
     if (!priceValid || priceNumber == null) return;
-    setSaved(false);
     await onSave({
       price: priceNumber,
       portal: portal.trim() || null,
@@ -45,8 +43,6 @@ export function PurchasePanel({
       condition: condition.trim() || null,
       url: url.trim() || null,
     });
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
   };
 
   return (
@@ -121,8 +117,8 @@ export function PurchasePanel({
           <Icon name="external" size={14} />
         </a>
       )}
-      <Button block size="md" loading={busy} disabled={busy || !priceValid} icon={saved ? 'check' : undefined} onClick={() => void save()}>
-        {saved ? 'Einkauf gespeichert' : 'Einkauf speichern'}
+      <Button block size="md" loading={busy} disabled={busy || !priceValid} onClick={() => void save()}>
+        Einkauf speichern
       </Button>
     </Card>
   );

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import type { ItemListEntry } from '../api/types';
 import { formatEuro } from '../lib/format';
 import { tiedCapital } from '../lib/tied-capital';
-import { Card } from '../ui';
+import { ButtonLink, Card } from '../ui';
 
 const articles = (count: number) => (count === 1 ? '1 Artikel' : `${count} Artikel`);
 
@@ -24,6 +24,11 @@ export function TiedCapitalCard({ entries }: { entries: ItemListEntry[] }) {
             ? `${articles(missing)} ohne Einkaufspreis ${missing === 1 ? 'fehlt' : 'fehlen'} in der Summe.`
             : 'Bei keinem unverkauften Artikel steht ein Einkaufspreis.')}
       </p>
+      {missing > 0 && (
+        <ButtonLink to="/einkaufspreise" variant="secondary" size="sm">
+          Einkaufspreise nachtragen
+        </ButtonLink>
+      )}
       {longest.length > 0 && (
         <div>
           <p className="text-label text-ink">Liegt am längsten</p>

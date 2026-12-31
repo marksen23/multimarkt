@@ -70,11 +70,11 @@ export const itemsApi = {
   updatePurchase: (
     id: string,
     body: {
-      price: number | null;
-      portal: string | null;
-      date: string | null;
-      condition: string | null;
-      url: string | null;
+      price?: number | null;
+      portal?: string | null;
+      date?: string | null;
+      condition?: string | null;
+      url?: string | null;
     },
   ) => api.patch<Item>(`/items/${id}/purchase`, body),
   get: (id: string) => api.get<ItemDetail>(`/items/${id}`),

@@ -148,9 +148,13 @@ Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewähl
 
 **Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
+### Nachrichten an Käufer
+
+Am Artikel stehen unter **Nachrichten an Käufer** Texte zum Kopieren, passend zum Stand: noch zu haben, reserviert, danke für den Kauf, abholbereit oder verschickt mit Sendungsnummer. Den Text kannst du vor dem Kopieren ändern, gesendet wird nichts. Der Preis steht nur drin, wenn er auf allen Portalen gleich ist, und Versand oder Abholung nur, wenn du sie erfasst hast.
+
 ### Gebundenes Geld
 
-Unter **Mehr**, **Konto & Einstellungen** steht, wie viel Einkaufsgeld in unverkaufter Ware steckt, dazu die fünf Artikel, die am längsten liegen. Die Liegezeit zählt ab dem Einkaufsdatum, sonst ab dem Tag, an dem du den Artikel angelegt hast. Artikel ohne Einkaufspreis fehlen in der Summe und werden getrennt gezählt. Verkaufte, archivierte und stornierte Artikel zählen nicht.
+Unter **Mehr**, **Konto & Einstellungen** steht, wie viel Einkaufsgeld in unverkaufter Ware steckt, dazu die fünf Artikel, die am längsten liegen. Die Liegezeit zählt ab dem Einkaufsdatum, sonst ab dem Tag, an dem du den Artikel angelegt hast. Artikel ohne Einkaufspreis fehlen in der Summe und werden getrennt gezählt. Über **Einkaufspreise nachtragen** füllst du sie in einer Liste nacheinander aus. Verkaufte, archivierte und stornierte Artikel zählen nicht.
 
 ### Mehrere Artikel auf einmal ändern
 

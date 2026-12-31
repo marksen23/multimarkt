@@ -19,12 +19,35 @@ test.describe('Gebundenes Geld', () => {
     await page.getByLabel('Einkaufspreis in Euro').fill('12,50');
     await page.getByLabel('Einkaufsdatum').fill('2020-01-01');
     await page.getByRole('button', { name: 'Einkauf speichern' }).click();
-    await expect(page.getByText('12.50 €')).toBeVisible();
+    await expect(page.getByText('Einkauf gespeichert.')).toBeVisible();
 
     await page.goto('/account');
     await expect(row).toContainText('12,50 €');
     await expect(row).toContainText(/\d{4} Tage/);
     await row.click();
     await expect(page).toHaveURL(new RegExp(`${itemPath}$`));
+  });
+
+  test('Fehlender Einkaufspreis lässt sich in der Liste nachtragen', async ({ page }) => {
+    await signIn(page);
+    await createReadyItem(page);
+    const itemPath = new URL(page.url()).pathname;
+
+    await page.goto('/account');
+    await page.getByRole('link', { name: 'Einkaufspreise nachtragen' }).click();
+    await expect(page.getByRole('heading', { name: 'Einkaufspreise' })).toBeVisible();
+    const link = page.locator(`a[href="${itemPath}"]`);
+    const row = link.locator('..');
+    const save = row.getByRole('button', { name: 'Speichern' });
+
+    await row.getByRole('textbox').fill('1.234,50');
+    await expect(save).toBeDisabled();
+    await row.getByRole('textbox').fill('7,30');
+    await save.click();
+    await expect(page.getByText('Einkaufspreis gespeichert.')).toBeVisible();
+    await expect(link).toHaveCount(0);
+
+    await page.goto(itemPath);
+    await expect(page.locator('summary', { hasText: 'Einkauf' })).toContainText('7,30 €');
   });
 });

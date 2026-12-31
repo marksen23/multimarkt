@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { copyText } from '../lib/clipboard';
 import {
   negotiationApi,
   type NegotiationPlatform,
-  type NegotiationReply,
   type NegotiationSuggestion,
 } from '../api/negotiation';
 import { ApiRequestError } from '../api/client';
+import { CopyTextCard } from './CopyTextCard';
 import { formatEur } from '../margin/sale-closeout';
 import { Button, Card, Notice, PageHeader, SectionLabel, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
@@ -164,60 +163,15 @@ function SuggestionResult({
 
       <SectionLabel>Drei Antworten</SectionLabel>
       {result.replies.map((reply) => (
-        <ReplyCard key={reply.id} reply={reply} platformLabel={platformLabel} />
+        <CopyTextCard
+          key={reply.id}
+          label={reply.label}
+          text={reply.text}
+          highlighted={reply.recommended}
+          noun="Antwort"
+          hint={`Zum Einfügen bei ${platformLabel}. Es wird nichts gesendet.`}
+        />
       ))}
-    </div>
-  );
-}
-
-function ReplyCard({ reply, platformLabel }: { reply: NegotiationReply; platformLabel: string }) {
-  const [text, setText] = useState(reply.text);
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
-
-  const copy = async () => {
-    try {
-      await copyText(text);
-      setCopyState('copied');
-    } catch {
-      setCopyState('error');
-    }
-    window.setTimeout(() => setCopyState('idle'), 1800);
-  };
-
-  return (
-    <div
-      className={`bg-surface border rounded-card shadow-card p-3 space-y-2 ${
-        reply.recommended ? 'border-accent' : 'border-line'
-      }`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-body font-bold text-ink">{reply.label}</h3>
-        {reply.recommended && (
-          <span className="text-micro uppercase text-accent">Vorschlag</span>
-        )}
-      </div>
-      <textarea
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        rows={4}
-        aria-label={reply.label}
-        className={`${inputClass} resize-none`}
-      />
-      <Button
-        block
-        size="md"
-        icon={copyState === 'copied' ? 'check' : 'copy'}
-        onClick={() => void copy()}
-      >
-        {copyState === 'copied'
-          ? 'Antwort kopiert'
-          : copyState === 'error'
-            ? 'Kopieren nicht möglich — Text markieren'
-            : 'Antwort kopieren'}
-      </Button>
-      <p className="text-label font-normal text-ink-faint text-center">
-        Zum Einfügen bei {platformLabel}. Es wird nichts gesendet.
-      </p>
     </div>
   );
 }

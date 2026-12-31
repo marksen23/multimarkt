@@ -1,6 +1,16 @@
+# Nachrichten an Käufer, Einkaufspreise nachtragen
+
+Status: **PR offen** auf Branch `claude/kaeufer-nachrichten`
+
+- [x] Texte zum Kopieren am Artikel, passend zu Reservierung, Verkauf und Versand.
+- [x] Liste aller unverkauften Artikel ohne Einkaufspreis, zum Eintragen der Reihe nach.
+- [x] „Einkauf gespeichert“ erscheint jetzt am Artikel.
+
+---
+
 # Gebundenes Geld
 
-Status: **PR offen** auf Branch `claude/gebundenes-geld`
+Status: **Gemergt** (#71)
 
 - [x] Summe der Einkaufspreise unverkaufter Artikel auf der Kontoseite, neben dem Lagerwert.
 - [x] Artikel ohne Einkaufspreis getrennt gezählt.
