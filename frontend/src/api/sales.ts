@@ -102,6 +102,7 @@ export interface SalesOverview {
   period: SalesPeriod;
   from: string | null;
   to: string | null;
+  /** Kalenderjahr des Plattform-Zählers. */
   year: number;
   kpis: SalesKpis;
   channels: SalesChannel[];
@@ -125,6 +126,7 @@ export interface HandoverUpdate {
 export const salesApi = {
   overview: (period: SalesPeriod) => api.get<SalesOverview>(`/sales?period=${period}`),
   csv: (period: SalesPeriod) => api.download(`/sales/csv?period=${period}`),
+  archive: (period: SalesPeriod) => api.download(`/sales/archive?period=${period}`),
   forItem: (itemId: string) => api.get<SaleRecord | null>(`/sales/for-item/${itemId}`),
   updateHandover: (itemId: string, body: HandoverUpdate) =>
     api.patch<{ itemIds: string[] }>(`/sales/for-item/${itemId}/handover`, body),

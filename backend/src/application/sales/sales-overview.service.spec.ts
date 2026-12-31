@@ -43,7 +43,7 @@ describe('SalesOverviewService', () => {
     expect(query).not.toHaveBeenCalled();
   });
 
-  it('keeps last year out of this month and still counts this calendar year for DAC7', async () => {
+  it('keeps last year out of this month and counts DAC7 for the year of the period', async () => {
     const service = serviceWith([
       sold(),
       sold({
@@ -82,8 +82,21 @@ describe('SalesOverviewService', () => {
     expect(lastYear.items.map((item) => item.id)).toEqual(['item-2']);
     expect(lastYear.kpis.netProfitEur).toBeNull();
     expect(lastYear.dac7).toEqual([
-      expect.objectContaining({ channel: 'eBay', year: 2026, salesCount: 1 }),
+      expect.objectContaining({ channel: 'Vinted', year: 2025, salesCount: 1, thresholdReached: true }),
     ]);
+    expect(lastYear.year).toBe(2025);
+    expect((await service.overview('user-1', 'all', now)).year).toBe(2026);
+  });
+
+  it('shows December in January with the counter of the old year', async () => {
+    const service = serviceWith([sold({ sale_date: '2026-12-30' })]);
+    const january = new Date('2027-01-02T12:00:00.000Z');
+    for (const period of ['last_month', 'last_year']) {
+      expect((await service.overview('user-1', period, january)).dac7).toEqual([
+        expect.objectContaining({ year: 2026, salesCount: 1 }),
+      ]);
+    }
+    expect((await service.overview('user-1', 'this_year', january)).dac7).toEqual([]);
   });
 
   it('subtracts the expenses of the same period after the profit of the sales', async () => {

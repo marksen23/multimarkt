@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ApiRequestError } from '../api/client';
 import { receiptsApi, type Receipt, type ReceiptOwner } from '../api/receipts';
+import { saveFile } from '../lib/save-file';
 import { formatFileSize, receiptFileError } from '../sales/receipt';
 import { Icon, Notice } from '../ui';
 import { ReceiptPicker } from './ReceiptPicker';
@@ -8,17 +9,6 @@ import { ReceiptViewer } from './ReceiptViewer';
 
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof ApiRequestError ? error.body.message : fallback;
-}
-
-function saveFile(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /** Belege ansehen, hinzufügen und löschen. Fotos öffnen in der App, PDFs lädt der Browser herunter. */

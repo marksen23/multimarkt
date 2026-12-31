@@ -27,6 +27,7 @@ export interface SalesOverview {
   period: SalesPeriod;
   from: string | null;
   to: string | null;
+  /** Kalenderjahr des Plattform-Zählers: das Jahr des Zeitraums, bei „Alle“ das laufende. */
   year: number;
   kpis: SalesKpis;
   channels: ChannelBreakdown[];
@@ -42,6 +43,7 @@ export interface SalesCsvFile {
 }
 
 interface SoldRow {
+  bundle_id?: string | null;
   sale_id?: string | null;
   id: string;
   title: string | null;
@@ -80,7 +82,7 @@ export class SalesOverviewService {
     const range = periodRange(period, now);
     const [rows, expenses] = await Promise.all([this.load(userId), this.expenses.list(userId, range)]);
     const selected = rows.filter((row) => inSalesPeriod(row.saleDate, range));
-    const year = Number(berlinIsoDate(now).slice(0, 4));
+    const year = Number((range.from ?? berlinIsoDate(now)).slice(0, 4));
     const summary = summarizeSales(selected);
     return {
       period,
@@ -116,7 +118,7 @@ export class SalesOverviewService {
   private async load(userId: string): Promise<SaleLedgerRow[]> {
     const rows: SoldRow[] = await this.dataSource.query(
       `
-      SELECT * FROM (
+      SELECT sales.*, sold_bundle.id AS bundle_id FROM (
           SELECT s.id AS sale_id,
                  i.id,
                  i.title,
@@ -184,9 +186,18 @@ export class SalesOverviewService {
                 WHERE s.item_id = i.id AND s.restocked = FALSE
             )
       ) sales
+      -- Ein Verkauf mit Rückgabe ins Lager war vor dem Bundle.
+      LEFT JOIN LATERAL (
+          SELECT b.id
+          FROM bundle_items bi
+          INNER JOIN bundles b ON b.id = bi.bundle_id AND b.status = 'SOLD'
+          WHERE bi.item_id = sales.id
+            AND NOT sales.restocked
+          LIMIT 1
+      ) sold_bundle ON TRUE
       ORDER BY COALESCE(sale_date, (sold_at AT TIME ZONE 'Europe/Berlin')::date) DESC NULLS LAST,
                sold_at DESC NULLS LAST,
-               id ASC
+               sales.id ASC
       `,
       [userId],
     );
@@ -199,6 +210,7 @@ export class SalesOverviewService {
     const refunds = readRefunds(row.refunds);
     const ledger: SaleLedgerRow = {
       saleId: row.sale_id ?? null,
+      bundleId: row.bundle_id ?? null,
       id: row.id,
       title: row.title,
       saleDate,

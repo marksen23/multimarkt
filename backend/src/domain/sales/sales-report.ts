@@ -42,6 +42,8 @@ const CANONICAL_CHANNEL: Record<string, string> = {
 
 export interface SaleLedgerRow {
   saleId: string | null;
+  /** Gesetzt, wenn der Artikel in einem Bundle verkauft wurde. */
+  bundleId: string | null;
   id: string;
   title: string | null;
   saleDate: string | null;
@@ -144,28 +146,29 @@ export function summarizeSales(rows: SaleLedgerRow[]): {
   };
 }
 
+/** Ein verkauftes Bundle ist ein Verkauf, egal wie viele Artikel darin sind. */
 export function dac7Progress(rows: SaleLedgerRow[], year: number): Dac7PlatformProgress[] {
   const prefix = `${year}-`;
-  const buckets = new Map<string, { count: number; proceedsCents: number }>();
-  for (const row of rows) {
-    if (row.saleDate == null || !row.saleDate.startsWith(prefix)) continue;
+  const buckets = new Map<string, { sales: Set<string>; proceedsCents: number }>();
+  rows.forEach((row, index) => {
+    if (row.saleDate == null || !row.saleDate.startsWith(prefix)) return;
     const money = adjustSaleMoney(row);
-    if (!money.countsForDac7) continue;
-    const bucket = buckets.get(row.channel) ?? { count: 0, proceedsCents: 0 };
-    bucket.count += 1;
+    if (!money.countsForDac7) return;
+    const bucket = buckets.get(row.channel) ?? { sales: new Set<string>(), proceedsCents: 0 };
+    bucket.sales.add(row.bundleId ?? `sale-${index}`);
     bucket.proceedsCents += toCents(money.dac7ProceedsEur);
     buckets.set(row.channel, bucket);
-  }
+  });
   return [...buckets.entries()]
     .sort((a, b) => compareChannels(a[0], b[0]))
     .map(([channel, bucket]) => {
       const proceedsEur = fromCents(bucket.proceedsCents);
-      const salesReached = bucket.count >= DAC7_SALES_THRESHOLD;
+      const salesReached = bucket.sales.size >= DAC7_SALES_THRESHOLD;
       const proceedsReached = proceedsEur >= DAC7_PROCEEDS_THRESHOLD_EUR;
       return {
         channel,
         year,
-        salesCount: bucket.count,
+        salesCount: bucket.sales.size,
         proceedsEur,
         salesThreshold: DAC7_SALES_THRESHOLD,
         proceedsThresholdEur: DAC7_PROCEEDS_THRESHOLD_EUR,
@@ -338,7 +341,7 @@ function fromCents(cents: number): number {
   return cents / 100;
 }
 
-function csvCell(value: string): string {
+export function csvCell(value: string): string {
   if (/[;"\n\r]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
   return value;
 }

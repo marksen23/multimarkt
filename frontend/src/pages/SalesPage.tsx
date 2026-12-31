@@ -4,6 +4,7 @@ import { ApiRequestError } from '../api/client';
 import { salesApi, type SalesOverview, type SalesPeriod, type SoldSaleItem } from '../api/sales';
 import { ListSkeleton } from '../components/Skeleton';
 import { formatEuro } from '../lib/format';
+import { saveFile } from '../lib/save-file';
 import { dac7Line, profitHint, SALES_PERIODS } from '../sales/report';
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { ExpensesSection } from '../components/ExpensesSection';
@@ -35,8 +36,8 @@ export function SalesPage() {
   const [period, setPeriod] = useState<SalesPeriod>('this_month');
   const [overview, setOverview] = useState<SalesOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [downloading, setDownloading] = useState(false);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState<'csv' | 'archive' | null>(null);
+  const [downloadError, setDownloadError] = useState<{ kind: 'csv' | 'archive'; message: string } | null>(null);
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -57,24 +58,19 @@ export function SalesPage() {
     };
   }, [period, revision]);
 
-  const download = async () => {
-    setDownloading(true);
+  const download = async (kind: 'csv' | 'archive') => {
+    setDownloading(kind);
     setDownloadError(null);
     try {
-      const file = await salesApi.csv(period);
-      const filename = file.filename ?? 'verkaeufe.csv';
-      const url = URL.createObjectURL(file.blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
+      const file = await salesApi[kind](period);
+      saveFile(file.blob, file.filename ?? (kind === 'csv' ? 'verkaeufe.csv' : 'unterlagen.zip'));
     } catch (e) {
-      setDownloadError(e instanceof ApiRequestError ? e.body.message : 'Unbekannter Fehler');
+      setDownloadError({
+        kind,
+        message: e instanceof ApiRequestError ? e.body.message : 'Der Download ist abgebrochen. Versuche es noch einmal.',
+      });
     } finally {
-      setDownloading(false);
+      setDownloading(null);
     }
   };
 
@@ -100,9 +96,9 @@ export function SalesPage() {
             variant="secondary"
             size="sm"
             icon="download"
-            loading={downloading}
-            disabled={!overview || downloading}
-            onClick={() => void download()}
+            loading={downloading === 'csv'}
+            disabled={!overview || downloading !== null}
+            onClick={() => void download('csv')}
           >
             CSV
           </Button>
@@ -132,7 +128,7 @@ export function SalesPage() {
       <DetectedSalesSection />
 
       {error && <Notice tone="danger">{error}</Notice>}
-      {downloadError && <Notice tone="danger">{downloadError}</Notice>}
+      {downloadError?.kind === 'csv' && <Notice tone="danger">{downloadError.message}</Notice>}
       {!overview && !error && <ListSkeleton />}
 
       {overview && (
@@ -198,11 +194,33 @@ export function SalesPage() {
           />
           <ChannelSection channels={overview.channels} />
           <Dac7Section year={overview.year} rows={overview.dac7} />
+          <section aria-label="Unterlagen">
+            <Card className="p-4 space-y-3">
+              <div>
+                <p className="text-micro uppercase text-ink-faint">Unterlagen</p>
+                <p className="text-label font-normal text-ink-muted mt-1">
+                  Verkäufe und Ausgaben als CSV, dazu die Belege: von Ausgaben im gewählten Zeitraum und von Artikeln,
+                  die du darin gekauft oder verkauft hast.
+                </p>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon="download"
+                loading={downloading === 'archive'}
+                disabled={downloading !== null}
+                onClick={() => void download('archive')}
+              >
+                Unterlagen als ZIP
+              </Button>
+              {downloadError?.kind === 'archive' && <Notice tone="danger">{downloadError.message}</Notice>}
+            </Card>
+          </section>
           <SalesList items={overview.items} onChanged={reload} />
           <p className="text-label font-normal text-ink-faint">
             Die CSV nutzt Semikolon und Dezimalkomma und öffnet in Excel. Gebühr und Versand stehen als echt oder
-            geschätzt. Erstattung, Datum und der korrigierte Gewinn haben eigene Spalten. Die Ausgaben stehen nicht in
-            der CSV, sondern in der Datei unter Sicherung.
+            geschätzt. Erstattung, Datum und der korrigierte Gewinn haben eigene Spalten. Die Ausgaben stehen im
+            ZIP unter Unterlagen.
           </p>
         </>
       )}
@@ -278,8 +296,8 @@ function Dac7Section({ year, rows }: { year: number; rows: SalesOverview['dac7']
           <p className="text-micro uppercase text-ink-faint">Plattform-Zähler {year}</p>
           <p className="text-label font-normal text-ink-muted mt-1">
             Manche Plattformen melden Verkäufe, wenn auf derselben Plattform im Kalenderjahr 30 Verkäufe
-            oder 2.000 € Erlös zusammenkommen. Der Zähler gilt immer für das laufende Kalenderjahr, nicht
-            für den Zeitraum oben. Eine volle Retoure oder Stornierung fällt aus Anzahl und Erlös dieses
+            oder 2.000 € Erlös zusammenkommen. Der Zähler gilt immer für ein ganzes Kalenderjahr, auch
+            wenn oben nur ein Monat gewählt ist. Ein verkauftes Bundle zählt als ein Verkauf. Eine volle Retoure oder Stornierung fällt aus Anzahl und Erlös dieses
             Kanals. Eine Teilerstattung senkt nur den Erlös, die Anzahl bleibt. Er zählt nur, was du hier
             erfasst hast — keine Steuerberatung und keine Meldung.
           </p>
