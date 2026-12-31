@@ -23,6 +23,7 @@
 *.md
 /LICENSE
 /scripts
+/android
 /setup.ps1
 /start.ps1
 
