@@ -22,6 +22,7 @@ import { PhotoGallery } from '../components/PhotoGallery';
 import { PhotoQualityPanel } from '../components/PhotoQualityPanel';
 import { ReceiptList } from '../components/ReceiptList';
 import { PurchasePanel } from '../components/PurchasePanel';
+import { BuyerMessages } from '../components/BuyerMessages';
 import { ReservationForm } from '../components/ReservationForm';
 import { StorageLocationForm } from '../components/StorageLocationForm';
 import { DetailPageSkeleton } from '../components/Skeleton';
@@ -386,6 +387,8 @@ export function ItemDetailPage() {
         />
       )}
 
+      <BuyerMessages detail={detail} />
+
       {RESERVABLE.has(item.status) && (
         <details className="rounded-card border border-line bg-surface shadow-card">
           <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
@@ -437,7 +440,12 @@ export function ItemDetailPage() {
             ].join('|')}
             item={item}
             busy={busy}
-            onSave={(draft) => run(() => itemsApi.updatePurchase(id, draft))}
+            onSave={(draft) =>
+              run(async () => {
+                await itemsApi.updatePurchase(id, draft);
+                toast('Einkauf gespeichert.', 'success');
+              })
+            }
           />
           <ReceiptList key={id} owner={{ itemId: id }} />
         </div>

@@ -4,6 +4,21 @@ import { localDay } from './reservation';
 const GONE = new Set<Item['status']>(['SOLD', 'ARCHIVED', 'CANCELLED']);
 const DAY_MS = 86_400_000;
 
+const isUnsold = (item: Item) => !GONE.has(item.status);
+
+/** Unverkaufte Artikel ohne Einkaufspreis, die ältesten zuerst. */
+export function missingPurchasePrice(entries: ItemListEntry[]): ItemListEntry[] {
+  return entries
+    .filter(({ item }) => isUnsold(item) && item.purchasePriceEur == null)
+    .sort((a, b) => a.item.createdAt.localeCompare(b.item.createdAt));
+}
+
+/** „12“, „12,5“ oder „12.50“. Alles andere, auch Tausenderpunkte, gilt als Tippfehler. */
+export function parsePrice(value: string): number | null {
+  const text = value.trim();
+  return /^\d{1,6}([.,]\d{1,2})?$/.test(text) ? Number(text.replace(',', '.')) : null;
+}
+
 export interface TiedArticle {
   id: string;
   title: string;
@@ -28,7 +43,7 @@ function daysLying(item: Item, now: Date): number {
 }
 
 export function tiedCapital(entries: ItemListEntry[], limit = 5, now = new Date()): TiedCapital {
-  const unsold = entries.map(({ item }) => item).filter((item) => !GONE.has(item.status));
+  const unsold = entries.map(({ item }) => item).filter(isUnsold);
   const priced = unsold.flatMap((item) =>
     item.purchasePriceEur == null
       ? []
