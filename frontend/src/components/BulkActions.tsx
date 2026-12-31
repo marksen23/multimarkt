@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { ItemListEntry } from '../api/types';
 import { ActionBar, Button, Sheet } from '../ui';
 import { BulkLocationForm } from './BulkLocationForm';
@@ -9,6 +10,7 @@ const MAX_ITEMS = 200;
 
 /** Sammel-Aktionen für die im Bestand ausgewählten Artikel. */
 export function BulkActions({ entries, onChanged }: { entries: ItemListEntry[]; onChanged: () => void }) {
+  const navigate = useNavigate();
   const [sheet, setSheet] = useState<'location' | 'price' | null>(null);
   // Die Liste kann sich unter dem offenen Sheet neu laden. Es arbeitet mit dem Stand vom Öffnen.
   const [chosen, setChosen] = useState<ItemListEntry[]>([]);
@@ -27,6 +29,13 @@ export function BulkActions({ entries, onChanged }: { entries: ItemListEntry[]; 
       <ActionBar>
         <Button variant="secondary" disabled={disabled} onClick={() => open('location')}>
           Lagerort
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={disabled}
+          onClick={() => navigate('/etiketten', { state: { itemIds: entries.map((entry) => entry.item.id) } })}
+        >
+          Etiketten
         </Button>
         <Button disabled={disabled} onClick={() => open('price')}>
           Preis senken

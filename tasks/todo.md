@@ -1,6 +1,16 @@
+# Etiketten mit QR-Code
+
+Status: **PR offen** auf Branch `claude/qr-etiketten`
+
+- [x] Etiketten für Lagerorte und Artikel, 24 je A4-Blatt, angefangene Bögen nutzbar.
+- [x] Scan öffnet den Artikel oder genau diesen Lagerort im Bestand.
+- [x] Warnung, wenn die Codes auf `localhost` zeigen würden.
+
+---
+
 # Ähnlichen Artikel anlegen
 
-Status: **PR offen** auf Branch `claude/aehnlicher-artikel`, baut auf `claude/kaeufer-nachrichten` auf
+Status: **Gemergt** (#73)
 
 - [x] Neuer Artikel mit Titel, Merkmalen, Versandangaben und Lagerort eines vorhandenen.
 - [x] Übernommene Merkmale sind Vorschläge. Was die neuen Fotos zeigen, geht vor.
@@ -9,7 +19,7 @@ Status: **PR offen** auf Branch `claude/aehnlicher-artikel`, baut auf `claude/ka
 
 # Nachrichten an Käufer, Einkaufspreise nachtragen
 
-Status: **PR offen** auf Branch `claude/kaeufer-nachrichten`
+Status: **Gemergt** (#72)
 
 - [x] Texte zum Kopieren am Artikel, passend zu Reservierung, Verkauf und Versand.
 - [x] Liste aller unverkauften Artikel ohne Einkaufspreis, zum Eintragen der Reihe nach.

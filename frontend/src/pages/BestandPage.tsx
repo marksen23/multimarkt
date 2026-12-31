@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { BulkActions } from '../components/BulkActions';
 import { ItemRow } from '../components/ItemRow';
 import { ListSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
 import type { ItemListEntry } from '../api/types';
 import { CHANNEL_FILTERS, matchesChannelFilter, type ChannelFilter } from '../lib/channel-status';
+import { sameLocation } from '../lib/labels';
 import { matchesSearch } from '../lib/storage-location';
 import { Button, ButtonLink, EmptyState, Icon, Notice, PageHeader, inputClass, statusInfo, type Phase } from '../ui';
 
@@ -72,6 +74,10 @@ export function BestandPage() {
   const [channel, setChannel] = useState<ChannelFilter>('all');
   const [sort, setSort] = useState<SortKey>(readSort);
   const [search, setSearch] = useState('');
+  // Aus dem QR-Code einer Kiste: genau dieser Lagerort, nicht auch „Regal 20“ bei „Regal 2“.
+  const [params, setParams] = useSearchParams();
+  const location = params.get('ort');
+  const clearLocation = () => setParams({}, { replace: true });
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 
@@ -80,7 +86,7 @@ export function BestandPage() {
   }, [refresh]);
 
   const q = search.trim();
-  const searched = entries?.filter((e) => matchesSearch(e, search)) ?? [];
+  const searched = entries?.filter((e) => (!location || sameLocation(e.item.storageLocation, location)) && matchesSearch(e, search)) ?? [];
   const inChannel = searched.filter((e) => matchesChannelFilter(e.listings, channel));
   const visible = sortEntries(
     inChannel.filter((e) => matches(e, filter)),
@@ -107,7 +113,7 @@ export function BestandPage() {
         title="Bestand"
         subtitle={
           entries
-            ? q || filter !== 'active' || channel !== 'all'
+            ? q || location || filter !== 'active' || channel !== 'all'
               ? `${visible.length} angezeigt · ${entries.length} gesamt`
               : `${entries.length} Artikel insgesamt`
             : undefined
@@ -216,6 +222,17 @@ export function BestandPage() {
         </div>
       )}
 
+      {location && (
+        <div className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-2">
+          <p className="min-w-0 break-words text-body text-ink">
+            Lagerort: <span className="font-semibold">{location}</span>
+          </p>
+          <Button variant="ghost" size="sm" onClick={clearLocation}>
+            Alle anzeigen
+          </Button>
+        </div>
+      )}
+
       {entries === null && !error && <ListSkeleton />}
 
       {entries && entries.length === 0 && (
@@ -233,7 +250,9 @@ export function BestandPage() {
           title={
             q
               ? `Keine Treffer für „${q}“`
-              : channel !== 'all'
+              : location
+                ? 'Hier liegt gerade nichts'
+                : channel !== 'all'
                 ? 'Keine Artikel für diesen Kanal'
                 : 'Keine Artikel in dieser Phase'
           }
@@ -245,6 +264,7 @@ export function BestandPage() {
                 setFilter('active');
                 setChannel('all');
                 setSearch('');
+                clearLocation();
               }}
             >
               Filter zurücksetzen

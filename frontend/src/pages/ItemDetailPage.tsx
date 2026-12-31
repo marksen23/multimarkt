@@ -214,6 +214,9 @@ export function ItemDetailPage() {
   if (item.title && item.status !== 'NEW' && item.status !== 'ANALYZING') {
     menu.push({ label: 'Ähnlichen Artikel anlegen', icon: 'copy', onSelect: () => void copyItem() });
   }
+  if (!FINISHED.has(item.status)) {
+    menu.push({ label: 'Etikett drucken', icon: 'qr', onSelect: () => navigate('/etiketten', { state: { itemIds: [id] } }) });
+  }
   if (DISCARDABLE.has(item.status)) {
     menu.push({ label: 'Artikel verwerfen', icon: 'trash', danger: true, onSelect: () => setSheet('discard') });
   }
