@@ -12,6 +12,7 @@ import {
   AI_VISION_PROVIDER,
   AiVisionProvider,
 } from '../../domain/ai/ai-vision-provider.interface';
+import { COPY_SOURCE } from '../../domain/listing/item-copy';
 import { TruthState } from '../../domain/state-vocabulary';
 import { claimsForStorage, nextItemTitle, sanitizeVisionHint } from '../../domain/ai/vision-listing';
 import {
@@ -115,7 +116,10 @@ export class ProductAnalysisService {
       attributeKey: 'title',
     });
 
+    const copied = await this.copiedKeys(manager, item.id, claims);
     for (const claim of claims) {
+      // Was die Fotos nicht zeigen, bleibt vom ähnlichen Artikel stehen.
+      if (!claim.value && copied.has(claim.key)) continue;
       const existing = respectUserConfirmed
         ? await manager.findOneBy(ItemAttributeEntity, { itemId: item.id, attributeKey: claim.key })
         : null;
@@ -150,6 +154,25 @@ export class ProductAnalysisService {
       await manager.update(ItemEntity, { id: item.id }, { title: next });
       item.title = next;
     }
+  }
+
+  /**
+   * Merkmale, die vom ähnlichen Artikel stammen. Zeigen die Fotos eine andere
+   * Kategorie, passte das Vorbild nicht: dann fallen sie weg.
+   */
+  private async copiedKeys(
+    manager: EntityManager,
+    itemId: string,
+    claims: { key: string; value: string | null }[],
+  ): Promise<Set<string>> {
+    const copied = await manager.findBy(ItemAttributeEntity, { itemId, source: COPY_SOURCE });
+    const seen = claims.find(({ key }) => key === 'category')?.value;
+    const before = copied.find(({ attributeKey }) => attributeKey === 'category')?.attributeValue;
+    if (seen && before && seen !== before) {
+      await manager.delete(ItemAttributeEntity, { itemId, source: COPY_SOURCE });
+      return new Set();
+    }
+    return new Set(copied.map(({ attributeKey }) => attributeKey));
   }
 }
 

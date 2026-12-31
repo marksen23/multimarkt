@@ -1,3 +1,12 @@
+# Ähnlichen Artikel anlegen
+
+Status: **PR offen** auf Branch `claude/aehnlicher-artikel`, baut auf `claude/kaeufer-nachrichten` auf
+
+- [x] Neuer Artikel mit Titel, Merkmalen, Versandangaben und Lagerort eines vorhandenen.
+- [x] Übernommene Merkmale sind Vorschläge. Was die neuen Fotos zeigen, geht vor.
+
+---
+
 # Nachrichten an Käufer, Einkaufspreise nachtragen
 
 Status: **PR offen** auf Branch `claude/kaeufer-nachrichten`
