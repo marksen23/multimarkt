@@ -42,11 +42,25 @@
 
   // --- Speichern ----------------------------------------------------------
   const isGeneratedFile = (link) => link.hasAttribute('download') && link.href.startsWith('blob:');
+  // Die Seite gibt die Adresse oft gleich nach dem Klick frei. Deshalb merkt sich
+  // die Brücke die Datei dahinter, statt sie über die Adresse nachzuladen.
+  const blobs = new Map();
+  const createObjectURL = URL.createObjectURL.bind(URL);
+  const revokeObjectURL = URL.revokeObjectURL.bind(URL);
+  URL.createObjectURL = (source) => {
+    const url = createObjectURL(source);
+    if (source instanceof Blob) blobs.set(url, source);
+    return url;
+  };
+  URL.revokeObjectURL = (url) => {
+    blobs.delete(url);
+    revokeObjectURL(url);
+  };
+
   const save = async (link) => {
     const name = link.download || 'datei';
+    const blob = blobs.get(link.href);
     try {
-      // fetch() liest die Adresse sofort. Danach darf die Seite sie freigeben.
-      const blob = await (await fetch(link.href)).blob();
       send({ type: 'save', name, mime: blob.type, data: await toBase64(blob) });
     } catch {
       send({ type: 'save-failed', name });

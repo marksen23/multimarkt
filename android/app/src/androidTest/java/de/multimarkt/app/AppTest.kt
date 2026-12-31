@@ -189,8 +189,9 @@ class AppTest {
         setServer(server)
         scenario = ActivityScenario.launch(MainActivity::class.java)
         waitFor("Multimarkt", "document.readyState === 'complete' && location.origin === '$server'")
-        js("localStorage.setItem('resale_os_access_token', '$token'); location.assign('$path'); true")
-        waitFor("angemeldet", "location.pathname === '$path' && document.querySelector('nav') !== null")
+        // Die Marke verschwindet erst mit der neuen Seite. Sonst zählte noch die alte als geladen.
+        js("window.vorher = true; localStorage.setItem('resale_os_access_token', '$token'); location.assign('$path'); true")
+        waitFor("angemeldet", "!window.vorher && location.pathname === '$path' && document.querySelector('nav') !== null")
     }
 
     private fun setServer(origin: String?) {
