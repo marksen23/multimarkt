@@ -62,6 +62,8 @@ export const itemsApi = {
     api.patch<{ updated: number }>('/items/storage-location', { itemIds, storageLocation }),
   updateStorageLocation: (id: string, storageLocation: string | null) =>
     api.patch<Item>(`/items/${id}/storage-location`, { storageLocation }),
+  /** Neues Stück ohne Fotos, mit Titel, Merkmalen, Versandangaben und Lagerort dieses Artikels. */
+  copy: (id: string) => api.post<Item>(`/items/${id}/copy`),
   reserve: (id: string, reservedFor: string, reservedUntil: string) =>
     api.patch<{ reserved: boolean }>(`/items/${id}/reservation`, { reservedFor, reservedUntil }),
   release: (id: string) => api.delete<{ reserved: boolean }>(`/items/${id}/reservation`),

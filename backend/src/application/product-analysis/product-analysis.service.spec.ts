@@ -28,6 +28,8 @@ describe('ProductAnalysisService', () => {
     title: string | null;
     titleAttribute?: { truthState: string; source: string; attributeValue: string } | null;
     status?: string;
+    copied?: Array<{ attributeKey: string; attributeValue: string }>;
+    claims?: Array<{ key: string; value: string | null; confidence: number }>;
   }) {
     const item = {
       id: 'item-1',
@@ -43,7 +45,10 @@ describe('ProductAnalysisService', () => {
         }
         return item;
       }),
-      findBy: jest.fn().mockResolvedValue([{ url: '/uploads/a.jpg' }]),
+      findBy: jest.fn().mockImplementation(async (entity: unknown) =>
+        entity === ItemAttributeEntity ? (options.copied ?? []) : [{ url: '/uploads/a.jpg' }],
+      ),
+      delete: jest.fn(),
       findOneByOrFail: jest.fn().mockImplementation(async () => item),
       upsert: jest.fn().mockImplementation((_entity: unknown, row: Record<string, unknown>) => {
         upserts.push(row);
@@ -56,17 +61,43 @@ describe('ProductAnalysisService', () => {
       manager,
       transaction: async (fn: (m: typeof manager) => Promise<void>) => fn(manager),
     } as unknown as DataSource;
-    const ai: AiVisionProvider = { analyzeItem: jest.fn().mockResolvedValue(analysisResult()) };
+    const ai: AiVisionProvider = { analyzeItem: jest.fn().mockResolvedValue({ ...analysisResult(), ...(options.claims && { attributes: options.claims }) }) };
     const stateGuard = {
       transitionItem: jest.fn().mockImplementation(async () => ({ ...item, status: 'REVIEW_REQUIRED' })),
     } as unknown as StateGuardService;
     return {
       item,
       upserts,
+      manager,
       ai,
       service: new ProductAnalysisService(dataSource, stateGuard, ai),
     };
   }
+
+  it('keeps copied values the photos do not show, and drops them for another category', async () => {
+    const copied = [
+      { attributeKey: 'category', attributeValue: 'Elektronik' },
+      { attributeKey: 'brand', attributeValue: 'Bosch' },
+      { attributeKey: 'color', attributeValue: 'Blau' },
+    ];
+    const claims = (category: string) => [
+      { key: 'category', value: category, confidence: 0.9 },
+      { key: 'brand', value: null, confidence: 0 },
+      { key: 'color', value: 'Grün', confidence: 0.9 },
+    ];
+
+    const same = setup({ title: 'Bohrer', copied, claims: claims('Elektronik') });
+    await same.service.analyze('item-1', ['/uploads/a.jpg'], { type: 'SYSTEM' });
+    expect(same.manager.delete).not.toHaveBeenCalled();
+    expect(same.upserts.find((row) => row.attributeKey === 'brand')).toBeUndefined();
+    expect(same.upserts.find((row) => row.attributeKey === 'color')).toMatchObject({ attributeValue: 'Grün' });
+    expect(same.item.title).toBe('Bohrer');
+
+    const other = setup({ title: 'Bohrer', copied, claims: claims('Schuhe') });
+    await other.service.analyze('item-1', ['/uploads/a.jpg'], { type: 'SYSTEM' });
+    expect(other.manager.delete).toHaveBeenCalledWith(ItemAttributeEntity, { itemId: 'item-1', source: 'copy' });
+    expect(other.upserts.find((row) => row.attributeKey === 'brand')).toMatchObject({ truthState: 'UNKNOWN' });
+  });
 
   it('stores the drill fields and fills an empty title without confirming them', async () => {
     const { service, ai, item, upserts } = setup({ title: null });

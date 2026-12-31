@@ -190,12 +190,29 @@ export function ItemDetailPage() {
     refreshItems();
   };
 
+  const copyItem = async () => {
+    setBusy(true);
+    try {
+      const created = await itemsApi.copy(id);
+      refreshItems();
+      toast('Neuer Artikel angelegt. Jetzt Fotos vom neuen Stück aufnehmen.', 'success');
+      navigate(`/items/${created.id}`);
+    } catch (e) {
+      toast(e instanceof ApiRequestError ? e.body.message : 'Das hat nicht geklappt.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const menu: MoreMenuItem[] = [];
   if (item.status === 'READY') {
     menu.push({ label: manual ? 'Angebotspaket anzeigen' : 'Manuell inserieren', icon: manual ? 'sparkle' : 'tag', onSelect: () => setManual((m) => !m) });
   }
   if (SELLABLE.has(item.status) && item.status !== 'LISTED') {
     menu.push({ label: 'Als verkauft markieren', icon: 'euro', onSelect: () => setSheet('sold') });
+  }
+  if (item.title && item.status !== 'NEW' && item.status !== 'ANALYZING') {
+    menu.push({ label: 'Ähnlichen Artikel anlegen', icon: 'copy', onSelect: () => void copyItem() });
   }
   if (DISCARDABLE.has(item.status)) {
     menu.push({ label: 'Artikel verwerfen', icon: 'trash', danger: true, onSelect: () => setSheet('discard') });

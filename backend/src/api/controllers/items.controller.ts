@@ -103,6 +103,7 @@ import {
 import { PhotoEnhancementService } from '../../application/photo-enhancement/photo-enhancement.service';
 import { PhotoQualityService } from '../../application/photo-quality/photo-quality.service';
 import { buildListingCopyFacts } from '../../domain/listing/kleinanzeigen-category';
+import { copyAttributes, copyItemFields } from '../../domain/listing/item-copy';
 import { RESERVABLE_STATUSES, reservationDateError } from '../../domain/listing/reservation';
 import { photoZipName } from '../../domain/listing/photo-zip';
 import { buildStoreZip } from '../../domain/store-zip';
@@ -209,6 +210,26 @@ export class ItemsController {
       purchaseDate: dto.date ?? todayIsoDate(),
       purchaseCondition: blankToNull(dto.condition),
       purchaseUrl: blankToNull(dto.url),
+    });
+  }
+
+  /** Ähnlichen Artikel anlegen: neues Stück ohne Fotos, mit den Angaben des Vorbilds als Vorschlag. */
+  @Post(':id/copy')
+  async copy(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: ActorContext): Promise<ItemEntity> {
+    return this.dataSource.transaction(async (manager) => {
+      const source = await manager.findOneBy(ItemEntity, { id, userId: actor.userId! });
+      if (!source) throw new NotFoundException(`Item ${id} not found`);
+      const attributes = await manager.findBy(ItemAttributeEntity, { itemId: id });
+      const created = await manager.save(ItemEntity, {
+        ...copyItemFields(source),
+        userId: actor.userId!,
+        status: 'NEW',
+      });
+      await manager.insert(
+        ItemAttributeEntity,
+        copyAttributes(attributes).map((attribute) => ({ ...attribute, itemId: created.id })),
+      );
+      return created;
     });
   }
 

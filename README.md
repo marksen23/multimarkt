@@ -148,6 +148,10 @@ Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewähl
 
 **Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
+### Ähnlichen Artikel anlegen
+
+Hast du das gleiche Stück noch einmal, wähle am Artikel im Menü **⋯** den Punkt **Ähnlichen Artikel anlegen**, auch bei verkauften Artikeln. Titel, Merkmale, Versandangaben und Lagerort kommen vom Vorbild. Fotos, Zustand, Mängel, Einkauf und Preis erfasst du neu. Übernommene Merkmale stehen in der Prüfung als unsicher. Was die neuen Fotos zeigen, geht vor, und bei einer anderen Kategorie fallen sie weg.
+
 ### Nachrichten an Käufer
 
 Am Artikel stehen unter **Nachrichten an Käufer** Texte zum Kopieren, passend zum Stand: noch zu haben, reserviert, danke für den Kauf, abholbereit oder verschickt mit Sendungsnummer. Den Text kannst du vor dem Kopieren ändern, gesendet wird nichts. Der Preis steht nur drin, wenn er auf allen Portalen gleich ist, und Versand oder Abholung nur, wenn du sie erfasst hast.
