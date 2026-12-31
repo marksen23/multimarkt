@@ -148,6 +148,10 @@ Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewähl
 
 **Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
+### Gebundenes Geld
+
+Unter **Mehr**, **Konto & Einstellungen** steht, wie viel Einkaufsgeld in unverkaufter Ware steckt, dazu die fünf Artikel, die am längsten liegen. Die Liegezeit zählt ab dem Einkaufsdatum, sonst ab dem Tag, an dem du den Artikel angelegt hast. Artikel ohne Einkaufspreis fehlen in der Summe und werden getrennt gezählt. Verkaufte, archivierte und stornierte Artikel zählen nicht.
+
 ### Mehrere Artikel auf einmal ändern
 
 Im **Bestand** wählst du über **Auswählen** bis zu 200 Artikel aus und setzt gemeinsam den Lagerort oder senkst den Preis um einen Prozentsatz. Vor dem Senken zeigt eine Vorschau den neuen Preis je Artikel. Es gelten dieselben Regeln wie bei der automatischen Senkung: nie unter den Mindestpreis, ohne Mindestpreis gar nicht, und nur für Artikel, die online sind. Verbundene eBay-Angebote ändert die App selbst, für andere Portale legt sie eine Aufgabe auf **Heute** an. Pause und Stopp der automatischen Senkung halten diese Aktion nicht auf. Die nächste automatische Senkung zählt ab dann neu.

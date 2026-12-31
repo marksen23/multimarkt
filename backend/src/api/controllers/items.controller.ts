@@ -278,7 +278,7 @@ export class ItemsController {
           .getMany()
       : [];
     const thumbnailByItem = coverThumbnailUrl(photos);
-    // Tatsächlicher Verkaufspreis (Gewinner-SaleEvent) statt Listingpreis,
+    // Tatsächlicher Verkaufspreis (Abschluss, sonst Gewinner-SaleEvent) statt Listingpreis,
     // damit Erlös-Statistiken nicht den Angebotspreis aufsummieren.
     const winners: { itemId: string; price: string }[] = items.length
       ? await this.dataSource.manager.query(
@@ -295,7 +295,7 @@ export class ItemsController {
       item,
       listings: listingsByItem.get(item.id) ?? [],
       thumbnailUrl: thumbnailByItem.get(item.id) ?? null,
-      soldPrice: soldPriceByItem.get(item.id) ?? null,
+      soldPrice: item.saleProceedsEur ?? soldPriceByItem.get(item.id) ?? null,
     }));
   }
 

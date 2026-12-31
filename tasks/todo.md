@@ -1,6 +1,17 @@
+# Gebundenes Geld
+
+Status: **PR offen** auf Branch `claude/gebundenes-geld`
+
+- [x] Summe der Einkaufspreise unverkaufter Artikel auf der Kontoseite, neben dem Lagerwert.
+- [x] Artikel ohne Einkaufspreis getrennt gezählt.
+- [x] Die fünf Artikel, die am längsten liegen, mit Link.
+- [x] Dabei gefunden: Erlös auf Konto und Heute kannte den Preis von Hand eingetragener Verkäufe nicht. Behoben.
+
+---
+
 # Reservierung
 
-Status: **PR offen** auf Branch `claude/reservierung`
+Status: **Gemergt** (#70)
 
 - [x] Artikel mit Name und Frist zurücklegen, verlängern und freigeben. Der Name steht beim Verkauf als Käufer bereit.
 - [x] Bis zur Frist ruht die Preissenkung, auch die gemeinsame im Bestand.
