@@ -91,6 +91,7 @@ class AppTest {
             )
         }
         waitFor("Foto im Formular", "location.pathname === '/new' && document.body.innerText.includes('Titelbild')")
+        waitFor("Vorschau", "[...document.images].some((i) => i.src.startsWith('blob:') && i.naturalWidth === 640)")
         screenshot("3-geteiltes-foto")
 
         // Ein zweites kommt zum offenen Formular dazu, statt es zu ersetzen.
