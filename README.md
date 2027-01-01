@@ -217,6 +217,10 @@ Keine dieser Variablen ist Pflicht. `false`, `0`, `off` oder `no` schaltet nur d
 | `EBAY_ORDER_SYNC_LOOKBACK_HOURS` | `48` | Fenster über `lastmodifieddate`, 1 bis 720 Stunden |
 | `EBAY_ORDER_SYNC_OVERLAP_MINUTES` | `60` | Zuschlag auf das Fenster, damit nichts zwischen zwei Läufen fehlt |
 
+### Sendungsnummer an eBay melden
+
+Ist ein eBay-Verkauf über den Bestellabgleich bestätigt und der Artikel mit Sendungsnummer als verschickt markiert, steht am Artikel **An eBay melden**. Du wählst den Versanddienst, die App trägt die Nummer bei eBay ein (`createShippingFulfillment`), und die Bestellung gilt dort als verschickt. Gemeldet wird nur auf Knopfdruck und nur einmal. Kennt eBay die Sendung schon, übernimmt die App diesen Eintrag. Eine gemeldete Nummer änderst du bei eBay selbst. Verbindungen von vor dieser Funktion brauchen einmal **Neu verbinden**.
+
 ### eBay-Angebotsabgleich
 
 Ist eBay verbunden, liest die App alle 30 Minuten den Zustand der eigenen Angebote auf ebay.de (Sell Inventory, `getOffer` und bei einer gelöschten Angebots-ID `getOffers` über die SKU). Dafür reicht der Scope `sell.inventory`, den die Verbindung zum Einstellen schon hat. Ein neues Scope ist nicht nötig.
@@ -310,8 +314,9 @@ Neue Verbindungen fragen an:
 - `sell.account`
 - `commerce.identity.readonly`
 - `sell.fulfillment.readonly`
+- `sell.fulfillment`
 
-`sell.fulfillment.readonly` braucht der Bestellabgleich. Eine ältere Verbindung ohne diesen Scope bleibt fürs Einstellen nutzbar; Einrichtung und Betriebsstatus bitten dann um **Neu verbinden**.
+`sell.fulfillment.readonly` braucht der Bestellabgleich. Eine ältere Verbindung ohne diesen Scope bleibt fürs Einstellen nutzbar; Einrichtung und Betriebsstatus bitten dann um **Neu verbinden**. `sell.fulfillment` braucht nur die Versandmeldung. Fehlt es, sagt die App das beim Melden, alles andere läuft weiter.
 
 ### CI-Prüfungen
 

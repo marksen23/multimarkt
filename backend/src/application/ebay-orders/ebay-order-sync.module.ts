@@ -16,6 +16,7 @@ import { SaleIngestionModule } from '../sale-conflict/sale-ingestion.module';
 import { SalesModule } from '../sales/sales.module';
 import { EbayOrderSyncScheduler } from './ebay-order-sync.scheduler';
 import { EbayOrderSyncService } from './ebay-order-sync.service';
+import { EbayShipmentService } from './ebay-shipment.service';
 
 @Module({
   imports: [
@@ -32,7 +33,7 @@ import { EbayOrderSyncService } from './ebay-order-sync.service';
     SalesModule,
     JobRunsModule,
   ],
-  providers: [EbayFulfillmentClient, EbayOrderSyncService, EbayOrderSyncScheduler],
-  exports: [EbayOrderSyncService],
+  providers: [EbayFulfillmentClient, EbayOrderSyncService, EbayShipmentService, EbayOrderSyncScheduler],
+  exports: [EbayOrderSyncService, EbayShipmentService],
 })
 export class EbayOrderSyncModule {}

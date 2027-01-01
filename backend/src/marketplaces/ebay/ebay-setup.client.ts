@@ -7,6 +7,7 @@ import { isFulfillmentScopeDenial } from '../../domain/ebay/fulfillment-scope';
 import {
   EBAY_ACCOUNT_SCOPES,
   EBAY_FULFILLMENT_SCOPE,
+  EBAY_SHIPPING_SCOPE,
   ebayIdentityHost,
   parseEbayTokenResponse,
   type EbayTokenSet,
@@ -91,10 +92,19 @@ export class EbaySetupClient {
    * übrigen eBay-Zugang in Ruhe.
    */
   async fulfillmentAccessToken(env: EbaySellEnv): Promise<string> {
+    return this.scopedAccessToken(env, EBAY_FULFILLMENT_SCOPE);
+  }
+
+  /** Eigenes Zugangstoken nur für die Versandmeldung. Fehlt das Recht, wirft es wie der Bestellabruf. */
+  async shippingAccessToken(env: EbaySellEnv): Promise<string> {
+    return this.scopedAccessToken(env, EBAY_SHIPPING_SCOPE);
+  }
+
+  private async scopedAccessToken(env: EbaySellEnv, scope: string): Promise<string> {
     const body = new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: env.refreshToken ?? '',
-      scope: EBAY_FULFILLMENT_SCOPE,
+      scope,
     });
     const token = await this.requestToken(env, body, false, true);
     return token.accessToken;

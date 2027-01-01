@@ -1,6 +1,12 @@
 /** Read-only Bestellabruf. Steht zusätzlich in der Anmelde-URL, nicht im Refresh der Angebote. */
 export const EBAY_FULFILLMENT_SCOPE = 'https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly';
 
+/** Schreibrecht für die Sendungsnummer. Nur dafür, der Bestellabruf bleibt beim Leserecht. */
+export const EBAY_SHIPPING_SCOPE = 'https://api.ebay.com/oauth/api_scope/sell.fulfillment';
+
+export const EBAY_SHIPPING_SCOPE_NOTICE =
+  'Die App darf den Versand noch nicht an eBay melden. In der Einrichtung einmal neu verbinden, dann geht es.';
+
 export const EBAY_FULFILLMENT_SCOPE_NOTICE =
   'eBay-Bestellungen können noch nicht gelesen werden. In der Einrichtung einmal neu verbinden, damit der Bestellabruf freigeschaltet wird.';
 

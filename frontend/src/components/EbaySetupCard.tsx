@@ -237,7 +237,7 @@ export function EbaySetupCard({
             <p className="text-label font-normal text-ink-faint">
               Die angenommene Weiterleitungsadresse des RuName muss genau{' '}
               <code className="text-ink-muted">{setup.callbackUrl}</code> sein. Erlaubte Scopes: sell.inventory, sell.account,
-              commerce.identity.readonly, sell.fulfillment.readonly.
+              commerce.identity.readonly, sell.fulfillment.readonly, sell.fulfillment.
             </p>
             {(!setup.clientIdReady || !setup.clientSecretReady) && (
               <a href={KEYS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label text-accent">

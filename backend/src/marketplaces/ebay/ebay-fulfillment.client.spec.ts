@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import { EBAY_FULFILLMENT_SCOPE_NOTICE } from '../../domain/ebay/fulfillment-scope';
+import { EBAY_FULFILLMENT_SCOPE_NOTICE, EBAY_SHIPPING_SCOPE_NOTICE } from '../../domain/ebay/fulfillment-scope';
 import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
 import { EbayFulfillmentClient } from './ebay-fulfillment.client';
 
@@ -61,5 +61,32 @@ describe('EbayFulfillmentClient', () => {
       }),
     ).rejects.toBeInstanceOf(EbayFulfillmentScopeError);
     expect(EBAY_FULFILLMENT_SCOPE_NOTICE).not.toContain('secret-access-token');
+  });
+
+  it('posts one line item with carrier and number, and names the missing right', async () => {
+    const client = new EbayFulfillmentClient();
+    const fetchMock = jest.fn(async () => jsonResponse(201, null));
+    client.bindFetch(fetchMock as unknown as typeof fetch);
+    const input = {
+      accessToken: 'secret-access-token',
+      orderId: '12-1',
+      lineItemId: '9',
+      carrier: 'DHL' as const,
+      trackingNumber: '0034',
+      shippedAt: new Date('2027-01-02T10:00:00.000Z'),
+    };
+    await client.createShipment(input);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(String(url)).toBe('https://api.ebay.com/sell/fulfillment/v1/order/12-1/shipping_fulfillment');
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(String(init.body))).toEqual({
+      lineItems: [{ lineItemId: '9', quantity: 1 }],
+      shippingCarrierCode: 'DHL',
+      trackingNumber: '0034',
+      shippedDate: '2027-01-02T10:00:00.000Z',
+    });
+
+    client.bindFetch((async () => jsonResponse(403, { errors: [{ errorId: 1100 }] })) as typeof fetch);
+    await expect(client.createShipment(input)).rejects.toMatchObject({ message: EBAY_SHIPPING_SCOPE_NOTICE });
   });
 });

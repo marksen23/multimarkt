@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { readFulfillmentOrders, readFulfillmentTotal } from '../../domain/ebay/fulfillment-orders';
 import type { NormalizedEbayLine } from '../../domain/ebay/ebay-order-match';
-import { isFulfillmentScopeDenial } from '../../domain/ebay/fulfillment-scope';
+import { EBAY_SHIPPING_SCOPE_NOTICE, isFulfillmentScopeDenial } from '../../domain/ebay/fulfillment-scope';
+import { readShipments, type EbayCarrier, type EbayShipment } from '../../domain/ebay/shipment';
 import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import { germanEbayHttpError } from '../../domain/listing/ebay-api-errors';
@@ -51,17 +52,61 @@ export class EbayFulfillmentClient {
     return lines;
   }
 
-  private async call(url: URL, accessToken: string): Promise<{ status: number; body: unknown }> {
+  /** Was eBay für diese Bestellung schon als verschickt kennt. */
+  async listShipments(input: {
+    environment?: string | null;
+    accessToken: string;
+    orderId: string;
+  }): Promise<EbayShipment[]> {
+    const result = await this.call(shipmentUrl(input), input.accessToken);
+    this.assertShipmentOk(result);
+    return readShipments(result.body);
+  }
+
+  /** Meldet eine Position als verschickt. eBay benachrichtigt daraufhin den Käufer. */
+  async createShipment(input: {
+    environment?: string | null;
+    accessToken: string;
+    orderId: string;
+    lineItemId: string;
+    carrier: EbayCarrier;
+    trackingNumber: string;
+    shippedAt: Date | null;
+  }): Promise<void> {
+    const result = await this.call(shipmentUrl(input), input.accessToken, {
+      lineItems: [{ lineItemId: input.lineItemId, quantity: 1 }],
+      shippingCarrierCode: input.carrier,
+      trackingNumber: input.trackingNumber,
+      ...(input.shippedAt ? { shippedDate: input.shippedAt.toISOString() } : {}),
+    });
+    this.assertShipmentOk(result);
+  }
+
+  private assertShipmentOk(result: { status: number; body: unknown }): void {
+    if (isFulfillmentScopeDenial(result.status, result.body)) {
+      throw new EbaySellException(EBAY_SHIPPING_SCOPE_NOTICE);
+    }
+    if (result.status < 200 || result.status >= 300) {
+      throw new EbaySellException(germanEbayHttpError(result.status, result.body), {}, result.status === 401);
+    }
+  }
+
+  private async call(
+    url: URL,
+    accessToken: string,
+    payload?: Record<string, unknown>,
+  ): Promise<{ status: number; body: unknown }> {
     let response: Response;
     try {
       response = await this.fetchImpl(url, {
-        method: 'GET',
+        method: payload ? 'POST' : 'GET',
         headers: {
           Authorization: `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
           'Content-Language': 'de-DE',
           'X-EBAY-C-MARKETPLACE-ID': 'EBAY_DE',
         },
+        body: payload ? JSON.stringify(payload) : undefined,
         signal: AbortSignal.timeout(20_000),
       });
     } catch (error) {
@@ -82,4 +127,11 @@ export class EbayFulfillmentClient {
     }
     return { status: response.status, body };
   }
+}
+
+function shipmentUrl(input: { environment?: string | null; orderId: string }): URL {
+  return new URL(
+    `/sell/fulfillment/v1/order/${encodeURIComponent(input.orderId)}/shipping_fulfillment`,
+    ebayApiHost(input.environment),
+  );
 }
