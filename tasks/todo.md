@@ -1,6 +1,16 @@
+# Käuferfragen von eBay aufs Handy
+
+Status: **PR offen** auf Branch `claude/ebay-kaeuferfragen`, baut auf #82 auf
+
+- [x] Ungelesene Käufernachrichten alle fünf Minuten abfragen, jede einmal melden.
+- [x] Hinweis in der Einrichtung, wenn der Verbindung ein neues Recht fehlt.
+- [ ] Mit echtem eBay-Konto prüfen (braucht „Neu verbinden“ und eine echte Frage).
+
+---
+
 # Sendungsnummer an eBay melden
 
-Status: **PR offen** auf Branch `claude/ebay-sendungsnummer`
+Status: **PR offen** (#82) auf Branch `claude/ebay-sendungsnummer`
 
 - [x] Knopf am verschickten Artikel, nur bei bestätigter eBay-Bestellung.
 - [x] Kein doppeltes Melden, auch nach abgebrochenem Versuch.

@@ -1,4 +1,5 @@
-import { EBAY_FULFILLMENT_SCOPE_NOTICE, resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
+import { EBAY_MESSAGE_SCOPE } from '../../domain/ebay/messages';
+import { EBAY_FULFILLMENT_SCOPE_NOTICE, EBAY_SHIPPING_SCOPE, grantsScope, resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import { parseEbayErrors } from '../../domain/listing/ebay-api-errors';
 import { ebaySellGaps, ebayValueConfigured, type EbaySellEnv } from '../../domain/listing/ebay-sell-readiness';
@@ -222,6 +223,7 @@ export function buildEbaySetupView(input: {
   health: 'unknown' | 'ok' | 'error';
   healthMessage: string | null;
   autoSelected: Array<keyof EbaySelection>;
+  requestedScopes: readonly string[];
   now: Date;
 }): EbaySetupView {
   const { resolved } = input;
@@ -275,7 +277,20 @@ export function buildEbaySetupView(input: {
     publishReady: gaps.length === 0 && !environmentInvalid,
     publishMissing: gaps.map((gap) => gap.message),
     ...fulfillmentScopeView(resolved),
+    newRightsNotice: newRightsNotice(resolved, input.requestedScopes),
   };
+}
+
+/** Rechte, die erst nach dieser Verbindung dazukamen. Ein Token aus Coolify bleibt außen vor. */
+function newRightsNotice(resolved: ResolvedEbayConfig, requested: readonly string[]): string | null {
+  if (resolved.connectionSource !== 'database') return null;
+  const features = [
+    { scope: EBAY_SHIPPING_SCOPE, name: 'die Sendungsnummer an eBay' },
+    { scope: EBAY_MESSAGE_SCOPE, name: 'Käuferfragen aufs Handy' },
+  ]
+    .filter(({ scope }) => requested.includes(scope) && !grantsScope(resolved.record?.grantedScopes, scope))
+    .map(({ name }) => name);
+  return features.length > 0 ? `Für ${features.join(' und ')} einmal neu verbinden. Alles andere läuft weiter.` : null;
 }
 
 function fulfillmentScopeView(resolved: ResolvedEbayConfig): {

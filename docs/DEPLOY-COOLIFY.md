@@ -53,7 +53,7 @@ So schaltest du eine Quelle scharf:
 | `GEMINI_VISION_MODEL` | optional. Welches Modell die Fotos liest. Leer bleibt `gemini-flash-latest`. | nur setzen, wenn ein anderes Modell gewünscht ist, zum Beispiel `gemini-2.5-flash` |
 | `EBAY_CLIENT_ID` | aktive Angebote auf eBay.de (Browse API) und der Start der Kontoverbindung. Zusammen mit dem Secret. | [eBay Developer](https://developer.ebay.com/my/keys): Keyset **Production**, Feld App ID (Client ID). Sandbox-Schlüssel liefern nicht den echten Markt. Abgeschlossene Verkäufe gibt diese API nicht her. |
 | `EBAY_CLIENT_SECRET` | dasselbe Keyset, Feld Cert ID (Client Secret) | dieselbe Seite |
-| `EBAY_RU_NAME` | RuName für „Mit eBay verbinden“. Die angenommene Weiterleitungsadresse muss `{PUBLIC_BASE_URL}/api/system/ebay/callback` sein. Scopes `sell.inventory`, `sell.account`, `commerce.identity.readonly`, `sell.fulfillment.readonly` (Bestellabgleich), `sell.fulfillment` (Versandmeldung). | eBay-Entwicklerkonsole, User Tokens, RuName |
+| `EBAY_RU_NAME` | RuName für „Mit eBay verbinden“. Die angenommene Weiterleitungsadresse muss `{PUBLIC_BASE_URL}/api/system/ebay/callback` sein. Scopes `sell.inventory`, `sell.account`, `commerce.identity.readonly`, `sell.fulfillment.readonly` (Bestellabgleich), `sell.fulfillment` (Versandmeldung), `commerce.message` (Käuferfragen). | eBay-Entwicklerkonsole, User Tokens, RuName |
 | `EBAY_REFRESH_TOKEN` | nur noch Ersatz, wenn auf der Seite Einrichtung kein Konto verbunden ist | sonst nicht mehr eintragen |
 | `EBAY_FULFILLMENT_POLICY_ID` | nur noch Ersatz für die Versandrichtlinie | Seite Einrichtung |
 | `EBAY_PAYMENT_POLICY_ID` | nur noch Ersatz für die Zahlungsrichtlinie | Seite Einrichtung |

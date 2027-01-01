@@ -27,10 +27,18 @@ export interface NewOffer {
   priceEur: number;
 }
 
+export interface NewQuestion {
+  id: string;
+  text: string;
+  item: { id: string; title: string | null } | null;
+}
+
+export const QUESTION_PREFIX = 'question:';
 export const ALERT_PREFIX = 'alert:';
 export const SALE_PREFIX = 'sale:';
 export const OFFER_PREFIX = 'offer:';
 const MAX_TITLE = 80;
+const MAX_QUESTION = 140;
 
 /** Nur diese Hinweise aus dem Betriebsstatus klingeln. Der Rest bleibt in der App. */
 const ALERTS: Record<string, { title: string; body: string }> = {
@@ -76,6 +84,21 @@ export function saleNotice(sales: readonly NewSale[]): PushNotice | null {
       sale.matched ? 'In der App bestätigen.' : 'Dazu gibt es keinen passenden Artikel.'
     }`,
   };
+}
+
+/** Jede Frage einzeln, ohne den Namen des Käufers. Geantwortet wird bei eBay. */
+export function questionNotices(questions: readonly NewQuestion[]): PushNotice[] {
+  return questions.map((question) => {
+    const text = question.text.replace(/\s+/g, ' ').trim() || 'Die Nachricht steht bei eBay.';
+    const key = `${QUESTION_PREFIX}${question.id}`;
+    return {
+      title: question.item ? `Frage zu: ${nameOf(question.item)}` : 'Neue Nachricht auf eBay',
+      body: text.length > MAX_QUESTION ? `${text.slice(0, MAX_QUESTION - 1)}…` : text,
+      url: question.item ? `/items/${question.item.id}` : '/',
+      tag: key,
+      keys: [key],
+    };
+  });
 }
 
 /** Neue Treffer eines Durchgangs: eine Mitteilung je Suchauftrag. */

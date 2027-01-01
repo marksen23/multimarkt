@@ -91,6 +91,7 @@ export function MitteilungenPage() {
         <p className="text-body text-ink-muted">Dein Gerät meldet sich bei:</p>
         <ul className="list-disc pl-5 text-body text-ink space-y-1">
           <li>einem Verkauf, den der eBay-Abgleich erkannt hat</li>
+          <li>einer neuen Käuferfrage auf eBay</li>
           <li>einer fehlgeschlagenen oder überfälligen Sicherung</li>
           <li>neuen Angeboten zu deinen Suchaufträgen im Ankauf</li>
           <li>einer abgelaufenen oder ungültigen eBay-Verbindung</li>

@@ -99,4 +99,6 @@ export interface EbaySetupView {
   fulfillmentScope: 'granted' | 'missing' | 'unknown';
   /** Deutscher Hinweis, nur wenn der Bestellabruf fehlt. */
   fulfillmentScopeNotice: string | null;
+  /** Neue Funktionen, für die diese Verbindung noch kein Recht hat. */
+  newRightsNotice: string | null;
 }

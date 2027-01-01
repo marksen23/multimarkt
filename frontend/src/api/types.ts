@@ -492,6 +492,7 @@ export interface EbaySetupView {
   publishMissing: string[];
   fulfillmentScope: 'granted' | 'missing' | 'unknown';
   fulfillmentScopeNotice: string | null;
+  newRightsNotice: string | null;
 }
 
 export type ListingChannel = 'KLEINANZEIGEN' | 'EBAY' | 'VINTED';

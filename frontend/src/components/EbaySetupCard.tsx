@@ -213,6 +213,7 @@ export function EbaySetupCard({
       )}
 
       {setup?.fulfillmentScopeNotice && <Notice tone="warning">{setup.fulfillmentScopeNotice}</Notice>}
+      {setup?.newRightsNotice && !setup.fulfillmentScopeNotice && <Notice tone="info">{setup.newRightsNotice}</Notice>}
       {notice && <Notice tone={notice.tone === 'info' ? 'info' : notice.tone === 'warning' ? 'warning' : 'danger'}>{notice.text}</Notice>}
       {error && <Notice tone="danger">{error}</Notice>}
       {loading && !setup && <p className="text-body text-ink-muted">eBay-Status wird geladen…</p>}
@@ -237,7 +238,8 @@ export function EbaySetupCard({
             <p className="text-label font-normal text-ink-faint">
               Die angenommene Weiterleitungsadresse des RuName muss genau{' '}
               <code className="text-ink-muted">{setup.callbackUrl}</code> sein. Erlaubte Scopes: sell.inventory, sell.account,
-              commerce.identity.readonly, sell.fulfillment.readonly, sell.fulfillment.
+              commerce.identity.readonly, sell.fulfillment.readonly, sell.fulfillment,
+              commerce.message.
             </p>
             {(!setup.clientIdReady || !setup.clientSecretReady) && (
               <a href={KEYS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label text-accent">

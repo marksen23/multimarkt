@@ -1,6 +1,7 @@
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { EBAY_SHIPPING_SCOPE_NOTICE, fulfillmentScopeFromGrants, resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
+import { EBAY_SHIPPING_SCOPE_NOTICE, fulfillmentScopeFromGrants, grantsScope, resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
+import { EBAY_MESSAGE_SCOPE, ebayMessagesEnabled } from '../../domain/ebay/messages';
 import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import {
@@ -8,7 +9,7 @@ import {
   readEbaySellEnv,
   type EbaySellEnv,
 } from '../../domain/listing/ebay-sell-readiness';
-import { createOauthState, EBAY_OAUTH_SCOPES, ebayAuthorizeUrl, ebayCallbackUrl, verifyOauthState } from '../../marketplaces/ebay/ebay-oauth';
+import { createOauthState, ebayAuthorizeUrl, ebayCallbackUrl, ebayRequestedScopes, verifyOauthState } from '../../marketplaces/ebay/ebay-oauth';
 import { EbaySetupClient, type EbayLocationDraft } from '../../marketplaces/ebay/ebay-setup.client';
 import {
   applySelectionPatch,
@@ -77,6 +78,7 @@ export class EbaySetupService {
         clientId: creds.clientId,
         ruName: creds.ruName,
         state: issued.state,
+        scopes: this.requestedScopes(),
       }),
     };
   }
@@ -121,7 +123,7 @@ export class EbaySetupService {
         health: 'ok',
         healthMessage: null,
         healthCheckedAt: new Date(),
-        grantedScopes: tokens.scope ?? EBAY_OAUTH_SCOPES.join(' '),
+        grantedScopes: tokens.scope ?? this.requestedScopes().join(' '),
         fulfillmentScope: tokens.scope
           ? fulfillmentScopeFromGrants(tokens.scope) === 'granted'
             ? 'granted'
@@ -289,6 +291,7 @@ export class EbaySetupService {
       health,
       healthMessage,
       autoSelected,
+      requestedScopes: this.requestedScopes(),
       now,
     });
     this.assertViewHasNoSecrets(view, [
@@ -449,6 +452,36 @@ export class EbaySetupService {
       if (error instanceof EbayFulfillmentScopeError) throw new EbaySellException(EBAY_SHIPPING_SCOPE_NOTICE);
       throw error;
     }
+  }
+
+  /**
+   * Zugang zu den Käufernachrichten. Null, wenn sie aus sind, kein Konto
+   * verbunden ist oder die Verbindung das Recht noch nicht hat.
+   */
+  async prepareMessageAccess(): Promise<{
+    accessToken: string;
+    environment: string | null;
+    ownUsername: string | null;
+  } | null> {
+    if (!this.messagesEnabled()) return null;
+    const resolved = await this.resolveDetailed();
+    if (!this.canCallEbay(resolved)) return null;
+    if (resolved.connectionSource === 'database' && !grantsScope(resolved.record?.grantedScopes, EBAY_MESSAGE_SCOPE)) {
+      return null;
+    }
+    return {
+      accessToken: await this.client.messageAccessToken(resolved.env),
+      environment: resolved.env.environment ?? null,
+      ownUsername: resolved.record?.ebayUsername ?? null,
+    };
+  }
+
+  private messagesEnabled(): boolean {
+    return ebayMessagesEnabled(this.config.get<string>('EBAY_MESSAGES_ENABLED'));
+  }
+
+  private requestedScopes(): string[] {
+    return ebayRequestedScopes(this.messagesEnabled());
   }
 
   async rememberFulfillmentScope(state: 'granted' | 'missing'): Promise<void> {

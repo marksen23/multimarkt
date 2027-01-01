@@ -8,6 +8,7 @@ import {
   SALE_PREFIX,
   alertNotices,
   offerNotices,
+  questionNotices,
   saleNotice,
   type PushMessage,
 } from '../../domain/push/notices';
@@ -18,6 +19,7 @@ import {
   PushNoticeEntity,
   PushSubscriptionEntity,
 } from '../../infrastructure/database/entities';
+import { EbayQuestionService } from '../ebay/ebay-question.service';
 import { OpsStatusService } from '../ops-status/ops-status.service';
 import { PushSender, type PushResult, type PushTarget } from './push-sender';
 
@@ -35,6 +37,7 @@ export class PushService {
   constructor(
     private readonly sender: PushSender,
     private readonly ops: OpsStatusService,
+    private readonly questions: EbayQuestionService,
     private readonly config: ConfigService,
     @InjectRepository(PushSubscriptionEntity) private readonly subscriptions: Repository<PushSubscriptionEntity>,
     @InjectRepository(PushNoticeEntity) private readonly notices: Repository<PushNoticeEntity>,
@@ -79,6 +82,7 @@ export class PushService {
     const since = targets[0].createdAt;
     const due = [
       saleNotice(await this.newSales(userId, since)),
+      ...(await this.newQuestions(userId, since)),
       ...(await this.newAlerts(userId)),
       ...offerNotices(await this.newOffers(userId, since)),
     ];
@@ -125,6 +129,13 @@ export class PushService {
       title: row.title,
       priceEur: row.priceEur,
     }));
+  }
+
+  private async newQuestions(userId: string, since: Date) {
+    const open = questionNotices(await this.questions.unreadSince(userId, since));
+    if (open.length === 0) return [];
+    const known = await this.notices.findBy({ userId, noticeKey: In(open.flatMap((notice) => notice.keys)) });
+    return open.filter((notice) => !known.some((row) => notice.keys.includes(row.noticeKey)));
   }
 
   /** Verkäufe von vor dem Einschalten bleiben still. */

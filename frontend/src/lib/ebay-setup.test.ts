@@ -47,6 +47,7 @@ function view(patch: Partial<EbaySetupView> = {}): EbaySetupView {
     publishMissing: [],
     fulfillmentScope: 'unknown',
     fulfillmentScopeNotice: null,
+    newRightsNotice: null,
     ...patch,
   };
 }

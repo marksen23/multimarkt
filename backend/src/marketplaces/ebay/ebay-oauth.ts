@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { EBAY_FULFILLMENT_SCOPE, EBAY_SHIPPING_SCOPE } from '../../domain/ebay/fulfillment-scope';
 
 export { EBAY_FULFILLMENT_SCOPE, EBAY_SHIPPING_SCOPE };
+import { EBAY_MESSAGE_SCOPE } from '../../domain/ebay/messages';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 
 /**
@@ -16,6 +17,11 @@ export const EBAY_ACCOUNT_SCOPES = [
 ] as const;
 
 export const EBAY_OAUTH_SCOPES = [...EBAY_ACCOUNT_SCOPES, EBAY_FULFILLMENT_SCOPE, EBAY_SHIPPING_SCOPE] as const;
+
+/** Was die Anmeldung anfragt. Käufernachrichten nur, solange sie eingeschaltet sind. */
+export function ebayRequestedScopes(messages: boolean): string[] {
+  return messages ? [...EBAY_OAUTH_SCOPES, EBAY_MESSAGE_SCOPE] : [...EBAY_OAUTH_SCOPES];
+}
 
 const STATE_TTL_MS = 15 * 60 * 1000;
 
@@ -39,12 +45,13 @@ export function ebayAuthorizeUrl(input: {
   clientId: string;
   ruName: string;
   state: string;
+  scopes?: readonly string[];
 }): string {
   const url = new URL('/oauth2/authorize', ebayAuthHost(input.environment));
   url.searchParams.set('client_id', input.clientId);
   url.searchParams.set('redirect_uri', input.ruName);
   url.searchParams.set('response_type', 'code');
-  url.searchParams.set('scope', EBAY_OAUTH_SCOPES.join(' '));
+  url.searchParams.set('scope', (input.scopes ?? EBAY_OAUTH_SCOPES).join(' '));
   url.searchParams.set('state', input.state);
   return url.toString();
 }

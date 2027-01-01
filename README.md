@@ -196,11 +196,11 @@ Unter **Ankauf** legst du bis zu 20 Suchaufträge mit Höchstpreis an. Der Serve
 
 ### Mitteilungen aufs Handy
 
-Unter **Mehr**, **Mitteilungen** meldest du ein Gerät an. Es klingelt bei einem Verkauf, den der eBay-Abgleich erkannt hat, bei einer fehlgeschlagenen oder überfälligen Sicherung, bei einer abgelaufenen oder ungültigen eBay-Verbindung und bei neuen Treffern der Suchaufträge. Die App prüft das alle fünf Minuten und meldet jedes Ereignis einmal. Eine Störung klingelt erst wieder, wenn sie zwischendurch behoben war. Verkäufe von vor dem Einschalten bleiben still.
+Unter **Mehr**, **Mitteilungen** meldest du ein Gerät an. Es klingelt bei einem Verkauf, den der eBay-Abgleich erkannt hat, bei einer neuen Käuferfrage auf eBay, bei einer fehlgeschlagenen oder überfälligen Sicherung, bei einer abgelaufenen oder ungültigen eBay-Verbindung und bei neuen Treffern der Suchaufträge. Die App prüft das alle fünf Minuten und meldet jedes Ereignis einmal. Eine Störung klingelt erst wieder, wenn sie zwischendurch behoben war. Verkäufe von vor dem Einschalten bleiben still.
 
 Die App muss über https geöffnet sein. Auf dem iPhone und iPad geht es ab iOS 16.4 und nur, wenn die App auf dem Home-Bildschirm liegt und von dort gestartet wird. Ist der Server aus, kann er nichts melden.
 
-Der Text geht verschlüsselt über den Push-Dienst des Browsers (Apple, Google, Mozilla oder Microsoft). Käufernamen und Fehlerdetails stehen nicht darin. Das Schlüsselpaar leitet die App aus `JWT_SECRET` ab, eine eigene Variable gibt es nicht. Wechselt `JWT_SECRET`, muss jedes Gerät neu einschalten.
+Der Text geht verschlüsselt über den Push-Dienst des Browsers (Apple, Google, Mozilla oder Microsoft). Käufernamen und Fehlerdetails stehen nicht darin, bei Käuferfragen steht der Anfang der Nachricht darin. Das Schlüsselpaar leitet die App aus `JWT_SECRET` ab, eine eigene Variable gibt es nicht. Wechselt `JWT_SECRET`, muss jedes Gerät neu einschalten.
 
 ### eBay-Bestellabgleich
 
@@ -216,6 +216,10 @@ Keine dieser Variablen ist Pflicht. `false`, `0`, `off` oder `no` schaltet nur d
 | `EBAY_ORDER_SYNC_INTERVAL_MS` | `900000` | Abstand, 1 Minute bis 24 Stunden |
 | `EBAY_ORDER_SYNC_LOOKBACK_HOURS` | `48` | Fenster über `lastmodifieddate`, 1 bis 720 Stunden |
 | `EBAY_ORDER_SYNC_OVERLAP_MINUTES` | `60` | Zuschlag auf das Fenster, damit nichts zwischen zwei Läufen fehlt |
+
+### Käuferfragen von eBay
+
+Bekommt ein Gerät Mitteilungen, fragt die App alle fünf Minuten eBay nach ungelesenen Nachrichten von Käufern (Commerce Message, `getConversations`) und meldet jede einmal. Ein Tipp öffnet den passenden Artikel, geantwortet wird bei eBay. Die App liest nur, speichert den Text nicht und ändert den Lesestand nicht. Ein Zugang aus dem Internet zu deinem Rechner ist dafür nicht nötig. Nötig ist der Scope `commerce.message`, also einmal **Neu verbinden**. Lehnt eBay die Anmeldung wegen dieses Scopes ab, schaltet `EBAY_MESSAGES_ENABLED=false` die Funktion und die Anfrage danach aus.
 
 ### Sendungsnummer an eBay melden
 
@@ -315,6 +319,7 @@ Neue Verbindungen fragen an:
 - `commerce.identity.readonly`
 - `sell.fulfillment.readonly`
 - `sell.fulfillment`
+- `commerce.message`
 
 `sell.fulfillment.readonly` braucht der Bestellabgleich. Eine ältere Verbindung ohne diesen Scope bleibt fürs Einstellen nutzbar; Einrichtung und Betriebsstatus bitten dann um **Neu verbinden**. `sell.fulfillment` braucht nur die Versandmeldung. Fehlt es, sagt die App das beim Melden, alles andere läuft weiter.
 
