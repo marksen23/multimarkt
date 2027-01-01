@@ -19,6 +19,10 @@ export const bundlesApi = {
       sellingPrice,
       descriptionText,
     }),
+  update: (id: string, changes: { title?: string; description?: string }) =>
+    api.patch<Bundle>(`/bundles/${id}`, changes),
+  removeItem: (id: string, itemId: string) =>
+    api.delete<Bundle>(`/bundles/${id}/items/${itemId}`),
   dissolve: (id: string) => api.post<Bundle>(`/bundles/${id}/dissolve`),
   suggestions: () => api.get<BundleSuggestionList>('/bundles/suggestions'),
   acceptSuggestion: (fingerprint: string) =>

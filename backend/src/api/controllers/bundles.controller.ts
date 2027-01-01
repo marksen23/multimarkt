@@ -2,9 +2,11 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   NotFoundException,
   Param,
+  Patch,
   ParseUUIDPipe,
   Post,
   UseGuards,
@@ -19,6 +21,7 @@ import {
   AddBundleItemsDto,
   BundleSuggestionFingerprintDto,
   CreateBundleDto,
+  UpdateBundleDto,
 } from '../dto/bundles.dto';
 import { PrepareListingDto } from '../dto/items.dto';
 import { ActorContext } from '../../domain/actor-context';
@@ -153,6 +156,26 @@ export class BundlesController {
       dto.itemIds,
       actor,
     );
+  }
+
+  @Patch(':id')
+  async update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateBundleDto,
+  ): Promise<BundleEntity> {
+    return this.bundleAssignment.updateDetails(id, {
+      title: dto.title?.trim() || undefined,
+      description: dto.description?.trim(),
+    });
+  }
+
+  @Delete(':id/items/:itemId')
+  async removeItem(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('itemId', ParseUUIDPipe) itemId: string,
+    @CurrentActor() actor: ActorContext,
+  ): Promise<BundleEntity> {
+    return this.bundleAssignment.removeItemFromBundle(id, itemId, actor);
   }
 
   /**

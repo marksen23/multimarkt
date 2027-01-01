@@ -18,6 +18,19 @@ export class CreateBundleDto {
   description?: string;
 }
 
+export class UpdateBundleDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  title?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1500)
+  description?: string;
+}
+
 export class AddBundleItemsDto {
   @IsArray()
   @ArrayNotEmpty()

@@ -11,10 +11,13 @@ import { Button, Card, EmptyState, Field, Icon, Notice, PageHeader, PhaseBadge, 
 
 function AddItemsSection({
   bundleId,
+  makesReady,
   busy,
   run,
 }: {
   bundleId: string;
+  /** Das Bundle ist noch neu und wird durch die ersten Artikel bereit. */
+  makesReady: boolean;
   busy: boolean;
   run: (fn: () => Promise<unknown>) => Promise<void>;
 }) {
@@ -95,7 +98,7 @@ function AddItemsSection({
           onClick={add}
         >
           {selected.size > 0
-            ? `${selected.size} Artikel hinzufügen → Bundle bereit`
+            ? `${selected.size} Artikel hinzufügen${makesReady ? ' → Bundle bereit' : ''}`
             : 'Artikel auswählen'}
         </Button>
       )}
@@ -128,6 +131,7 @@ export function BundleDetailPage() {
   const [price, setPrice] = useState<string | null>(null);
   const [description, setDescription] = useState<string | null>(null);
   const [confirmDissolve, setConfirmDissolve] = useState(false);
+  const [edit, setEdit] = useState<{ title: string; description: string } | null>(null);
   const priceValue = price ?? searchParams.get('preis') ?? '';
   const descriptionValue = description ?? detail?.bundle.description ?? '';
 
@@ -172,6 +176,14 @@ export function BundleDetailPage() {
 
   const { bundle, items, listings } = detail;
 
+  const editable = bundle.status === 'NEW' || bundle.status === 'READY';
+  const saveEdit = () =>
+    run(async () => {
+      if (!edit) return;
+      await bundlesApi.update(id, { title: edit.title, description: edit.description });
+      setDescription(null);
+      toast('Bundle gespeichert.', 'success');
+    }).then(() => setEdit(null));
   const canDissolve = ['NEW', 'READY', 'LISTED'].includes(bundle.status);
   const dissolve = () =>
     run(async () => {
@@ -214,28 +226,45 @@ export function BundleDetailPage() {
         ) : (
           <div className="space-y-1.5">
             {items.map((item) => (
-              <Link
-                key={item.id}
-                to={`/items/${item.id}`}
-                className="flex items-center justify-between gap-3 bg-surface border border-line rounded-control px-3 py-2 hover:border-accent/40"
-              >
-                <div className="min-w-0">
-                  <p className="text-body text-ink font-medium truncate">
-                    {item.title ?? `Artikel ${item.id.slice(0, 8)}`}
-                  </p>
-                  {item.condition && (
-                    <p className="text-label font-normal text-ink-faint">{item.condition}</p>
-                  )}
-                </div>
-                <PhaseBadge status={item.status} />
-              </Link>
+              <div key={item.id} className="flex items-center gap-1.5">
+                <Link
+                  to={`/items/${item.id}`}
+                  className="flex-1 min-w-0 flex items-center justify-between gap-3 bg-surface border border-line rounded-control px-3 py-2 hover:border-accent/40"
+                >
+                  <div className="min-w-0">
+                    <p className="text-body text-ink font-medium truncate">
+                      {item.title ?? `Artikel ${item.id.slice(0, 8)}`}
+                    </p>
+                    {item.condition && (
+                      <p className="text-label font-normal text-ink-faint">{item.condition}</p>
+                    )}
+                  </div>
+                  <PhaseBadge status={item.status} />
+                </Link>
+                {editable && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-label={`${item.title ?? 'Artikel'} aus dem Bundle nehmen`}
+                    onClick={() =>
+                      void run(async () => {
+                        await bundlesApi.removeItem(id, item.id);
+                        toast('Artikel ist wieder einzeln verkaufbar.', 'success');
+                      })
+                    }
+                    className="shrink-0 inline-flex items-center justify-center h-11 w-11 rounded-full text-ink-muted hover:bg-surface-hover hover:text-ink disabled:opacity-50"
+                  >
+                    <Icon name="x" size={18} />
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         )}
       </section>
 
-      {bundle.status === 'NEW' && id && (
-        <AddItemsSection bundleId={id} busy={busy} run={run} />
+      {bundle.status === 'NEW' && (
+        <AddItemsSection key={items.length} bundleId={id} makesReady busy={busy} run={run} />
       )}
 
       {listings.length > 0 && (
@@ -294,7 +323,7 @@ export function BundleDetailPage() {
             block
             size="md"
             loading={busy}
-            disabled={busy || !priceValue || !descriptionValue || descriptionValue.length > 1500}
+            disabled={busy || items.length === 0 || !priceValue || !descriptionValue || descriptionValue.length > 1500}
             onClick={prepareListing}
           >
             Listing anlegen
@@ -302,13 +331,56 @@ export function BundleDetailPage() {
         </Card>
       )}
 
+      {bundle.status === 'READY' && (
+        <AddItemsSection key={items.length} bundleId={id} makesReady={false} busy={busy} run={run} />
+      )}
+
       {canDissolve && (
-        <div className="pt-2">
+        <div className="pt-2 space-y-2">
+          {editable && (
+            <Button
+              variant="secondary"
+              block
+              size="md"
+              disabled={busy}
+              onClick={() => setEdit({ title: bundle.title, description: bundle.description ?? '' })}
+            >
+              Titel und Beschreibung ändern
+            </Button>
+          )}
           <Button variant="secondary" block size="md" disabled={busy} onClick={() => setConfirmDissolve(true)}>
             Bundle auflösen
           </Button>
         </div>
       )}
+
+      <Sheet open={edit !== null} onClose={() => setEdit(null)} title="Bundle ändern">
+        {edit && (
+          <div className="space-y-3">
+            <Field label="Titel">
+              <input
+                type="text"
+                maxLength={200}
+                value={edit.title}
+                onChange={(e) => setEdit({ ...edit, title: e.target.value })}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Beschreibung" count={{ value: edit.description.length, max: 1500 }}>
+              <textarea
+                rows={4}
+                maxLength={1500}
+                value={edit.description}
+                onChange={(e) => setEdit({ ...edit, description: e.target.value })}
+                className={`${inputClass} resize-none`}
+              />
+            </Field>
+            <Button block loading={busy} disabled={busy || !edit.title.trim()} onClick={() => void saveEdit()}>
+              Speichern
+            </Button>
+          </div>
+        )}
+      </Sheet>
 
       <Sheet open={confirmDissolve} onClose={() => setConfirmDissolve(false)} title="Bundle auflösen?">
         <p className="text-body text-ink-muted mb-4">

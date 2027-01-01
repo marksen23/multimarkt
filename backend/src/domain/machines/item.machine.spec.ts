@@ -108,6 +108,12 @@ describe('itemMachine', () => {
     expect(transition('SOLD', { type: 'BUNDLE_DISSOLVED', actor: user })).toBe('SOLD');
   });
 
+  it('lets only the user take a single item out of a bundle', () => {
+    expect(transition('BUNDLED', { type: 'REMOVE_FROM_BUNDLE', actor: user })).toBe('READY');
+    expect(transition('BUNDLED', { type: 'REMOVE_FROM_BUNDLE', actor: system })).toBe('BUNDLED');
+    expect(transition('LISTED', { type: 'REMOVE_FROM_BUNDLE', actor: user })).toBe('LISTED');
+  });
+
   it('rejects BUNDLE_SOLD/BUNDLE_CANCELLED from any state other than BUNDLED', () => {
     expect(transition('READY', { type: 'BUNDLE_SOLD', actor: system })).toBe('READY');
     expect(transition('LISTED', { type: 'BUNDLE_CANCELLED', actor: system })).toBe('LISTED');
