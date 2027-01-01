@@ -3,6 +3,7 @@ import { salesApi, type HandoverUpdate } from '../api/sales';
 import type { Item } from '../api/types';
 import { doneStatus, handoverToast } from '../lib/handover-list';
 import { Button, Card, Field, inputClass } from '../ui';
+import { EbayShipmentPanel } from './EbayShipmentPanel';
 import { useToast } from './Toast';
 
 /** Versand oder Übergabe am verkauften Artikel, mit freiwilliger Sendungsnummer. */
@@ -94,6 +95,7 @@ export function HandoverCard({
           </Button>
         )}
       </div>
+      {status === 'shipped' && <EbayShipmentPanel item={item} />}
     </Card>
   );
 }

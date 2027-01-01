@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { EBAY_FULFILLMENT_SCOPE } from '../../domain/ebay/fulfillment-scope';
+import { EBAY_FULFILLMENT_SCOPE, EBAY_SHIPPING_SCOPE } from '../../domain/ebay/fulfillment-scope';
 
-export { EBAY_FULFILLMENT_SCOPE };
+export { EBAY_FULFILLMENT_SCOPE, EBAY_SHIPPING_SCOPE };
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 
 /**
@@ -15,7 +15,7 @@ export const EBAY_ACCOUNT_SCOPES = [
   'https://api.ebay.com/oauth/api_scope/commerce.identity.readonly',
 ] as const;
 
-export const EBAY_OAUTH_SCOPES = [...EBAY_ACCOUNT_SCOPES, EBAY_FULFILLMENT_SCOPE] as const;
+export const EBAY_OAUTH_SCOPES = [...EBAY_ACCOUNT_SCOPES, EBAY_FULFILLMENT_SCOPE, EBAY_SHIPPING_SCOPE] as const;
 
 const STATE_TTL_MS = 15 * 60 * 1000;
 

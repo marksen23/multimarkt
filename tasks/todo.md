@@ -1,6 +1,16 @@
+# Sendungsnummer an eBay melden
+
+Status: **PR offen** auf Branch `claude/ebay-sendungsnummer`
+
+- [x] Knopf am verschickten Artikel, nur bei bestätigter eBay-Bestellung.
+- [x] Kein doppeltes Melden, auch nach abgebrochenem Versuch.
+- [ ] Mit echtem eBay-Konto prüfen (braucht einen echten Verkauf und „Neu verbinden“).
+
+---
+
 # Bundle bearbeiten
 
-Status: **PR offen** auf Branch `claude/bundle-bearbeiten`
+Status: **Gemergt** (#81)
 
 - [x] Einzelnen Artikel aus einem Bundle nehmen, solange es nicht angeboten wird.
 - [x] Titel und Beschreibung ändern, Artikel auch zu einem bereiten Bundle hinzufügen.

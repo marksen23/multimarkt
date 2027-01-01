@@ -85,6 +85,16 @@ export class DetectedEbaySaleEntity {
   @Column({ name: 'listing_id', type: 'text', nullable: true })
   listingId: string | null;
 
+  /** Versand an eBay gemeldet. Leer, solange die App nichts gemeldet hat. */
+  @Column({ name: 'shipment_reported_at', type: 'timestamptz', nullable: true })
+  shipmentReportedAt: Date | null;
+
+  @Column({ name: 'shipment_tracking_number', type: 'text', nullable: true })
+  shipmentTrackingNumber: string | null;
+
+  @Column({ name: 'shipment_carrier', type: 'text', nullable: true })
+  shipmentCarrier: string | null;
+
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;
 

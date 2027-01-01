@@ -1,6 +1,6 @@
 import { HttpException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { fulfillmentScopeFromGrants, resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
+import { EBAY_SHIPPING_SCOPE_NOTICE, fulfillmentScopeFromGrants, resolveFulfillmentScope } from '../../domain/ebay/fulfillment-scope';
 import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
 import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import {
@@ -435,6 +435,18 @@ export class EbaySetupService {
         await this.rememberFulfillmentScope('missing');
         return { kind: 'missing_scope' };
       }
+      throw error;
+    }
+  }
+
+  /** Zugang für die Versandmeldung. Ein fehlendes Recht lässt den Bestellabruf unberührt. */
+  async prepareShippingAccess(): Promise<{ accessToken: string; environment: string | null }> {
+    const resolved = await this.requireCallable();
+    try {
+      const accessToken = await this.client.shippingAccessToken(resolved.env);
+      return { accessToken, environment: resolved.env.environment ?? null };
+    } catch (error) {
+      if (error instanceof EbayFulfillmentScopeError) throw new EbaySellException(EBAY_SHIPPING_SCOPE_NOTICE);
       throw error;
     }
   }

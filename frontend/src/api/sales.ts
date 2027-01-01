@@ -134,7 +134,18 @@ export interface HandoverUpdate {
   trackingNumber?: string | null;
 }
 
+/** Eine bestätigte eBay-Bestellung und was die App dafür gemeldet hat. */
+export interface EbayShipment {
+  ebayOrderId: string;
+  reportedAt: string | null;
+  trackingNumber: string | null;
+  carrier: string | null;
+}
+
 export const salesApi = {
+  ebayShipment: (itemId: string) => api.get<EbayShipment | null>(`/system/ebay/orders/for-item/${itemId}/shipment`),
+  reportEbayShipment: (itemId: string, carrier: string) =>
+    api.post<EbayShipment>(`/system/ebay/orders/for-item/${itemId}/shipment`, { carrier }),
   overview: (period: SalesPeriod) => api.get<SalesOverview>(`/sales?period=${period}`),
   csv: (period: SalesPeriod) => api.download(`/sales/csv?period=${period}`),
   archive: (period: SalesPeriod) => api.download(`/sales/archive?period=${period}`),
