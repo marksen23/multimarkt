@@ -58,6 +58,8 @@ import { EbayOffersController } from './controllers/ebay-offers.controller';
 import { SystemController } from './controllers/system.controller';
 import { PushController } from './controllers/push.controller';
 import { WorklistController } from './controllers/worklist.controller';
+import { McpController } from './controllers/mcp.controller';
+import { ReadAccessModule } from '../application/read-access/read-access.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 
 @Module({
@@ -101,6 +103,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     BackupModule,
     OpsStatusModule,
     PushModule,
+    ReadAccessModule,
   ],
   controllers: [
     ItemsController,
@@ -123,6 +126,7 @@ import { WebhooksModule } from './webhooks/webhooks.module';
     EbayOrdersController,
     EbayOffersController,
     PushController,
+    McpController,
   ],
 })
 export class ApiModule {}

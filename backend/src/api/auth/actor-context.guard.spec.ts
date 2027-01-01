@@ -42,7 +42,8 @@ describe('ActorContextGuard', () => {
 
 describe('App-Routen', () => {
   // eBay leitet den Browser hierher zurück. Der signierte, befristete `state` sichert die Anfrage ab.
-  const OPEN = ['EbaySetupController.callback'];
+  // Der MCP-Endpunkt hat ein eigenes Token (ReadAccessGuard), geprüft in mcp.controller.spec.ts.
+  const OPEN = ['EbaySetupController.callback', 'McpController.handle', 'McpController.other'];
 
   it('verlangen alle ein Token, bis auf die genannten Ausnahmen', () => {
     const guarded = (target: object) =>

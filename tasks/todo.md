@@ -1,6 +1,16 @@
+# Lesezugang für Claude
+
+Status: **Gemergt** (#84)
+
+- [x] Eigenes Token, das nur `/api/mcp` öffnet. Ohne Token ist der Zugang aus.
+- [x] Fünf lesende Werkzeuge, ohne Käufernamen und eigene Notizen.
+- [ ] Auf dem Rechner von Markus verbinden.
+
+---
+
 # Käuferfragen von eBay aufs Handy
 
-Status: **PR offen** auf Branch `claude/ebay-kaeuferfragen`, baut auf #82 auf
+Status: **Gemergt** (#83)
 
 - [x] Ungelesene Käufernachrichten alle fünf Minuten abfragen, jede einmal melden.
 - [x] Hinweis in der Einrichtung, wenn der Verbindung ein neues Recht fehlt.
@@ -10,7 +20,7 @@ Status: **PR offen** auf Branch `claude/ebay-kaeuferfragen`, baut auf #82 auf
 
 # Sendungsnummer an eBay melden
 
-Status: **PR offen** (#82) auf Branch `claude/ebay-sendungsnummer`
+Status: **Gemergt** (#82)
 
 - [x] Knopf am verschickten Artikel, nur bei bestätigter eBay-Bestellung.
 - [x] Kein doppeltes Melden, auch nach abgebrochenem Versuch.
