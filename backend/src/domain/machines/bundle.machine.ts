@@ -10,6 +10,10 @@ import { ActorContext } from '../actor-context';
  * `bundle_lifecycle_state` (Doc 01) definiert `CANCELLED` als gültigen
  * Endzustand. Bewusste, konservative Auslegung: das Aufgeben eines Bundles
  * ist wie jede andere Dispositionsentscheidung strikt Human-Gated.
+ *
+ * `DISSOLVE` endet im selben Zustand, gibt die Artikel aber frei statt sie
+ * zu verwerfen: sie gehen zurück auf READY und lassen sich einzeln verkaufen
+ * (Kaskade im StateGuardService).
  */
 
 const isUser = (actor: ActorContext) => actor.type === 'USER';
@@ -20,7 +24,8 @@ export type BundleMachineEvent =
   | { type: 'ITEMS_ASSIGNED'; actor: ActorContext }
   | { type: 'START_LISTING'; actor: ActorContext }
   | { type: 'SALE_CONFIRMED'; actor: ActorContext }
-  | { type: 'CANCEL'; actor: ActorContext };
+  | { type: 'CANCEL'; actor: ActorContext }
+  | { type: 'DISSOLVE'; actor: ActorContext };
 
 export const bundleMachine = createMachine({
   id: 'bundle',
@@ -34,6 +39,7 @@ export const bundleMachine = createMachine({
           guard: ({ event }) => isUser(event.actor),
         },
         CANCEL: { target: 'CANCELLED', guard: ({ event }) => isUser(event.actor) },
+        DISSOLVE: { target: 'CANCELLED', guard: ({ event }) => isUser(event.actor) },
       },
     },
     READY: {
@@ -43,6 +49,7 @@ export const bundleMachine = createMachine({
           guard: ({ event }) => isUser(event.actor),
         },
         CANCEL: { target: 'CANCELLED', guard: ({ event }) => isUser(event.actor) },
+        DISSOLVE: { target: 'CANCELLED', guard: ({ event }) => isUser(event.actor) },
       },
     },
     LISTED: {
@@ -52,6 +59,7 @@ export const bundleMachine = createMachine({
           guard: ({ event }) => isUserOrSystem(event.actor),
         },
         CANCEL: { target: 'CANCELLED', guard: ({ event }) => isUser(event.actor) },
+        DISSOLVE: { target: 'CANCELLED', guard: ({ event }) => isUser(event.actor) },
       },
     },
     SOLD: {},

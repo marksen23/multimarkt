@@ -102,6 +102,12 @@ describe('itemMachine', () => {
     expect(transition('BUNDLED', { type: 'BUNDLE_CANCELLED', actor: user })).toBe('CANCELLED');
   });
 
+  it('returns a BUNDLED item to READY when its bundle is dissolved, and only from BUNDLED', () => {
+    expect(transition('BUNDLED', { type: 'BUNDLE_DISSOLVED', actor: user })).toBe('READY');
+    expect(transition('LISTED', { type: 'BUNDLE_DISSOLVED', actor: user })).toBe('LISTED');
+    expect(transition('SOLD', { type: 'BUNDLE_DISSOLVED', actor: user })).toBe('SOLD');
+  });
+
   it('rejects BUNDLE_SOLD/BUNDLE_CANCELLED from any state other than BUNDLED', () => {
     expect(transition('READY', { type: 'BUNDLE_SOLD', actor: system })).toBe('READY');
     expect(transition('LISTED', { type: 'BUNDLE_CANCELLED', actor: system })).toBe('LISTED');

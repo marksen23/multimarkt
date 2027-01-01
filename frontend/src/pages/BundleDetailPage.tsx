@@ -7,7 +7,7 @@ import { ApiRequestError } from '../api/client';
 import type { BundleDetail, Item, ItemListEntry } from '../api/types';
 import { ListingsManager } from '../components/ListingsManager';
 import { DetailPageSkeleton } from '../components/Skeleton';
-import { Button, Card, EmptyState, Field, Icon, Notice, PageHeader, PhaseBadge, SectionLabel, Spinner, inputClass } from '../ui';
+import { Button, Card, EmptyState, Field, Icon, Notice, PageHeader, PhaseBadge, SectionLabel, Sheet, Spinner, inputClass } from '../ui';
 
 function AddItemsSection({
   bundleId,
@@ -127,6 +127,7 @@ export function BundleDetailPage() {
   const [busy, setBusy] = useState(false);
   const [price, setPrice] = useState<string | null>(null);
   const [description, setDescription] = useState<string | null>(null);
+  const [confirmDissolve, setConfirmDissolve] = useState(false);
   const priceValue = price ?? searchParams.get('preis') ?? '';
   const descriptionValue = description ?? detail?.bundle.description ?? '';
 
@@ -170,6 +171,18 @@ export function BundleDetailPage() {
   }
 
   const { bundle, items, listings } = detail;
+
+  const canDissolve = ['NEW', 'READY', 'LISTED'].includes(bundle.status);
+  const dissolve = () =>
+    run(async () => {
+      await bundlesApi.dissolve(id);
+      toast(
+        items.length > 0
+          ? 'Bundle aufgelöst. Die Artikel sind wieder einzeln verkaufbar.'
+          : 'Bundle aufgelöst.',
+        'success',
+      );
+    }).then(() => setConfirmDissolve(false));
 
   const prepareListing = () =>
     run(() => bundlesApi.prepareListing(id, Number(priceValue), descriptionValue));
@@ -288,6 +301,30 @@ export function BundleDetailPage() {
           </Button>
         </Card>
       )}
+
+      {canDissolve && (
+        <div className="pt-2">
+          <Button variant="secondary" block size="md" disabled={busy} onClick={() => setConfirmDissolve(true)}>
+            Bundle auflösen
+          </Button>
+        </div>
+      )}
+
+      <Sheet open={confirmDissolve} onClose={() => setConfirmDissolve(false)} title="Bundle auflösen?">
+        <p className="text-body text-ink-muted mb-4">
+          {items.length > 0
+            ? 'Die Artikel bleiben erhalten. Sie stehen danach wieder auf „Bereit“ und lassen sich einzeln verkaufen. Das Bundle selbst wandert zu den abgeschlossenen.'
+            : 'Das Bundle wandert zu den abgeschlossenen.'}
+        </p>
+        <div className="flex gap-2 [&>*]:flex-1">
+          <Button variant="secondary" onClick={() => setConfirmDissolve(false)}>
+            Abbrechen
+          </Button>
+          <Button variant="danger" loading={busy} onClick={() => void dissolve()}>
+            Auflösen
+          </Button>
+        </div>
+      </Sheet>
     </div>
   );
 }

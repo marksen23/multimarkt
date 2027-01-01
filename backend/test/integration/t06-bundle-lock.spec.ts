@@ -190,6 +190,43 @@ describe('T06 Bundle Lock Integrity', () => {
       expect(reloaded.status).toBe('CANCELLED');
     });
 
+    it('dissolving a bundle returns its items to READY and frees the membership', async () => {
+      const item = await dataSource.manager.save(ItemEntity, { userId, status: 'BUNDLED' });
+      const bundle = await dataSource.manager.save(BundleEntity, {
+        userId,
+        title: 'Konvolut, wird aufgelöst',
+        status: 'READY',
+      });
+      await dataSource.query('INSERT INTO bundle_items (bundle_id, item_id) VALUES ($1, $2)', [
+        bundle.id,
+        item.id,
+      ]);
+
+      const dissolved = await stateGuard.transitionBundle(bundle.id, {
+        type: 'DISSOLVE',
+        actor: { type: 'USER' },
+      });
+
+      expect(dissolved.status).toBe('CANCELLED');
+      const reloaded = await dataSource.manager.findOneByOrFail(ItemEntity, { id: item.id });
+      expect(reloaded.status).toBe('READY');
+      const left = await dataSource.query('SELECT 1 FROM bundle_items WHERE bundle_id = $1', [bundle.id]);
+      expect(left).toHaveLength(0);
+    });
+
+    it('refuses to dissolve a bundle for anyone but the user', async () => {
+      const bundle = await dataSource.manager.save(BundleEntity, {
+        userId,
+        title: 'Konvolut, bleibt',
+        status: 'READY',
+      });
+      await expect(
+        stateGuard.transitionBundle(bundle.id, { type: 'DISSOLVE', actor: { type: 'SYSTEM' } }),
+      ).rejects.toThrow();
+      const reloaded = await dataSource.manager.findOneByOrFail(BundleEntity, { id: bundle.id });
+      expect(reloaded.status).toBe('READY');
+    });
+
     it('does not touch an item that is no longer BUNDLED when its (stale) bundle sells', async () => {
       // Realistischer Edge-Case: ein Item könnte theoretisch über einen
       // anderen Pfad seinen Status verändert haben, während die

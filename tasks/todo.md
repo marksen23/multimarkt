@@ -1,6 +1,15 @@
+# Bundle auflösen
+
+Status: **PR offen** auf Branch `claude/bundle-aufloesen`
+
+- [x] Knopf am Bundle: die Artikel gehen zurück auf „Bereit“, das Bundle wandert zu den abgeschlossenen.
+- [x] Schutz: nicht möglich, solange eine Anzeige des Bundles läuft.
+
+---
+
 # Was sich lohnt
 
-Status: **PR offen** auf Branch `claude/was-sich-lohnt`
+Status: **Gemergt** (#79)
 
 - [x] Gewinn, Gewinn je Stück und Verkaufsdauer je Warenart auf der Seite Verkäufe.
 - [x] Hinweis bei unbekanntem Gewinn und bei wenigen Verkäufen.

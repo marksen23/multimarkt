@@ -56,6 +56,7 @@ const BUNDLE_HUMAN_GATED_EVENTS = new Set<BundleMachineEvent['type']>([
   'ITEMS_ASSIGNED',
   'START_LISTING',
   'CANCEL',
+  'DISSOLVE',
 ]);
 
 // Doc 02 Invariante I4: "aktiv" bedeutet ONLINE oder PUBLISHING.
@@ -210,6 +211,10 @@ export class StateGuardService {
       );
     }
 
+    if (event.type === 'DISSOLVE') {
+      await this.assertNoActiveBundleListing(manager, bundleId);
+    }
+
     bundle.status = nextStatus as BundleEntity['status'];
     const saved = await manager.save(BundleEntity, bundle);
 
@@ -217,11 +222,21 @@ export class StateGuardService {
     // — bislang nirgends umgesetzt, obwohl bundle.machine.ts das explizit als
     // hierher delegiert dokumentiert. Ohne diese Kaskade blieben Items nach
     // einem Bundle-Verkauf/-Abbruch für immer in BUNDLED hängen.
-    if (nextStatus === 'SOLD' || nextStatus === 'CANCELLED') {
-      await this.cascadeBundleStatusToItems(
+    if (event.type === 'DISSOLVE') {
+      await this.cascadeBundleEventToItems(
         manager,
         bundleId,
-        nextStatus,
+        'BUNDLE_DISSOLVED',
+        event.actor,
+      );
+      // Die Artikel sind wieder frei: ohne Mitgliedschaft lassen sie sich
+      // neu bündeln oder löschen (bundle_items.item_id ist ON DELETE RESTRICT).
+      await manager.delete(BundleItemEntity, { bundleId });
+    } else if (nextStatus === 'SOLD' || nextStatus === 'CANCELLED') {
+      await this.cascadeBundleEventToItems(
+        manager,
+        bundleId,
+        nextStatus === 'SOLD' ? 'BUNDLE_SOLD' : 'BUNDLE_CANCELLED',
         event.actor,
       );
     }
@@ -229,17 +244,40 @@ export class StateGuardService {
     return saved;
   }
 
-  private async cascadeBundleStatusToItems(
+  /** Ein Bundle mit laufender Anzeige darf nicht aufgelöst werden. */
+  private async assertNoActiveBundleListing(
     manager: EntityManager,
     bundleId: string,
-    bundleStatus: 'SOLD' | 'CANCELLED',
+  ): Promise<void> {
+    const activeCount = await manager
+      .createQueryBuilder(MarketplaceProjectionEntity, 'projection')
+      .innerJoin(
+        CanonicalListingEntity,
+        'listing',
+        'listing.id = projection.canonical_listing_id',
+      )
+      .where('listing.bundle_id = :bundleId', { bundleId })
+      .andWhere('projection.status IN (:...activeStates)', {
+        activeStates: ACTIVE_PROJECTION_STATES,
+      })
+      .getCount();
+    if (activeCount > 0) {
+      throw new InvalidStateTransitionException(
+        'Es läuft noch eine Anzeige. Beende sie, bevor du das Bundle auflöst.',
+        { bundleId, activeCount },
+      );
+    }
+  }
+
+  private async cascadeBundleEventToItems(
+    manager: EntityManager,
+    bundleId: string,
+    cascadeEvent: 'BUNDLE_SOLD' | 'BUNDLE_CANCELLED' | 'BUNDLE_DISSOLVED',
     actor: ActorContext,
   ): Promise<void> {
     const memberships = await manager.find(BundleItemEntity, {
       where: { bundleId },
     });
-    const cascadeEvent =
-      bundleStatus === 'SOLD' ? 'BUNDLE_SOLD' : 'BUNDLE_CANCELLED';
     for (const membership of memberships) {
       const item = await manager.findOne(ItemEntity, {
         where: { id: membership.itemId },
