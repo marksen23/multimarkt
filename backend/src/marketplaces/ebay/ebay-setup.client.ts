@@ -3,6 +3,7 @@ import { EbaySellException } from '../../domain/errors/ebay-sell.exception';
 import { germanEbayHttpError } from '../../domain/listing/ebay-api-errors';
 import { EbaySellEnv, ebayApiHost } from '../../domain/listing/ebay-sell-readiness';
 import { EbayFulfillmentScopeError } from '../../domain/errors/ebay-fulfillment-scope.error';
+import { EBAY_MESSAGE_SCOPE } from '../../domain/ebay/messages';
 import { isFulfillmentScopeDenial } from '../../domain/ebay/fulfillment-scope';
 import {
   EBAY_ACCOUNT_SCOPES,
@@ -98,6 +99,10 @@ export class EbaySetupClient {
   /** Eigenes Zugangstoken nur für die Versandmeldung. Fehlt das Recht, wirft es wie der Bestellabruf. */
   async shippingAccessToken(env: EbaySellEnv): Promise<string> {
     return this.scopedAccessToken(env, EBAY_SHIPPING_SCOPE);
+  }
+
+  async messageAccessToken(env: EbaySellEnv): Promise<string> {
+    return this.scopedAccessToken(env, EBAY_MESSAGE_SCOPE);
   }
 
   private async scopedAccessToken(env: EbaySellEnv, scope: string): Promise<string> {

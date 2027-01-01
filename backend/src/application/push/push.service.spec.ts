@@ -1,13 +1,15 @@
 import type { ConfigService } from '@nestjs/config';
 import type { Repository } from 'typeorm';
 import type { AnkaufWatchOfferEntity, DetectedEbaySaleEntity, PushNoticeEntity, PushSubscriptionEntity } from '../../infrastructure/database/entities';
+import type { NewQuestion } from '../../domain/push/notices';
+import type { EbayQuestionService } from '../ebay/ebay-question.service';
 import type { OpsStatusService } from '../ops-status/ops-status.service';
 import type { PushResult, PushSender } from './push-sender';
 import { PushService } from './push.service';
 
 const USER = '00000000-0000-0000-0000-000000000000';
 
-function setup(options: { devices?: string[]; codes?: string[]; sales?: Partial<DetectedEbaySaleEntity>[]; offers?: object[]; result?: PushResult | PushResult[] }) {
+function setup(options: { devices?: string[]; codes?: string[]; sales?: Partial<DetectedEbaySaleEntity>[]; offers?: object[]; questions?: NewQuestion[]; result?: PushResult | PushResult[] }) {
   const state = {
     devices: (options.devices ?? ['a']).map((id) => ({ id, createdAt: new Date() })) as PushSubscriptionEntity[],
     codes: options.codes ?? [],
@@ -30,6 +32,7 @@ function setup(options: { devices?: string[]; codes?: string[]; sales?: Partial<
   const service = new PushService(
     { send } as unknown as PushSender,
     { status: async () => ({ warnings: state.codes.map((code) => ({ code })) }) } as unknown as OpsStatusService,
+    { unreadSince: async () => options.questions ?? [] } as unknown as EbayQuestionService,
     { get: () => USER } as unknown as ConfigService,
     {
       find: async () => [...state.devices],
@@ -81,6 +84,21 @@ describe('PushService.notifyDue', () => {
     await service.notifyDue();
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][1].title).toBe('Verkauf auf eBay erkannt');
+  });
+
+  it('meldet jede Käuferfrage einmal, mit Artikel', async () => {
+    const { service, send } = setup({
+      questions: [
+        { id: 'm1', text: 'Ist die Lampe\nnoch da?', item: { id: 'i1', title: 'Lampe' } },
+        { id: 'm2', text: '', item: null },
+      ],
+    });
+    expect(await service.notifyDue()).toBe(2);
+    expect(await service.notifyDue()).toBe(0);
+    expect(send.mock.calls.map(([, message]) => message)).toEqual([
+      expect.objectContaining({ title: 'Frage zu: Lampe', body: 'Ist die Lampe noch da?', url: '/items/i1' }),
+      expect.objectContaining({ title: 'Neue Nachricht auf eBay', url: '/' }),
+    ]);
   });
 
   it('meldet neue Angebote je Suchauftrag einmal', async () => {

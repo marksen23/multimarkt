@@ -116,6 +116,7 @@ function serviceFor(options?: { env?: Record<string, string>; catalog?: EbayCata
     ),
     createLocation: jest.fn(async (_env: unknown, _access: string, _draft: { key: string }) => undefined),
     fulfillmentAccessToken: jest.fn(async () => 'order-access'),
+    messageAccessToken: jest.fn(async () => 'message-access'),
   };
   const ebay = new EbaySetupService(
     { get: (key: string) => values[key] } as unknown as ConfigService,
@@ -124,6 +125,33 @@ function serviceFor(options?: { env?: Record<string, string>; catalog?: EbayCata
   );
   return { ebay, store, client, values };
 }
+
+describe('EbaySetupService.prepareMessageAccess', () => {
+  const connected = (grantedScopes: string | null) => ({
+    ...emptyRecord(),
+    refreshTokenCiphertext: encryptEbayToken(DB_REFRESH, SECRET),
+    ebayUsername: 'verkauf_de',
+    grantedScopes,
+  });
+
+  it('asks only with the right and the switch on', async () => {
+    const { ebay, store, client, values } = serviceFor();
+    store.row = connected('https://api.ebay.com/oauth/api_scope/sell.inventory');
+    await expect(ebay.prepareMessageAccess()).resolves.toBeNull();
+    store.row = connected('https://api.ebay.com/oauth/api_scope/commerce.message');
+    await expect(ebay.prepareMessageAccess()).resolves.toMatchObject({ accessToken: 'message-access', ownUsername: 'verkauf_de' });
+    values.EBAY_MESSAGES_ENABLED = 'false';
+    await expect(ebay.prepareMessageAccess()).resolves.toBeNull();
+    expect(client.messageAccessToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('requests the message right at sign-in only while switched on', async () => {
+    const { ebay, values } = serviceFor();
+    expect((await ebay.beginConnect()).authorizeUrl).toContain('commerce.message');
+    values.EBAY_MESSAGES_ENABLED = 'off';
+    expect((await ebay.beginConnect()).authorizeUrl).not.toContain('commerce.message');
+  });
+});
 
 describe('EbaySetupService', () => {
   it('starts OAuth with a signed state and stores only its hash', async () => {

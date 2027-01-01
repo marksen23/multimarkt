@@ -1,3 +1,4 @@
+import { ebayRequestedScopes } from './ebay-oauth';
 import { readEbaySellEnv } from '../../domain/listing/ebay-sell-readiness';
 import {
   applySelectionPatch,
@@ -172,12 +173,16 @@ describe('buildEbaySetupView', () => {
       health: 'ok',
       healthMessage: null,
       autoSelected: [],
+      requestedScopes: ebayRequestedScopes(true),
       now: new Date('2026-11-27T00:00:00Z'),
     });
     const serialized = JSON.stringify(view);
     expect(serialized).not.toContain(REFRESH);
     expect(serialized).not.toContain('cert-secret-value');
     expect(serialized).not.toContain(SECRET_CIPHER);
+    expect(view.newRightsNotice).toBe(
+      'Für die Sendungsnummer an eBay und Käuferfragen aufs Handy einmal neu verbinden. Alles andere läuft weiter.',
+    );
     expect(view.connected).toBe(true);
     expect(view.connectionSource).toBe('database');
     expect(view.username).toBe('verkauf_de');

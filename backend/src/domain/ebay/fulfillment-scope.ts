@@ -12,6 +12,10 @@ export const EBAY_FULFILLMENT_SCOPE_NOTICE =
 
 export type FulfillmentScopeState = 'granted' | 'missing' | 'unknown';
 
+export function grantsScope(grantedScopes: string | null | undefined, scope: string): boolean {
+  return (grantedScopes ?? '').split(/\s+/).includes(scope);
+}
+
 export function fulfillmentScopeFromGrants(grantedScopes: string | null | undefined): FulfillmentScopeState {
   if (grantedScopes == null) return 'unknown';
   const scopes = grantedScopes.split(/\s+/).filter((scope) => scope.length > 0);
