@@ -19,6 +19,7 @@ export const bundlesApi = {
       sellingPrice,
       descriptionText,
     }),
+  dissolve: (id: string) => api.post<Bundle>(`/bundles/${id}/dissolve`),
   suggestions: () => api.get<BundleSuggestionList>('/bundles/suggestions'),
   acceptSuggestion: (fingerprint: string) =>
     api.post<Bundle>('/bundles/suggestions/accept', { fingerprint }),

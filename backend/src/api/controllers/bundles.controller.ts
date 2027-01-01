@@ -22,6 +22,7 @@ import {
 } from '../dto/bundles.dto';
 import { PrepareListingDto } from '../dto/items.dto';
 import { ActorContext } from '../../domain/actor-context';
+import { StateGuardService } from '../../application/state-guard/state-guard.service';
 import { BundleAssignmentService } from '../../application/bundle/bundle-assignment.service';
 import { BundleSuggestionService } from '../../application/bundle/bundle-suggestion.service';
 import { BundleSuggestionResult } from '../../domain/bundle/bundle-suggestions';
@@ -48,6 +49,7 @@ export class BundlesController {
     private readonly bundleSuggestions: BundleSuggestionService,
     private readonly canonicalListing: CanonicalListingService,
     private readonly listingSummary: ListingSummaryService,
+    private readonly stateGuard: StateGuardService,
   ) {}
 
   @Post()
@@ -151,6 +153,18 @@ export class BundlesController {
       dto.itemIds,
       actor,
     );
+  }
+
+  /**
+   * Löst ein Bundle auf: die Artikel gehen zurück auf „Bereit“ und lassen
+   * sich einzeln verkaufen. Nicht möglich, solange eine Anzeige läuft.
+   */
+  @Post(':id/dissolve')
+  async dissolve(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentActor() actor: ActorContext,
+  ): Promise<BundleEntity> {
+    return this.stateGuard.transitionBundle(id, { type: 'DISSOLVE', actor });
   }
 
   @Post(':id/prepare-listing')

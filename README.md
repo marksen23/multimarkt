@@ -148,6 +148,8 @@ Einen Artikel, der bereit oder online ist, legst du auf seiner Seite unter **Res
 
 Der Plattform-Zähler unter **Verkäufe** gilt für das Kalenderjahr des gewählten Zeitraums. Nach dem Jahreswechsel zeigt **Letztes Jahr** den Stand des alten Jahres, **Alle** zeigt das laufende. Ein verkauftes Bundle zählt als ein Verkauf.
 
+Ein Bundle, das sich nicht verkauft, lässt sich auf seiner Seite **auflösen**. Die Artikel stehen danach wieder auf „Bereit“ und lassen sich einzeln verkaufen. Solange eine Anzeige des Bundles läuft, geht das nicht.
+
 **Unterlagen als ZIP** enthält für den gewählten Zeitraum `verkaeufe.csv`, `ausgaben.csv` und die Belege. Belege von Ausgaben zählen nach dem Tag der Ausgabe. Belege von Einkäufen sind dabei, wenn der Artikel im Zeitraum gekauft oder verkauft wurde; ohne Kaufdatum gilt der Tag, an dem der Artikel erfasst wurde. In `ausgaben.csv` steht bei jeder Ausgabe, welche Dateien dazugehören. Das ersetzt keine Steuerberatung.
 
 ### Was sich lohnt
