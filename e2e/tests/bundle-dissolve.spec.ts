@@ -29,4 +29,40 @@ test.describe('Bundle auflösen', () => {
     await page.goto(memberPath ?? itemPath);
     await expect(page.getByText('Bereit', { exact: true })).toBeVisible();
   });
+
+  test('Titel ändern, Artikel herausnehmen und wieder hinzufügen', async ({ page }) => {
+    await signIn(page);
+    await createReadyItem(page);
+    const title = `Ändern ${Date.now()}`;
+
+    await page.goto('/bundles/new');
+    await page.getByPlaceholder(/Titel/).fill(title);
+    await page.getByRole('checkbox').first().check();
+    await page.getByRole('button', { name: /Bundle anlegen \(1/ }).click();
+    await expect(page.getByRole('heading', { name: title })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Titel und Beschreibung ändern' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Titel').fill(`${title} neu`);
+    await dialog.getByLabel('Beschreibung').fill('Drei Teile, alle gewaschen.');
+    await dialog.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByRole('heading', { name: `${title} neu` })).toBeVisible();
+    await expect(page.getByText('Drei Teile, alle gewaschen.').first()).toBeVisible();
+
+    const members = page.locator('section[aria-label^="Enthaltene Artikel"] a');
+    await expect(members).toHaveCount(1);
+    const memberPath = await members.getAttribute('href');
+    await page.getByRole('button', { name: /aus dem Bundle nehmen/ }).click();
+    await expect(members).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Listing anlegen' })).toBeDisabled();
+
+    await page.getByRole('checkbox').first().check();
+    await page.getByRole('button', { name: '1 Artikel hinzufügen' }).click();
+    await expect(members).toHaveCount(1);
+
+    await page.getByRole('button', { name: /aus dem Bundle nehmen/ }).click();
+    await expect(members).toHaveCount(0);
+    await page.goto(memberPath!);
+    await expect(page.getByText('Bereit', { exact: true })).toBeVisible();
+  });
 });

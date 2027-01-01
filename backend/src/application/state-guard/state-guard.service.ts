@@ -44,6 +44,7 @@ const ITEM_HUMAN_GATED_EVENTS = new Set<ItemMachineEvent['type']>([
   'RETURN_TO_INVENTORY',
   'DISCARD',
   'RESTORE',
+  'REMOVE_FROM_BUNDLE',
 ]);
 
 const LISTING_HUMAN_GATED_EVENTS = new Set<ListingMachineEvent['type']>([

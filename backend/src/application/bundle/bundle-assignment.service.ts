@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource } from 'typeorm';
+import { DataSource, EntityManager } from 'typeorm';
 import { ActorContext } from '../../domain/actor-context';
 import { InvalidStateTransitionException } from '../../domain/errors/state-transition.errors';
 import {
@@ -99,5 +99,67 @@ export class BundleAssignmentService {
       }
       return bundle;
     });
+  }
+
+  /**
+   * Nimmt einen einzelnen Artikel aus einem Bundle, das noch nicht angeboten
+   * wird. Der Artikel steht danach wieder auf READY.
+   */
+  async removeItemFromBundle(
+    bundleId: string,
+    itemId: string,
+    actor: ActorContext,
+  ): Promise<BundleEntity> {
+    return this.dataSource.transaction(async (manager) => {
+      const bundle = await this.findEditableBundle(manager, bundleId);
+      const membership = await manager.findOneBy(BundleItemEntity, {
+        bundleId,
+        itemId,
+      });
+      if (!membership) {
+        throw new NotFoundException(
+          `Item ${itemId} is not part of bundle ${bundleId}`,
+        );
+      }
+      await this.stateGuard.transitionItemWithManager(manager, itemId, {
+        type: 'REMOVE_FROM_BUNDLE',
+        actor,
+      });
+      await manager.delete(BundleItemEntity, { bundleId, itemId });
+      return bundle;
+    });
+  }
+
+  /** Titel und Beschreibung ändern, solange das Bundle nicht angeboten wird. */
+  async updateDetails(
+    bundleId: string,
+    changes: { title?: string; description?: string | null },
+  ): Promise<BundleEntity> {
+    return this.dataSource.transaction(async (manager) => {
+      const bundle = await this.findEditableBundle(manager, bundleId);
+      if (changes.title !== undefined) bundle.title = changes.title;
+      if (changes.description !== undefined) {
+        bundle.description = changes.description || null;
+      }
+      return manager.save(BundleEntity, bundle);
+    });
+  }
+
+  private async findEditableBundle(
+    manager: EntityManager,
+    bundleId: string,
+  ): Promise<BundleEntity> {
+    const bundle = await manager.findOne(BundleEntity, {
+      where: { id: bundleId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!bundle) throw new NotFoundException(`Bundle ${bundleId} not found`);
+    if (bundle.status !== 'NEW' && bundle.status !== 'READY') {
+      throw new InvalidStateTransitionException(
+        'Das Bundle wird schon angeboten oder ist abgeschlossen und lässt sich nicht mehr ändern.',
+        { bundleId, currentState: bundle.status },
+      );
+    }
+    return bundle;
   }
 }

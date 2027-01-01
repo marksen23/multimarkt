@@ -34,7 +34,8 @@ export type ItemMachineEvent =
   | { type: 'RESTORE'; actor: ActorContext; analyzed: boolean; hasPhotos: boolean }
   | { type: 'BUNDLE_SOLD'; actor: ActorContext }
   | { type: 'BUNDLE_CANCELLED'; actor: ActorContext }
-  | { type: 'BUNDLE_DISSOLVED'; actor: ActorContext };
+  | { type: 'BUNDLE_DISSOLVED'; actor: ActorContext }
+  | { type: 'REMOVE_FROM_BUNDLE'; actor: ActorContext };
 
 export const itemMachine = createMachine({
   id: 'item',
@@ -96,6 +97,12 @@ export const itemMachine = createMachine({
         // Bundle aufgelöst: der Artikel war vor dem Bündeln READY und ist es
         // danach wieder.
         BUNDLE_DISSOLVED: { target: 'READY' },
+        // Einzelner Artikel wird aus einem noch nicht angebotenen Bundle
+        // genommen. Ob das Bundle das zulässt, prüft der BundleAssignmentService.
+        REMOVE_FROM_BUNDLE: {
+          target: 'READY',
+          guard: ({ event }) => isUser(event.actor),
+        },
       },
     },
     LISTED: {

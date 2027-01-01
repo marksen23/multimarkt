@@ -1,6 +1,16 @@
+# Bundle bearbeiten
+
+Status: **PR offen** auf Branch `claude/bundle-bearbeiten`
+
+- [x] Einzelnen Artikel aus einem Bundle nehmen, solange es nicht angeboten wird.
+- [x] Titel und Beschreibung ändern, Artikel auch zu einem bereiten Bundle hinzufügen.
+- [x] „Listing anlegen“ ist gesperrt, solange das Bundle leer ist.
+
+---
+
 # Bundle auflösen
 
-Status: **PR offen** auf Branch `claude/bundle-aufloesen`
+Status: **Gemergt** (#80)
 
 - [x] Knopf am Bundle: die Artikel gehen zurück auf „Bereit“, das Bundle wandert zu den abgeschlossenen.
 - [x] Schutz: nicht möglich, solange eine Anzeige des Bundles läuft.
