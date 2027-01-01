@@ -1,6 +1,16 @@
+# Lesezugang für Claude
+
+Status: **PR offen** auf Branch `claude/lesezugang`
+
+- [x] Eigenes Token, das nur `/api/mcp` öffnet. Ohne Token ist der Zugang aus.
+- [x] Fünf lesende Werkzeuge, ohne Käufernamen und eigene Notizen.
+- [ ] Auf dem Rechner von Markus verbinden.
+
+---
+
 # Käuferfragen von eBay aufs Handy
 
-Status: **PR offen** auf Branch `claude/ebay-kaeuferfragen`, baut auf #82 auf
+Status: **PR offen** (#83) auf Branch `claude/ebay-kaeuferfragen`, baut auf #82 auf
 
 - [x] Ungelesene Käufernachrichten alle fünf Minuten abfragen, jede einmal melden.
 - [x] Hinweis in der Einrichtung, wenn der Verbindung ein neues Recht fehlt.

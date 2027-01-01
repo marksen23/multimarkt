@@ -32,6 +32,25 @@ Der Vite-Dev-Server leitet `/api` an `http://localhost:3000` weiter. Öffne die 
 
 Es gibt keinen Login. `APP_ACCESS_TOKEN` ist ein statisches Bearer-Token. Die Oberfläche fragt ihn einmal ab und schickt ihn als `Authorization: Bearer …`. Er muss zur einzigen Nutzerzeile passen: `APP_USER_ID` ist fest `00000000-0000-0000-0000-000000000000`. Lokal steht der Token in `backend/.env`. Auf Render liegt er im Dashboard des Webservices.
 
+### Lesezugang für Claude
+
+Unter `/api/mcp` liegt ein MCP-Server. Ein Assistent kann damit Artikel suchen und ansehen, Verkäufe und offene Aufgaben lesen und den Betriebsstatus abfragen. Ändern kann er nichts. Käufernamen, Reservierungen und eigene Notizen gibt der Zugang nicht heraus.
+
+Er ist aus, bis `READ_ACCESS_TOKEN` gesetzt ist (mindestens 32 Zeichen, nicht das App-Passwort). Das Token öffnet nur diesen Endpunkt, und das App-Passwort öffnet ihn nicht. In Claude Code verbinden:
+
+```bash
+claude mcp add --transport http multimarkt https://<deine-adresse>/api/mcp --header "Authorization: Bearer <READ_ACCESS_TOKEN>"
+```
+
+Programme ohne MCP können dieselben Daten mit einer einzelnen Anfrage holen:
+
+```bash
+curl https://<deine-adresse>/api/mcp \
+  -H "Authorization: Bearer <READ_ACCESS_TOKEN>" \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"verkaeufe","arguments":{"zeitraum":"last_month"}}}'
+```
+
 ### Datenbank
 
 PostgreSQL. Entweder `DATABASE_URL` (so liefert Render sie) oder `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` und `DB_NAME`. `DB_SSL=true` nur, wenn der Server TLS verlangt.

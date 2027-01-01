@@ -61,6 +61,7 @@ So schaltest du eine Quelle scharf:
 | `EBAY_MERCHANT_LOCATION_KEY` | nur noch Ersatz für den Lagerstandort | Seite Einrichtung, oder dort anlegen |
 | `EBAY_PICKUP_FULFILLMENT_POLICY_ID` | nur noch Ersatz für die Abholung | Seite Einrichtung |
 | `EBAY_ENVIRONMENT` | leer oder `production`. `sandbox` nur mit Sandbox-Token | — |
+| `READ_ACCESS_TOKEN` | optional. Schaltet den Lesezugang für Claude unter `/api/mcp` ein. Leer heißt aus. | selbst erzeugen, mindestens 32 Zeichen, zum Beispiel mit `openssl rand -hex 32` |
 | `EBAY_TOKEN_SECRET` | optional. Überschreibt `JWT_SECRET` als Schlüssel für das gespeicherte Refresh-Token. | nur setzen, wenn ein eigener Schlüssel gewünscht ist |
 
 Ohne verbundenes Konto und ohne die drei Richtlinien plus Standort legt die App keine eBay-Anzeige an und erfindet keine Anzeigennummer. Die Seite Einrichtung zeigt den nächsten Schritt. Ein gesetzter Coolify-Wert gilt nur, solange in der App nichts gespeichert ist. Kleinanzeigen hat keine Schnittstelle: Titel, Text, Preis, Kategorie und ein Foto-ZIP werden zum Kopieren vorbereitet.
