@@ -7,7 +7,7 @@ import { CaptureProgress } from '../components/CaptureProgress';
 import { PhotoCapture } from '../components/PhotoCapture';
 import { batchSessionLabel, readBatchSession, rememberBatchItem, type BatchSessionItem } from '../lib/batch-session';
 import { STORAGE_LOCATION_MAX, readBatchLocation, rememberBatchLocation } from '../lib/storage-location';
-import { Button, Card, Field, Icon, Notice, PageHeader, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
+import { ACTION_BAR_CLASS, Button, Card, Field, Icon, Notice, PageHeader, SegmentIndicator, inputClass, useSegmentIndicator } from '../ui';
 
 /**
  * README §3 Schritt 1: "Fotografieren statt Formulare ausfüllen." Der
@@ -284,7 +284,7 @@ export function NewItemPage() {
         </section>
       )}
 
-      <div className="sticky bottom-above-nav z-10 -mx-4 px-4 pt-3 pb-3 bg-gradient-to-t from-bg via-bg/95 to-transparent space-y-2">
+      <div className={`${ACTION_BAR_CLASS} pt-3 space-y-2`}>
         {stage !== 'idle' && <CaptureProgress stage={stage} uploadPercent={uploadProgress * 100} />}
         {series ? (
           <Button size="lg" block loading={creating} disabled={creating || photos.length === 0} onClick={() => void saveAndNext()}>

@@ -104,7 +104,7 @@ export class StateGuardService {
       where: { id: itemId },
       lock: { mode: 'pessimistic_write' },
     });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     this.assertHumanGate(ITEM_HUMAN_GATED_EVENTS, event, { itemId });
     await this.assertItemPreconditions(manager, item, event);
@@ -196,7 +196,7 @@ export class StateGuardService {
       where: { id: bundleId },
       lock: { mode: 'pessimistic_write' },
     });
-    if (!bundle) throw new NotFoundException(`Bundle ${bundleId} not found`);
+    if (!bundle) throw new NotFoundException('Das Bundle gibt es nicht mehr.');
 
     this.assertHumanGate(BUNDLE_HUMAN_GATED_EVENTS, event, { bundleId });
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
+import { useDialogFocus } from './useDialogFocus';
 
 /** Dauer der Schließ-Animation; entspricht --dur-fade in index.css. */
 const CLOSE_MS = 140;
@@ -29,13 +30,14 @@ export function Sheet({
     return () => clearTimeout(t);
   }, [open, mounted]);
 
+  useDialogFocus(panelRef, open, 'input, textarea, select, button[data-autofocus]');
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    panelRef.current?.querySelector<HTMLElement>('input, textarea, select, button[data-autofocus]')?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prevOverflow;
@@ -58,8 +60,9 @@ export function Sheet({
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        tabIndex={-1}
         data-state={state}
-        className="tw-surface tw-sheet relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-surface rounded-t-card sm:rounded-card shadow-float p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] animate-sheet-in sm:animate-fade-in"
+        className="tw-surface tw-sheet outline-none relative w-full sm:max-w-md max-h-[92dvh] overflow-y-auto bg-surface rounded-t-card sm:rounded-card shadow-float p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] animate-sheet-in sm:animate-fade-in"
       >
         <div className="sm:hidden mx-auto -mt-2 mb-3 h-1 w-10 rounded-full bg-line" aria-hidden="true" />
         <div className="flex items-center justify-between gap-3 mb-4">

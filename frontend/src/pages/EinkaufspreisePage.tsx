@@ -7,7 +7,7 @@ import { ListSkeleton } from '../components/Skeleton';
 import { useToast } from '../components/Toast';
 import { useItems } from '../contexts/ItemsContext';
 import { missingPurchasePrice, parsePrice } from '../lib/tied-capital';
-import { Button, Card, EmptyState, Notice, PageHeader, inputClass } from '../ui';
+import { Button, Card, EmptyState, LoadError, PageHeader, inputClass } from '../ui';
 
 /** Unverkaufte Artikel ohne Einkaufspreis, zum Eintragen der Reihe nach. */
 export function EinkaufspreisePage() {
@@ -43,7 +43,7 @@ export function EinkaufspreisePage() {
         title="Einkaufspreise"
         subtitle={open.length > 0 ? `${open.length} ${open.length === 1 ? 'unverkaufter' : 'unverkaufte'} Artikel ohne Einkaufspreis` : undefined}
       />
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <LoadError message={error} onRetry={refresh} />}
       {entries === null && !error && <ListSkeleton />}
       {entries && open.length === 0 && (
         <EmptyState icon="check" title="Alles eingetragen" text="Jeder unverkaufte Artikel hat einen Einkaufspreis." />

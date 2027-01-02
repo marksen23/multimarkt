@@ -5,7 +5,7 @@ import { ListSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
 import { itemLabel, LABELS_PER_SHEET, labelSheets, locationLabel, onlyThisDevice, sameLocation, usedLocations } from '../lib/labels';
 import { STORAGE_LOCATION_MAX } from '../lib/storage-location';
-import { ActionBar, Button, ButtonLink, Card, Field, Notice, PageHeader, SectionLabel, inputClass } from '../ui';
+import { ActionBar, Button, ButtonLink, Card, Field, LoadError, Notice, PageHeader, SectionLabel, inputClass } from '../ui';
 
 /** Etiketten mit QR-Code für Lagerorte und Artikel, zum Drucken auf A4. */
 export function EtikettenPage() {
@@ -50,7 +50,7 @@ export function EtikettenPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 pt-6 pb-8 space-y-5">
       <PageHeader title="Etiketten" subtitle="Ein Scan mit dem Handy öffnet den Artikel oder den Inhalt der Kiste." />
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <LoadError message={error} onRetry={refresh} />}
       {onlyThisDevice(hostname) ? (
         <Notice tone="warning">
           Die Codes würden auf {origin} zeigen. Das öffnet nur dieser PC. Ruf Multimarkt zum Drucken unter der Adresse auf,

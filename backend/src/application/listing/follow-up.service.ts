@@ -96,7 +96,7 @@ export class FollowUpService {
       id: itemId,
       userId,
     });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     const online = await this.onlineListings(
       this.dataSource.manager,
@@ -136,7 +136,7 @@ export class FollowUpService {
         where: { id: input.itemId, userId: input.userId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!item) throw new NotFoundException(`Item ${input.itemId} not found`);
+      if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
       const online = await this.onlineListings(
         manager,
@@ -164,7 +164,7 @@ export class FollowUpService {
         lock: { mode: 'pessimistic_write' },
       });
       if (!listing)
-        throw new NotFoundException(`Listing ${card.listingId} not found`);
+        throw new NotFoundException('Das Listing gibt es nicht mehr.');
 
       const descriptionText = listing.descriptionText;
       if (!(rounded > 0) || rounded >= roundMoney(listing.sellingPrice)) {

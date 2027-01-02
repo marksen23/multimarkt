@@ -93,8 +93,8 @@ export class BatchCaptureService {
 
   async retry(itemId: string, actor: ActorContext): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
-    if (item.userId !== actor.userId) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
+    if (item.userId !== actor.userId) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     const photos = await this.dataSource.manager.find(ItemPhotoEntity, { where: { itemId } });
     if (photos.length === 0) {

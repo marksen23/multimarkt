@@ -1,9 +1,10 @@
 export { Icon, type IconName } from './Icon';
 export { Button, ButtonLink, Spinner, buttonClass } from './Button';
-export { Card, SectionLabel, PageHeader, EmptyState, Notice } from './Card';
+export { Card, SectionLabel, PageHeader, EmptyState, Notice, LoadError } from './Card';
 export { PhaseBadge, PhaseStepper } from './PhaseBadge';
-export { ActionBar } from './ActionBar';
+export { ActionBar, ACTION_BAR_CLASS } from './ActionBar';
 export { Sheet } from './Sheet';
+export { useDialogFocus } from './useDialogFocus';
 export { Field, inputClass } from './Field';
 export { MoreMenu, type MoreMenuItem } from './MoreMenu';
 export { statusInfo, PHASE_BORDER, type Phase } from './phase';

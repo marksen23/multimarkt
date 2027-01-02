@@ -47,7 +47,7 @@ export class ProductAnalysisService {
     options?: { hint?: string | null },
   ): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     const result = await this.runVision(imageUrls, options?.hint);
     const claims = claimsForStorage(result.attributes);
@@ -70,7 +70,7 @@ export class ProductAnalysisService {
    */
   async reanalyzeInPlace(itemId: string, options?: { hint?: string | null }): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     if (item.status !== 'REVIEW_REQUIRED') {
       throw new BadRequestException(
         `Re-Analyse nur im Status REVIEW_REQUIRED möglich (aktuell: ${item.status})`,

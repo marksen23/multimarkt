@@ -111,7 +111,7 @@ export class SaleIngestionService {
     const projection = await this.dataSource.manager.findOneBy(MarketplaceProjectionEntity, {
       id: projectionId,
     });
-    if (!projection) throw new NotFoundException(`Listing ${projectionId} not found`);
+    if (!projection) throw new NotFoundException('Das Listing gibt es nicht mehr.');
 
     const listing = await this.dataSource.manager.findOneByOrFail(CanonicalListingEntity, {
       id: projection.canonicalListingId,
@@ -138,7 +138,7 @@ export class SaleIngestionService {
         where: { id: itemId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+      if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
       if (item.status !== 'LISTED') {
         return 'ALREADY_RESOLVED';
@@ -175,7 +175,7 @@ export class SaleIngestionService {
         where: { id: bundleId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!bundle) throw new NotFoundException(`Bundle ${bundleId} not found`);
+      if (!bundle) throw new NotFoundException('Das Bundle gibt es nicht mehr.');
 
       if (bundle.status !== 'LISTED') {
         return 'ALREADY_RESOLVED';

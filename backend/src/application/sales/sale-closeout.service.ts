@@ -62,7 +62,7 @@ export class SaleCloseoutService {
   async recordForSoldItem(itemId: string, draft: SaleCloseoutDraft): Promise<ItemEntity> {
     return this.dataSource.transaction(async (manager) => {
       const item = await this.lockItem(manager, itemId);
-      if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+      if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
       if (item.status !== 'SOLD') {
         throw new BadRequestException('Ein Abschluss gilt nur für verkaufte Artikel.');
       }

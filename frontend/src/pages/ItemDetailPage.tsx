@@ -29,6 +29,7 @@ import { StorageLocationForm } from '../components/StorageLocationForm';
 import { DetailPageSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
 import { formatEuro } from '../lib/format';
+import { usePageTitle } from '../lib/page-title';
 import { RESERVABLE, reservationLabel, reservationOf } from '../lib/reservation';
 import { nextStepHint } from '../lib/next-step';
 import { AnalyzeStep } from './item-detail/AnalyzeStep';
@@ -71,6 +72,9 @@ export function ItemDetailPage() {
   const [error, setError] = useState<string | null>(
     () => (location.state as { analysisError?: string } | null)?.analysisError ?? null,
   );
+  // Laden gescheitert: „gibt es nicht“ (404) ist etwas anderes als „der Server hakt“.
+  const [loadError, setLoadError] = useState<{ message: string; missing: boolean } | null>(null);
+  usePageTitle(detail ? (detail.item.title ?? 'Unbenannter Artikel') : 'Artikel');
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<'discard' | 'sold' | null>(null);
   const [manual, setManual] = useState(false);
@@ -86,8 +90,11 @@ export function ItemDetailPage() {
       } else {
         setFollowUp(null);
       }
+      setLoadError(null);
     } catch (e) {
-      setError(e instanceof ApiRequestError ? e.body.message : 'Unbekannter Fehler');
+      const message = e instanceof ApiRequestError ? e.body.message : 'Unbekannter Fehler';
+      setError(message);
+      setLoadError({ message, missing: e instanceof ApiRequestError && e.status === 404 });
     }
   }, [id]);
 
@@ -165,10 +172,38 @@ export function ItemDetailPage() {
     else navigate('/');
   };
 
-  if (error && !detail) {
+  if (loadError && !detail) {
     return (
       <div className="max-w-2xl mx-auto px-4 pt-10">
-        <EmptyState icon="alert" title="Artikel nicht gefunden" text={error} action={<ButtonLink to="/" variant="secondary">Zu Heute</ButtonLink>} />
+        {loadError.missing ? (
+          <EmptyState
+            icon="alert"
+            title="Artikel nicht gefunden"
+            text="Diesen Artikel gibt es nicht oder nicht mehr."
+            action={<ButtonLink to="/" variant="secondary">Zu Heute</ButtonLink>}
+          />
+        ) : (
+          <EmptyState
+            icon="alert"
+            title="Der Artikel lädt gerade nicht"
+            text={loadError.message}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button
+                  icon="refresh"
+                  onClick={() => {
+                    setLoadError(null);
+                    setError(null);
+                    void reload();
+                  }}
+                >
+                  Erneut versuchen
+                </Button>
+                <ButtonLink to="/" variant="secondary">Zu Heute</ButtonLink>
+              </div>
+            }
+          />
+        )}
       </div>
     );
   }

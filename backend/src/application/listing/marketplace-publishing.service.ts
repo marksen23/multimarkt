@@ -56,7 +56,7 @@ export class MarketplacePublishingService {
     const projection = await this.dataSource.manager.findOneBy(MarketplaceProjectionEntity, {
       id: projectionId,
     });
-    if (!projection) throw new NotFoundException(`Listing ${projectionId} not found`);
+    if (!projection) throw new NotFoundException('Das Listing gibt es nicht mehr.');
 
     // Doc 03 §6: CapabilityCheck MUSS vor jedem PUBLISHING-Event laufen.
     const { fallbackData } = await this.capabilityCheck.check(
@@ -162,7 +162,7 @@ export class MarketplacePublishingService {
     const projection = await this.dataSource.manager.findOneBy(MarketplaceProjectionEntity, {
       id: projectionId,
     });
-    if (!projection) throw new NotFoundException(`Listing ${projectionId} not found`);
+    if (!projection) throw new NotFoundException('Das Listing gibt es nicht mehr.');
 
     const adapter = this.adapters.get(projection.marketplaceId);
     if (

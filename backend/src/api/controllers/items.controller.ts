@@ -221,7 +221,7 @@ export class ItemsController {
   async copy(@Param('id', ParseUUIDPipe) id: string, @CurrentActor() actor: ActorContext): Promise<ItemEntity> {
     return this.dataSource.transaction(async (manager) => {
       const source = await manager.findOneBy(ItemEntity, { id, userId: actor.userId! });
-      if (!source) throw new NotFoundException(`Item ${id} not found`);
+      if (!source) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
       const attributes = await manager.findBy(ItemAttributeEntity, { itemId: id });
       const created = await manager.save(ItemEntity, {
         ...copyItemFields(source),
@@ -331,7 +331,7 @@ export class ItemsController {
     photos: ReturnType<typeof toPublicPhoto>[];
   }> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     const attributes = await this.dataSource.manager.find(ItemAttributeEntity, {
       where: { itemId: id },
     });
@@ -469,11 +469,11 @@ export class ItemsController {
     @Body('hint') hint?: string,
   ): Promise<ItemEntity> {
     if (!files?.length) {
-      throw new BadRequestException('At least one photo is required (field "files")');
+      throw new BadRequestException('Mindestens ein Foto ist nötig.');
     }
     for (const file of files) {
       if (!ALLOWED_PHOTO_MIME_TYPES.has(file.mimetype)) {
-        throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
+        throw new BadRequestException(`Dieses Dateiformat geht nicht als Foto: ${file.mimetype}`);
       }
     }
 
@@ -514,11 +514,11 @@ export class ItemsController {
     @UploadedFile() file: Express.Multer.File,
   ): Promise<OptimizedPhoto | { url: null }> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     if (!file)
       throw new BadRequestException('A photo is required (field "file")');
     if (!ALLOWED_PHOTO_MIME_TYPES.has(file.mimetype)) {
-      throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
+      throw new BadRequestException(`Dieses Dateiformat geht nicht als Foto: ${file.mimetype}`);
     }
 
     const optimized = await this.imageOptimization.optimize({
@@ -670,7 +670,7 @@ export class ItemsController {
   @Get(':id/listing-copy')
   async listingCopy(@Param('id', ParseUUIDPipe) id: string) {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     const attributes = await this.dataSource.manager.find(ItemAttributeEntity, { where: { itemId: id } });
     const value = (key: string) =>
       attributes.find((attribute) => attribute.attributeKey === key)?.attributeValue ?? null;
@@ -689,7 +689,7 @@ export class ItemsController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     const photos = await this.photosFor(id);
     if (photos.length === 0) {
       throw new BadRequestException('Für diesen Artikel sind keine Fotos gespeichert.');
@@ -731,13 +731,13 @@ export class ItemsController {
     @Body('shot') shot?: string,
   ) {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     if (!files?.length) {
-      throw new BadRequestException('At least one photo is required (field "files")');
+      throw new BadRequestException('Mindestens ein Foto ist nötig.');
     }
     for (const file of files) {
       if (!ALLOWED_PHOTO_MIME_TYPES.has(file.mimetype)) {
-        throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
+        throw new BadRequestException(`Dieses Dateiformat geht nicht als Foto: ${file.mimetype}`);
       }
     }
     const assigned = shot == null || shot === '' ? null : shot;
@@ -771,7 +771,7 @@ export class ItemsController {
       id: photoId,
       itemId: id,
     });
-    if (!photo) throw new NotFoundException(`Photo ${photoId} not found`);
+    if (!photo) throw new NotFoundException('Das Foto gibt es nicht mehr.');
     if (dto.preferEnhanced !== undefined) photo.preferEnhanced = dto.preferEnhanced;
     if (dto.shot !== undefined || dto.preferEnhanced === undefined) photo.shot = dto.shot ?? null;
     const saved = await this.dataSource.manager.save(photo);
@@ -785,7 +785,7 @@ export class ItemsController {
     @Param('photoId', ParseUUIDPipe) photoId: string,
   ) {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     const photos = await this.photoEnhancement.makeCover(id, photoId);
     return photos.map((photo) => toPublicPhoto(photo));
   }
@@ -841,7 +841,7 @@ export class ItemsController {
     @Body() dto: UpdatePurchaseDto,
   ): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     if (dto.price !== undefined) {
       item.purchasePriceEur = dto.price == null ? null : roundMoney(dto.price);
     }
@@ -864,7 +864,7 @@ export class ItemsController {
     @Body() dto: UpdateLogisticsProfileDto,
   ): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     item.weightGrams = dto.weightGrams ?? null;
     item.lengthCm = dto.lengthCm ?? null;
     item.widthCm = dto.widthCm ?? null;
@@ -897,7 +897,7 @@ export class ItemsController {
     @Body() dto: UpdateStorageLocationDto,
   ): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     item.storageLocation = blankToNull(dto.storageLocation);
     return this.dataSource.manager.save(item);
   }
@@ -909,7 +909,7 @@ export class ItemsController {
     @Body() dto: UpdatePrivateNoteDto,
   ): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     item.privateNote = blankToNull(dto.privateNote);
     return this.dataSource.manager.save(item);
   }
@@ -950,7 +950,7 @@ export class ItemsController {
     @Body() dto: UpdateTitleDto,
   ): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     await this.dataSource.manager.update(
       ItemEntity,
       { id },
@@ -1023,7 +1023,7 @@ export class ItemsController {
     }
   > {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id });
-    if (!item) throw new NotFoundException(`Item ${id} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     // SCHEMA-HINWEIS: Doc 01 (eingefroren) hat keine `target_strategy`-Spalte
     // auf `items` (nur der ältere, überholte Entwurf `producttruth_schema.sql`
@@ -1264,11 +1264,11 @@ function todayIsoDate(): string {
 
 function assertPhotoFiles(files: Express.Multer.File[] | undefined): asserts files is Express.Multer.File[] {
   if (!files?.length) {
-    throw new BadRequestException('At least one photo is required (field "files")');
+    throw new BadRequestException('Mindestens ein Foto ist nötig.');
   }
   for (const file of files) {
     if (!ALLOWED_PHOTO_MIME_TYPES.has(file.mimetype)) {
-      throw new BadRequestException(`Unsupported image type: ${file.mimetype}`);
+      throw new BadRequestException(`Dieses Dateiformat geht nicht als Foto: ${file.mimetype}`);
     }
   }
 }

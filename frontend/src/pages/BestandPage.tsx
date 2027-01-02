@@ -6,9 +6,10 @@ import { ListSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
 import type { ItemListEntry } from '../api/types';
 import { CHANNEL_FILTERS, matchesChannelFilter, type ChannelFilter } from '../lib/channel-status';
+import { useEntryState } from '../lib/entry-state';
 import { sameLocation } from '../lib/labels';
 import { matchesSearch } from '../lib/storage-location';
-import { Button, ButtonLink, EmptyState, Icon, Notice, PageHeader, inputClass, statusInfo, type Phase } from '../ui';
+import { Button, ButtonLink, EmptyState, Icon, LoadError, PageHeader, inputClass, statusInfo, type Phase } from '../ui';
 
 type FilterKey = 'active' | Exclude<Phase, 'conflict'>;
 type SortKey = 'newest' | 'oldest' | 'price-desc' | 'price-asc';
@@ -68,12 +69,33 @@ function readSort(): SortKey {
   }
 }
 
+interface View {
+  filter: FilterKey;
+  channel: ChannelFilter;
+  search: string;
+}
+
+const DEFAULT_VIEW: View = { filter: 'active', channel: 'all', search: '' };
+
+function isView(value: unknown): value is View {
+  if (!value || typeof value !== 'object') return false;
+  const v = value as Partial<View>;
+  return (
+    FILTERS.some((f) => f.key === v.filter) &&
+    CHANNEL_FILTERS.some((c) => c.key === v.channel) &&
+    typeof v.search === 'string'
+  );
+}
+
 export function BestandPage() {
   const { entries, error, refresh } = useItems();
-  const [filter, setFilter] = useState<FilterKey>('active');
-  const [channel, setChannel] = useState<ChannelFilter>('all');
+  // Gehört zum Eintrag im Verlauf: „Zurück“ vom Artikel zeigt wieder dieselbe Liste.
+  const [view, setView] = useEntryState('bestand', DEFAULT_VIEW, isView);
+  const { filter, channel, search } = view;
+  const setFilter = (next: FilterKey) => setView({ ...view, filter: next });
+  const setChannel = (next: ChannelFilter) => setView({ ...view, channel: next });
+  const setSearch = (next: string) => setView({ ...view, search: next });
   const [sort, setSort] = useState<SortKey>(readSort);
-  const [search, setSearch] = useState('');
   // Aus dem QR-Code einer Kiste: genau dieser Lagerort, nicht auch „Regal 20“ bei „Regal 2“.
   const [params, setParams] = useSearchParams();
   const location = params.get('ort');
@@ -123,7 +145,7 @@ export function BestandPage() {
             <div className="flex items-center gap-1">
               {soldCount > 0 && !selecting && (
                 <Button variant="ghost" size="sm" icon="download" onClick={() => exportSoldCsv(entries)} aria-label="Verkaufte Artikel als CSV herunterladen">
-                  Verkaufsliste
+                  <span className="max-[359px]:hidden">Verkaufsliste</span>
                 </Button>
               )}
               <Button variant="secondary" size="sm" onClick={selecting ? stopSelecting : () => setSelecting(true)}>
@@ -134,7 +156,7 @@ export function BestandPage() {
         }
       />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <LoadError message={error} onRetry={refresh} />}
 
       {entries && entries.length > 0 && (
         <div className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-bg/95 backdrop-blur-sm space-y-2">
@@ -261,9 +283,7 @@ export function BestandPage() {
               variant="secondary"
               size="sm"
               onClick={() => {
-                setFilter('active');
-                setChannel('all');
-                setSearch('');
+                setView(DEFAULT_VIEW);
                 clearLocation();
               }}
             >

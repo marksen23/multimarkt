@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
+import { ScrollManager } from './components/ScrollManager';
 import { TokenGate } from './components/TokenGate';
 import { ToastProvider } from './components/Toast';
 import { ItemsProvider } from './contexts/ItemsContext';
@@ -30,6 +31,7 @@ function App() {
       <TokenGate>
         <ItemsProvider>
           <AppShell>
+            <ScrollManager />
             <Routes>
               <Route path="/" element={<HeutePage />} />
               <Route path="/bestand" element={<BestandPage />} />

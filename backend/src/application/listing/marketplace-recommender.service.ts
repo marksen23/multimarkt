@@ -184,7 +184,7 @@ export class MarketplaceRecommenderService {
 
   async recommend(itemId: string, salesGoal: SalesGoal | null = null): Promise<MarketplaceRecommendationResult> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     const attributes = await this.dataSource.manager.find(ItemAttributeEntity, { where: { itemId } });
     const categoryValue = attributes.find((a) => a.attributeKey === 'category')?.attributeValue ?? null;

@@ -14,7 +14,7 @@ import {
   shownPhotoUrl,
 } from '../lib/photo-display';
 import { moveItem } from '../lib/photo-order';
-import { Button, Icon, SegmentIndicator, Sheet, useSegmentIndicator } from '../ui';
+import { Button, Icon, SegmentIndicator, Sheet, useDialogFocus, useSegmentIndicator } from '../ui';
 
 /**
  * Fotogalerie pro Artikel. Sobald die Kategorie feststeht, trägt jedes
@@ -312,6 +312,8 @@ function PhotoLightbox({
 }) {
   const canPrev = index > 0;
   const canNext = index < photos.length - 1;
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, true, 'button[data-autofocus]');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -325,10 +327,12 @@ function PhotoLightbox({
 
   return (
     <div
+      ref={panelRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Fotogalerie"
-      className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center"
+      className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center outline-none"
       onClick={onClose}
     >
       {/* Main image */}
@@ -343,7 +347,7 @@ function PhotoLightbox({
       <button
         type="button"
         onClick={onClose}
-        autoFocus
+        data-autofocus
         className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
         aria-label="Schließen"
       >

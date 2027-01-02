@@ -63,7 +63,7 @@ export class ListingsController {
   @Get(':id')
   async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<MarketplaceProjectionEntity> {
     const projection = await this.dataSource.manager.findOneBy(MarketplaceProjectionEntity, { id });
-    if (!projection) throw new NotFoundException(`Listing ${id} not found`);
+    if (!projection) throw new NotFoundException('Das Listing gibt es nicht mehr.');
     return projection;
   }
 
@@ -147,7 +147,7 @@ export class ListingsController {
       throw new HumanGateBypassException('Only a USER actor may manually report a sale');
     }
     const projection = await this.dataSource.manager.findOneBy(MarketplaceProjectionEntity, { id });
-    if (!projection) throw new NotFoundException(`Listing ${id} not found`);
+    if (!projection) throw new NotFoundException('Das Listing gibt es nicht mehr.');
     if (projection.status !== 'ONLINE') {
       throw new InvalidStateTransitionException(
         'Nur eine online geschaltete Karte kann als verkauft gemeldet werden.',
