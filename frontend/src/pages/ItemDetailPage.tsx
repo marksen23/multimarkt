@@ -277,37 +277,11 @@ export function ItemDetailPage() {
     menu.push({ label: 'Artikel verwerfen', icon: 'trash', danger: true, onSelect: () => setSheet('discard') });
   }
 
-  return (
-    <div className="max-w-2xl mx-auto px-4 pt-3 pb-6 space-y-5">
-      <div className="flex items-center justify-between -ml-2">
-        <button
-          type="button"
-          onClick={goBack}
-          className="inline-flex items-center gap-1 h-11 pl-1 pr-3 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink"
-        >
-          <Icon name="chevronLeft" size={20} />
-          Zurück
-        </button>
-        <MoreMenu items={menu} />
-      </div>
-
-      <header className="space-y-2">
-        <h1 className="text-display text-ink break-words">{item.title ?? 'Unbenannter Artikel'}</h1>
-        <div className="flex items-center gap-2 flex-wrap">
-          <PhaseBadge status={item.status} />
-          {item.condition && <span className="text-label font-normal text-ink-muted">{item.condition}</span>}
-          {detail.listings[0] && <span className="text-label tabular-nums text-ink">{formatEuro(detail.listings[0].sellingPrice)}</span>}
-        </div>
-        {reservation && <p className="text-body font-semibold text-accent">{reservationLabel(reservation)}</p>}
-        {nextStepHint(item.status) && (
-          <p className="text-body text-ink-muted">{nextStepHint(item.status)}</p>
-        )}
-      </header>
-
-      <PhaseStepper status={item.status} />
-
-      {error && <Notice tone="danger">{error}</Notice>}
-
+  const inReview = item.status === 'REVIEW_REQUIRED';
+  // Der nächste Schritt. Am Handy steht er beim Prüfen vor den Fotos, sonst danach.
+  // Ab 1024 px ist er die rechte Spalte neben Fotos und Angaben.
+  const work = (
+    <div className="space-y-5 empty:hidden lg:col-start-2 lg:row-start-1 lg:row-span-2 min-w-0">
       {item.status === 'REVIEW_REQUIRED' && (
         <SmartReviewPanel
           detail={detail}
@@ -316,31 +290,6 @@ export function ItemDetailPage() {
           onConfirmCondition={(condition) => run(() => itemsApi.confirmTruth(id, condition))}
           onConfirmAttribute={(key, value) => run(() => itemsApi.confirmAttribute(id, key, value))}
         />
-      )}
-
-      {(detail.photos.length > 0 || briefing.category) && !FINISHED.has(item.status) && (
-        <div className="space-y-3">
-          <PhotoGallery
-            photos={detail.photos}
-            requiredShots={briefing.requiredShots}
-            missingShots={briefing.missingShots}
-            busy={busy}
-            onShotChange={(photoId, shot) => run(() => itemsApi.assignPhotoShot(id, photoId, shot))}
-            onAdd={(file, shot) => run(() => itemsApi.addPhoto(id, file, shot))}
-            onPrefer={(photoId, preferEnhanced) => run(() => itemsApi.setPhotoVersion(id, photoId, preferEnhanced))}
-            onMakeCover={(photoId) => run(() => itemsApi.makeCoverPhoto(id, photoId))}
-            onReorder={(photoIds) => run(() => itemsApi.reorderPhotos(id, photoIds))}
-            onDelete={(photoId) =>
-              run(async () => {
-                await itemsApi.deletePhoto(id, photoId);
-                toast('Foto gelöscht.', 'success');
-              })
-            }
-          />
-          {DISCARDABLE.has(item.status) && item.status !== 'READY' && (
-            <PhotoQualityPanel itemId={id} photoCount={detail.photos.length} briefing={briefing} />
-          )}
-        </div>
       )}
 
       {(item.status === 'NEW' || item.status === 'ANALYZING') && (
@@ -474,85 +423,149 @@ export function ItemDetailPage() {
           onChanged={() => void reload()}
         />
       )}
+    </div>
+  );
 
-      <BuyerMessages detail={detail} />
+  return (
+    <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 pt-3 pb-6 space-y-5">
+      <div className="flex items-center justify-between -ml-2">
+        <button
+          type="button"
+          onClick={goBack}
+          className="inline-flex items-center gap-1 h-11 pl-1 pr-3 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink"
+        >
+          <Icon name="chevronLeft" size={20} />
+          Zurück
+        </button>
+        <MoreMenu items={menu} />
+      </div>
 
-      {RESERVABLE.has(item.status) && (
-        <details className="rounded-card border border-line bg-surface shadow-card">
-          <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
-            <span className="text-body font-semibold text-ink">Reservierung</span>
-            <span className="min-w-0 truncate text-label font-normal text-ink-faint">{reservation?.reservedFor ?? 'keine'}</span>
-          </summary>
-          <div className="px-4 pb-4">
-            <ReservationForm
-              key={`${item.reservedFor}|${item.reservedUntil}`}
-              item={item}
+      <header className="space-y-2">
+        <h1 className="text-display text-ink break-words">{item.title ?? 'Unbenannter Artikel'}</h1>
+        <div className="flex items-center gap-2 flex-wrap">
+          <PhaseBadge status={item.status} />
+          {item.condition && <span className="text-label font-normal text-ink-muted">{item.condition}</span>}
+          {detail.listings[0] && <span className="text-label tabular-nums text-ink">{formatEuro(detail.listings[0].sellingPrice)}</span>}
+        </div>
+        {reservation && <p className="text-body font-semibold text-accent">{reservationLabel(reservation)}</p>}
+        {nextStepHint(item.status) && (
+          <p className="text-body text-ink-muted">{nextStepHint(item.status)}</p>
+        )}
+      </header>
+
+      <PhaseStepper status={item.status} />
+
+      {error && <Notice tone="danger">{error}</Notice>}
+
+      <div className="space-y-5 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-5 lg:items-start">
+        {inReview && work}
+        {(detail.photos.length > 0 || briefing.category) && !FINISHED.has(item.status) && (
+          <div className="space-y-3 lg:col-start-1 min-w-0">
+            <PhotoGallery
+              photos={detail.photos}
+              requiredShots={briefing.requiredShots}
+              missingShots={briefing.missingShots}
               busy={busy}
-              onReserve={(reservedFor, reservedUntil) => run(() => itemsApi.reserve(id, reservedFor, reservedUntil))}
-              onRelease={() => run(() => itemsApi.release(id))}
+              onShotChange={(photoId, shot) => run(() => itemsApi.assignPhotoShot(id, photoId, shot))}
+              onAdd={(file, shot) => run(() => itemsApi.addPhoto(id, file, shot))}
+              onPrefer={(photoId, preferEnhanced) => run(() => itemsApi.setPhotoVersion(id, photoId, preferEnhanced))}
+              onMakeCover={(photoId) => run(() => itemsApi.makeCoverPhoto(id, photoId))}
+              onReorder={(photoIds) => run(() => itemsApi.reorderPhotos(id, photoIds))}
+              onDelete={(photoId) =>
+                run(async () => {
+                  await itemsApi.deletePhoto(id, photoId);
+                  toast('Foto gelöscht.', 'success');
+                })
+              }
             />
+            {DISCARDABLE.has(item.status) && item.status !== 'READY' && (
+              <PhotoQualityPanel itemId={id} photoCount={detail.photos.length} briefing={briefing} />
+            )}
           </div>
-        </details>
-      )}
+        )}
 
-      <details className="rounded-card border border-line bg-surface shadow-card">
-        <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
-          <span className="text-body font-semibold text-ink">Lagerort</span>
+        {!inReview && work}
+        <div className="space-y-5 lg:col-start-1 min-w-0">
+          <BuyerMessages detail={detail} />
+
+          {RESERVABLE.has(item.status) && (
+            <details className="rounded-card border border-line bg-surface shadow-card">
+              <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
+                <span className="text-body font-semibold text-ink">Reservierung</span>
+            <span className="min-w-0 truncate text-label font-normal text-ink-faint">{reservation?.reservedFor ?? 'keine'}</span>
+              </summary>
+              <div className="px-4 pb-4">
+                <ReservationForm
+                  key={`${item.reservedFor}|${item.reservedUntil}`}
+                  item={item}
+                  busy={busy}
+              onReserve={(reservedFor, reservedUntil) => run(() => itemsApi.reserve(id, reservedFor, reservedUntil))}
+                  onRelease={() => run(() => itemsApi.release(id))}
+                />
+              </div>
+            </details>
+          )}
+
+          <details className="rounded-card border border-line bg-surface shadow-card">
+            <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
+              <span className="text-body font-semibold text-ink">Lagerort</span>
           <span className="min-w-0 truncate text-label font-normal text-ink-faint">{item.storageLocation ?? 'optional'}</span>
-        </summary>
-        <div className="px-4 pb-4">
-          <StorageLocationForm
-            key={item.storageLocation ?? ''}
-            value={item.storageLocation}
-            busy={busy}
-            onSave={(location) => run(() => itemsApi.updateStorageLocation(id, location))}
-          />
-        </div>
-      </details>
+            </summary>
+            <div className="px-4 pb-4">
+              <StorageLocationForm
+                key={item.storageLocation ?? ''}
+                value={item.storageLocation}
+                busy={busy}
+                onSave={(location) => run(() => itemsApi.updateStorageLocation(id, location))}
+              />
+            </div>
+          </details>
 
-      <details className="rounded-card border border-line bg-surface shadow-card">
-        <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
-          <span className="text-body font-semibold text-ink">Notiz</span>
+          <details className="rounded-card border border-line bg-surface shadow-card">
+            <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
+              <span className="text-body font-semibold text-ink">Notiz</span>
           <span className="min-w-0 truncate text-label font-normal text-ink-faint">{item.privateNote ?? 'optional'}</span>
-        </summary>
-        <div className="px-4 pb-4">
-          <PrivateNoteForm
-            key={item.privateNote ?? ''}
-            value={item.privateNote}
-            busy={busy}
-            onSave={(note) => run(() => itemsApi.updatePrivateNote(id, note))}
-          />
-        </div>
-      </details>
+            </summary>
+            <div className="px-4 pb-4">
+              <PrivateNoteForm
+                key={item.privateNote ?? ''}
+                value={item.privateNote}
+                busy={busy}
+                onSave={(note) => run(() => itemsApi.updatePrivateNote(id, note))}
+              />
+            </div>
+          </details>
 
-      <details className="rounded-card border border-line bg-surface shadow-card">
-        <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
-          <span className="text-body font-semibold text-ink">Einkauf</span>
-          <span className="text-label font-normal text-ink-faint">
-            {item.purchasePriceEur != null ? formatEuro(item.purchasePriceEur) : 'optional'}
-          </span>
-        </summary>
-        <div className="px-4 pb-4 space-y-4">
-          <PurchasePanel
-            key={[
-              item.purchasePriceEur,
-              item.purchasePortal,
-              item.purchaseDate,
-              item.purchaseCondition,
-              item.purchaseUrl,
-            ].join('|')}
-            item={item}
-            busy={busy}
-            onSave={(draft) =>
-              run(async () => {
-                await itemsApi.updatePurchase(id, draft);
-                toast('Einkauf gespeichert.', 'success');
-              })
-            }
-          />
-          <ReceiptList key={id} owner={{ itemId: id }} />
+          <details className="rounded-card border border-line bg-surface shadow-card">
+            <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
+              <span className="text-body font-semibold text-ink">Einkauf</span>
+              <span className="text-label font-normal text-ink-faint">
+                {item.purchasePriceEur != null ? formatEuro(item.purchasePriceEur) : 'optional'}
+              </span>
+            </summary>
+            <div className="px-4 pb-4 space-y-4">
+              <PurchasePanel
+                key={[
+                  item.purchasePriceEur,
+                  item.purchasePortal,
+                  item.purchaseDate,
+                  item.purchaseCondition,
+                  item.purchaseUrl,
+                ].join('|')}
+                item={item}
+                busy={busy}
+                onSave={(draft) =>
+                  run(async () => {
+                    await itemsApi.updatePurchase(id, draft);
+                    toast('Einkauf gespeichert.', 'success');
+                  })
+                }
+              />
+              <ReceiptList key={id} owner={{ itemId: id }} />
+            </div>
+          </details>
         </div>
-      </details>
+      </div>
 
       <Sheet open={sheet === 'discard'} onClose={() => setSheet(null)} title="Artikel verwerfen?">
         <p className="text-body text-ink-muted mb-4">

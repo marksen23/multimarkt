@@ -2,11 +2,11 @@ import type { ListingSummary } from '../api/types';
 import { channelChips } from '../lib/channel-status';
 import { PHASE_BADGE, statusInfo } from '../ui/phase';
 
-export function ChannelMarks({ listings }: { listings: ListingSummary[] }) {
+export function ChannelMarks({ listings, className = '' }: { listings: ListingSummary[]; className?: string }) {
   const chips = channelChips(listings);
   if (chips.length === 0) return null;
   return (
-    <ul className="mt-1.5 flex flex-wrap gap-1" aria-label="Status je Kanal">
+    <ul className={`mt-1.5 flex flex-wrap gap-1 ${className}`} aria-label="Status je Kanal">
       {chips.map((chip) => {
         const { phase } = statusInfo(chip.status);
         return (

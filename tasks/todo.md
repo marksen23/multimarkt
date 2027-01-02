@@ -1,6 +1,16 @@
-# Design, Etappe C: Bedienung am Handy
+# Design, Etappe D: Desktop und Technik
 
 Status: **PR offen**
+
+Punkte 37 bis 39 aus „Multimarkt: Design-Prüfung und Plan“. Damit ist der Plan umgesetzt.
+
+- [x] 37: Ab 1024 px sind Bestand und Verkäufe Tabellen, die Artikelseite hat zwei Spalten. Am Handy bleibt alles, wie es war.
+- [x] 38: Die Schrift Inter kommt vom eigenen Server (`@fontsource-variable/inter`), kein Aufruf bei Google mehr.
+- [x] 39: Jede Seite ist eine eigene Datei. Fehlt sie nach einem Deploy, lädt die App einmal neu (`lib/stale-page.ts`).
+
+# Design, Etappe C: Bedienung am Handy
+
+Status: **Gemergt (#88)**
 
 Punkte 33 bis 36 aus „Multimarkt: Design-Prüfung und Plan“.
 

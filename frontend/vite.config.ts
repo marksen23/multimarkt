@@ -32,7 +32,8 @@ export default defineConfig({
       workbox: {
         // Zeigt Mitteilungen an und öffnet beim Tippen die passende Seite.
         importScripts: ['push-handler.js'],
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // Von der Schrift nur die lateinischen Zeichen vorab, den Rest lädt der Browser bei Bedarf.
+        globPatterns: ['**/*.{js,css,html,svg,png,ico}', '**/inter-latin-wght-normal-*.woff2'],
         globIgnores: ['push-handler.js'],
         // API-Aufrufe niemals aus dem Service-Worker-Cache beantworten —
         // ProductTruth muss immer frisch vom Backend kommen. /healthz und

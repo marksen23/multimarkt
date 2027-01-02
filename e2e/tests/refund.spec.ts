@@ -42,7 +42,11 @@ test.describe('Retoure und Erstattung', () => {
     await page.goto('/verkaeufe');
     await page.getByRole('tab', { name: 'Alle' }).click();
     await expect(page.getByRole('link', { name: TITLE }).first()).toBeVisible();
-    await expect(page.getByText(/Volle Retoure\./).first()).toBeVisible();
-    await expect(page.getByText(/Der Artikel ist zurück im Lager\./).first()).toBeVisible();
+    // Andere Verkäufe heißen genauso, deshalb die Zeile mit der Retoure. Am Desktop
+    // stehen ihre Einzelheiten hinter „Anpassen“.
+    const row = page.getByRole('listitem').filter({ hasText: 'Volle Retoure.' }).first();
+    await row.getByRole('button', { name: `${TITLE} anpassen` }).click();
+    await expect(row.getByText(/Volle Retoure\./)).toBeVisible();
+    await expect(row.getByText(/Der Artikel ist zurück im Lager\./)).toBeVisible();
   });
 });

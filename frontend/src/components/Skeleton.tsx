@@ -34,6 +34,16 @@ export function ListSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
+/** Platzhalter, solange die Datei einer Seite lädt. */
+export function PageSkeleton() {
+  return (
+    <div className="max-w-2xl mx-auto px-4 pt-6 pb-8 space-y-4">
+      <SkeletonBlock className="h-7 w-40" />
+      <ListSkeleton />
+    </div>
+  );
+}
+
 /** Generischer Platzhalter für Detailseiten (Bundle/Artikel) vor dem ersten Laden. */
 export function DetailPageSkeleton() {
   return (

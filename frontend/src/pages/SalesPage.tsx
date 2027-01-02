@@ -78,7 +78,7 @@ export function SalesPage() {
   const hint = overview ? profitHint(overview.kpis) : null;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 pt-6 pb-8 space-y-6">
+    <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 pt-6 pb-8 space-y-6">
       <button
         type="button"
         onClick={() => navigate(-1)}
@@ -139,96 +139,100 @@ export function SalesPage() {
               : 'Alle erfassten Verkäufe'}
           </p>
 
-          <section aria-label="Kennzahlen">
-            <div className="grid grid-cols-2 gap-2">
-              <Kpi
-                label="Netto-Gewinn"
-                value={money(overview.kpis.netProfitEur)}
-                negative={overview.kpis.netProfitEur != null && overview.kpis.netProfitEur < 0}
-                hint={overview.expenses.items.length > 0 ? 'vor Ausgaben' : undefined}
-              />
-              {overview.expenses.items.length > 0 ? (
-                <Kpi
-                  label="Gewinn nach Ausgaben"
-                  value={money(overview.expenses.profitAfterExpensesEur)}
-                  negative={
-                    overview.expenses.profitAfterExpensesEur != null && overview.expenses.profitAfterExpensesEur < 0
-                  }
-                />
-              ) : (
-                <Kpi label="Verkäufe" value={String(overview.kpis.salesCount)} />
-              )}
-            </div>
-            <div className="mt-2">
-              <Disclosure title="Weitere Zahlen" summary={`Erlös ${money(overview.kpis.proceedsEur)}`}>
-                <dl className="divide-y divide-line">
-                  <Figure label="Verkäufe" value={String(overview.kpis.salesCount)} />
-                  <Figure label="Gesamterlös" value={money(overview.kpis.proceedsEur)} />
-                  <Figure label="Gebühren & Versand" value={money(overview.kpis.feesAndShippingEur)} />
-                  <Figure
-                    label="Einkaufskosten"
-                    value={money(overview.kpis.purchaseCostEur)}
-                    hint={
-                      overview.kpis.purchaseMissingCount > 0
-                        ? `${overview.kpis.purchaseRecordedCount} von ${overview.kpis.salesCount} erfasst`
-                        : undefined
-                    }
+          <div className="space-y-6 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-6 lg:items-start">
+            <div className="space-y-6">
+              <section aria-label="Kennzahlen">
+                <div className="grid grid-cols-2 gap-2">
+                  <Kpi
+                    label="Netto-Gewinn"
+                    value={money(overview.kpis.netProfitEur)}
+                    negative={overview.kpis.netProfitEur != null && overview.kpis.netProfitEur < 0}
+                    hint={overview.expenses.items.length > 0 ? 'vor Ausgaben' : undefined}
                   />
-                  {overview.expenses.items.length > 0 && (
-                    <Figure label="Ausgaben" value={money(overview.expenses.totalEur)} hint="ohne Artikelbezug" />
+                  {overview.expenses.items.length > 0 ? (
+                    <Kpi
+                      label="Gewinn nach Ausgaben"
+                      value={money(overview.expenses.profitAfterExpensesEur)}
+                      negative={
+                        overview.expenses.profitAfterExpensesEur != null && overview.expenses.profitAfterExpensesEur < 0
+                      }
+                    />
+                  ) : (
+                    <Kpi label="Verkäufe" value={String(overview.kpis.salesCount)} />
                   )}
-                  <Figure
-                    label="Ø Verkaufsdauer"
+                </div>
+                <div className="mt-2">
+                  <Disclosure title="Weitere Zahlen" summary={`Erlös ${money(overview.kpis.proceedsEur)}`}>
+                    <dl className="divide-y divide-line">
+                      <Figure label="Verkäufe" value={String(overview.kpis.salesCount)} />
+                      <Figure label="Gesamterlös" value={money(overview.kpis.proceedsEur)} />
+                      <Figure label="Gebühren & Versand" value={money(overview.kpis.feesAndShippingEur)} />
+                      <Figure
+                        label="Einkaufskosten"
+                        value={money(overview.kpis.purchaseCostEur)}
+                        hint={
+                          overview.kpis.purchaseMissingCount > 0
+                            ? `${overview.kpis.purchaseRecordedCount} von ${overview.kpis.salesCount} erfasst`
+                            : undefined
+                        }
+                      />
+                      {overview.expenses.items.length > 0 && (
+                        <Figure label="Ausgaben" value={money(overview.expenses.totalEur)} hint="ohne Artikelbezug" />
+                      )}
+                      <Figure
+                        label="Ø Verkaufsdauer"
                     value={overview.kpis.averageDaysToSale == null ? '—' : `${formatDays(overview.kpis.averageDaysToSale)} Tage`}
-                    hint="von der Erfassung bis zum Verkauf"
-                  />
-                </dl>
-              </Disclosure>
-            </div>
-            {hint && <p className="text-label font-normal text-ink-muted mt-2">{hint}</p>}
-            {overview.kpis.proceedsMissingCount > 0 && (
-              <p className="text-label font-normal text-ink-muted mt-1">
-                Bei {overview.kpis.proceedsMissingCount}{' '}
-                {overview.kpis.proceedsMissingCount === 1 ? 'Verkauf' : 'Verkäufen'} fehlt der Verkaufspreis.
-              </p>
-            )}
-          </section>
+                        hint="von der Erfassung bis zum Verkauf"
+                      />
+                    </dl>
+                  </Disclosure>
+                </div>
+                {hint && <p className="text-label font-normal text-ink-muted mt-2">{hint}</p>}
+                {overview.kpis.proceedsMissingCount > 0 && (
+                  <p className="text-label font-normal text-ink-muted mt-1">
+                    Bei {overview.kpis.proceedsMissingCount}{' '}
+                    {overview.kpis.proceedsMissingCount === 1 ? 'Verkauf' : 'Verkäufen'} fehlt der Verkaufspreis.
+                  </p>
+                )}
+              </section>
 
-          <ExpensesSection
-            key={overview.period}
-            expenses={overview.expenses}
-            from={overview.from}
-            to={overview.to}
-            onChanged={reload}
-          />
-          <div className="space-y-2">
-            <CategorySection categories={overview.categories} />
-            <ChannelSection channels={overview.channels} />
-            <Dac7Section year={overview.year} rows={overview.dac7} />
-            <section aria-label="Unterlagen">
-              <Disclosure title="Unterlagen" summary="CSV und Belege">
-                <p className="text-label font-normal text-ink-muted">
-                  Verkäufe und Ausgaben als CSV, dazu die Belege: von Ausgaben im gewählten Zeitraum und von Artikeln,
-                  die du darin gekauft oder verkauft hast.
-                </p>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon="download"
-                  loading={downloading === 'archive'}
-                  disabled={downloading !== null}
-                  onClick={() => void download('archive')}
-                >
-                  Unterlagen als ZIP
-                </Button>
-                {downloadError?.kind === 'archive' && <Notice tone="danger">{downloadError.message}</Notice>}
-                <p className="text-label font-normal text-ink-faint">
+              <ExpensesSection
+                key={overview.period}
+                expenses={overview.expenses}
+                from={overview.from}
+                to={overview.to}
+                onChanged={reload}
+              />
+            </div>
+            <div className="space-y-2">
+              <CategorySection categories={overview.categories} />
+              <ChannelSection channels={overview.channels} />
+              <Dac7Section year={overview.year} rows={overview.dac7} />
+              <section aria-label="Unterlagen">
+                <Disclosure title="Unterlagen" summary="CSV und Belege">
+                  <p className="text-label font-normal text-ink-muted">
+                    Verkäufe und Ausgaben als CSV, dazu die Belege: von Ausgaben im gewählten Zeitraum und von Artikeln,
+                    die du darin gekauft oder verkauft hast.
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon="download"
+                    loading={downloading === 'archive'}
+                    disabled={downloading !== null}
+                    onClick={() => void download('archive')}
+                  >
+                    Unterlagen als ZIP
+                  </Button>
+                  {downloadError?.kind === 'archive' && <Notice tone="danger">{downloadError.message}</Notice>}
+                  <p className="text-label font-normal text-ink-faint">
                   Die CSV nutzt Semikolon und Dezimalkomma und öffnet in Excel. Gebühr und Versand stehen als echt oder
                   geschätzt. Erstattung, Datum und der korrigierte Gewinn haben eigene Spalten. Die Ausgaben stehen im
                   ZIP unter Unterlagen.
-                </p>
-              </Disclosure>
-            </section>
+                  </p>
+                </Disclosure>
+              </section>
+            </div>
           </div>
           <SalesList items={overview.items} onChanged={reload} />
         </>
@@ -372,13 +376,13 @@ function Dac7Section({ year, rows }: { year: number; rows: SalesOverview['dac7']
   return (
     <section aria-label="Plattform-Zähler">
       <Disclosure title={`Plattform-Zähler ${year}`} summary={dac7Summary(rows)}>
-          <p className="text-label font-normal text-ink-muted">
+        <p className="text-label font-normal text-ink-muted">
             Manche Plattformen melden Verkäufe, wenn auf derselben Plattform im Kalenderjahr 30 Verkäufe
             oder 2.000 € Erlös zusammenkommen. Der Zähler gilt immer für ein ganzes Kalenderjahr, auch
             wenn oben nur ein Monat gewählt ist. Ein verkauftes Bundle zählt als ein Verkauf. Eine volle Retoure oder Stornierung fällt aus Anzahl und Erlös dieses
             Kanals. Eine Teilerstattung senkt nur den Erlös, die Anzahl bleibt. Er zählt nur, was du hier
-            erfasst hast — keine Steuerberatung und keine Meldung.
-          </p>
+          erfasst hast — keine Steuerberatung und keine Meldung.
+        </p>
         {rows.length === 0 ? (
           <p className="text-body text-ink">Im Kalenderjahr {year} ist noch kein Verkauf mit Datum erfasst.</p>
         ) : (
@@ -395,6 +399,9 @@ function Dac7Section({ year, rows }: { year: number; rows: SalesOverview['dac7']
   );
 }
 
+/** Spalten der Verkaufstabelle ab 1024 px: Artikel, fünf Beträge, Knopf. */
+const SALE_GRID = 'lg:grid lg:grid-cols-[minmax(0,1fr)_repeat(5,4.75rem)_5.5rem] lg:gap-x-3';
+
 function SalesList({ items, onChanged }: { items: SoldSaleItem[]; onChanged: () => void }) {
   return (
     <section aria-label="Verkaufte Artikel">
@@ -402,19 +409,30 @@ function SalesList({ items, onChanged }: { items: SoldSaleItem[]; onChanged: () 
       {items.length === 0 ? (
         <EmptyState icon="euro" title="In diesem Zeitraum nichts verkauft." />
       ) : (
-        <ul className="space-y-2">
-          {items.map((item) => (
-            <li key={item.id}>
-              <SaleCard item={item} onChanged={onChanged} />
-            </li>
-          ))}
-        </ul>
+        <div className="lg:rounded-card lg:border lg:border-line lg:bg-surface lg:shadow-card">
+        <div aria-hidden="true" className={`hidden ${SALE_GRID} px-4 py-2 border-b border-line text-micro uppercase text-ink-faint`}>
+            <span>Artikel</span>
+            <span className="text-right">Einkauf</span>
+            <span className="text-right">Verkauf</span>
+            <span className="text-right">Gebühren</span>
+            <span className="text-right">Versand</span>
+            <span className="text-right">Gewinn</span>
+          </div>
+          <ul className="space-y-2 lg:space-y-0 lg:divide-y lg:divide-line">
+            {items.map((item) => (
+              <li key={item.id}>
+                <SaleCard item={item} onChanged={onChanged} />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );
 }
 
 function SaleCard({ item, onChanged }: { item: SoldSaleItem; onChanged: () => void }) {
+  const [adjusting, setAdjusting] = useState(false);
   const negative = item.netProfitEur != null && item.netProfitEur < 0;
   const refunded = item.refunds.reduce((sum, refund) => sum + refund.amountEur, 0);
   const feeRefund = item.refunds.reduce((sum, refund) => sum + (refund.feeRefundEur ?? 0), 0);
@@ -425,34 +443,52 @@ function SaleCard({ item, onChanged }: { item: SoldSaleItem; onChanged: () => vo
   );
   const feeWord = item.feeEur == null ? null : item.feeSource === 'actual' ? 'echt' : 'geschätzt';
   const shippingWord = item.shippingEur == null ? null : item.shippingSource === 'actual' ? 'echt' : 'geschätzt';
+  const adjustable = item.saleId != null && item.proceedsEur != null && item.feeEur != null && item.shippingEur != null;
+  const amounts = [
+    { label: 'Einkauf', value: item.purchasePriceEur, source: null, column: 'lg:col-start-2' },
+    { label: 'Verkauf', value: item.proceedsEur, source: null, column: 'lg:col-start-3' },
+    { label: 'Gebühren', value: item.feeEur, source: feeWord, column: 'lg:col-start-4' },
+    { label: 'Versand', value: item.shippingEur, source: shippingWord, column: 'lg:col-start-5' },
+  ];
   return (
-    <Card className="p-4">
-      <div className="flex items-start justify-between gap-3">
-        <Link to={`/items/${item.id}`} className="tw-tap text-body font-bold text-ink hover:text-accent min-w-0">
+    <Card className={`p-4 lg:py-3 lg:border-0 lg:bg-transparent lg:shadow-none ${SALE_GRID}`}>
+      <div className="flex items-start justify-between gap-3 lg:contents">
+        <Link to={`/items/${item.id}`} className="tw-tap text-body font-bold text-ink hover:text-accent min-w-0 break-words lg:col-start-1 lg:row-start-1">
           {itemTitle(item.title, item.id)}
         </Link>
-        <span className={`shrink-0 text-body font-bold tabular-nums ${negative ? 'text-danger' : 'text-ink'}`}>
+        <span className={`shrink-0 text-body font-bold tabular-nums whitespace-nowrap lg:col-start-6 lg:row-start-1 lg:text-right ${negative ? 'text-danger' : 'text-ink'}`}>
           {money(item.netProfitEur)}
         </span>
       </div>
-      <p className="text-label font-normal text-ink-muted mt-1">
+      <p className="text-label font-normal text-ink-muted mt-1 lg:mt-0 lg:col-start-1 lg:row-start-2">
         {item.channel} · {formatDay(item.saleDate)}
       </p>
-      <p className="text-label font-normal text-ink mt-2 tabular-nums">
-        {[
-          `Einkauf ${money(item.purchasePriceEur)}`,
-          `Verkauf ${money(item.proceedsEur)}`,
-          `Gebühren ${money(item.feeEur)}${feeWord ? ` ${feeWord}` : ''}`,
-          `Versand ${money(item.shippingEur)}${shippingWord ? ` ${shippingWord}` : ''}`,
-        ].map((part, index) => (
-          <Fragment key={part}>
-            {index > 0 && ' · '}
-            <span className="whitespace-nowrap">{part}</span>
+      <p className="text-label font-normal text-ink mt-2 tabular-nums lg:contents">
+        {amounts.map(({ label, value, source, column }, index) => (
+          <Fragment key={label}>
+            {index > 0 && <span className="lg:hidden"> · </span>}
+            <span className={`whitespace-nowrap lg:row-start-1 lg:row-span-2 lg:text-right lg:text-body ${column}`}>
+              <span className="lg:sr-only">{label} </span>
+              {money(value)}
+              {source && <span className="lg:block lg:text-label lg:font-normal lg:text-ink-faint"> {source}</span>}
+            </span>
           </Fragment>
         ))}
       </p>
+      {adjustable && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="max-lg:hidden lg:col-start-7 lg:row-start-1 lg:row-span-2 lg:justify-self-end"
+          aria-expanded={adjusting}
+          aria-label={`${itemTitle(item.title, item.id)} anpassen`}
+          onClick={() => setAdjusting((open) => !open)}
+        >
+          {adjusting ? 'Schließen' : 'Anpassen'}
+        </Button>
+      )}
       {refunded > 0 && (
-        <p className="text-label font-normal text-ink-muted mt-1">
+        <p className="text-label font-normal text-ink-muted mt-1 lg:col-span-full">
           Erstattung {money(refunded)}
           {refundedOn ? ` am ${formatDay(refundedOn)}` : ''}
           {feeRefund > 0 ? ` · Gebühr zurück ${money(feeRefund)}` : ''} · {fullyRefunded ? 'volle Retoure' : 'teilweise'}
@@ -461,7 +497,7 @@ function SaleCard({ item, onChanged }: { item: SoldSaleItem; onChanged: () => vo
         </p>
       )}
       {item.saleId && item.proceedsEur != null && item.feeEur != null && item.shippingEur != null && (
-        <div className="mt-3">
+        <div className={`mt-3 lg:col-span-full ${adjusting ? '' : 'lg:hidden'}`}>
           <SaleAdjustments
             key={`${item.saleId}-${item.feeEur}-${item.shippingEur}-${item.refunds.length}`}
             saleId={item.saleId}
@@ -480,7 +516,7 @@ function SaleCard({ item, onChanged }: { item: SoldSaleItem; onChanged: () => vo
         </div>
       )}
       {(item.buyer || item.notes) && (
-        <p className="text-label font-normal text-ink-muted mt-1">
+        <p className="text-label font-normal text-ink-muted mt-1 lg:col-span-full">
           {[item.buyer, item.notes].filter(Boolean).join(' · ')}
         </p>
       )}
