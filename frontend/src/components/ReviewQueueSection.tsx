@@ -34,8 +34,8 @@ function ReviewRow({ entry, onRetry }: { entry: ReviewQueueEntry; onRetry: () =>
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <Link to={`/items/${entry.item.id}?review=1`} className="text-body font-semibold text-ink truncate block">
-          {entry.item.title ?? 'Unbenannter Artikel'}
+        <Link to={`/items/${entry.item.id}?review=1`} className="tw-tap text-body font-semibold text-ink block">
+          <span className="block truncate">{entry.item.title ?? 'Unbenannter Artikel'}</span>
         </Link>
         <p className={`text-label ${failed ? 'text-danger' : 'text-ink-muted'}`}>
           {reviewKindLabel(entry.kind)}
@@ -55,7 +55,7 @@ function ReviewRow({ entry, onRetry }: { entry: ReviewQueueEntry; onRetry: () =>
       ) : (
         <Link
           to={`/items/${entry.item.id}?review=1`}
-          className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full bg-accent text-accent-ink text-label"
+          className="shrink-0 inline-flex items-center gap-1 h-11 sm:h-8 px-3 rounded-full bg-accent-soft text-accent text-label"
         >
           {reviewAction(entry.kind)}
           <Icon name="chevronRight" size={14} strokeWidth={2.4} />

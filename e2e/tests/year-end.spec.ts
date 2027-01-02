@@ -25,6 +25,7 @@ test.describe('Jahresabschluss', () => {
     await create.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByRole('region', { name: 'Ausgaben' }).getByRole('button', { name: note })).toBeVisible();
 
+    await page.getByRole('region', { name: 'Unterlagen' }).getByText('Unterlagen', { exact: true }).click();
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Unterlagen als ZIP' }).click();
     const download = await downloadPromise;

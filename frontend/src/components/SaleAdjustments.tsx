@@ -135,7 +135,7 @@ export function SaleAdjustments({
         </p>
       )}
       <details className="rounded-control border border-line">
-        <summary className="cursor-pointer list-none px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+        <summary className="cursor-pointer list-none flex items-center min-h-11 px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
           Echte Gebühr und Versand
         </summary>
         <div className="px-3 pb-3 space-y-2">
@@ -154,14 +154,14 @@ export function SaleAdjustments({
               />
             </label>
           </div>
-          <Button size="sm" loading={pending === 'costs'} disabled={busy || pending != null} onClick={() => void saveCosts()}>
+          <Button variant="soft" size="sm" loading={pending === 'costs'} disabled={busy || pending != null} onClick={() => void saveCosts()}>
             Beträge speichern
           </Button>
         </div>
       </details>
       {!fullyRefunded && remaining > 0 && (
         <details className="rounded-control border border-line">
-          <summary className="cursor-pointer list-none px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+          <summary className="cursor-pointer list-none flex items-center min-h-11 px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
             Retoure oder Erstattung
           </summary>
           <div className="px-3 pb-3 space-y-2">
@@ -218,7 +218,7 @@ export function SaleAdjustments({
               <input value={note} maxLength={2000} onChange={(event) => setNote(event.target.value)} className={inputClass} />
             </label>
             {kind === 'full' && (
-              <label className="flex items-start gap-2 text-label font-normal text-ink">
+              <label className="flex items-center gap-2 min-h-11 text-label font-normal text-ink">
                 <input
                   type="checkbox"
                   checked={restock}
@@ -228,7 +228,7 @@ export function SaleAdjustments({
                 <span>Artikel zurück ins Lager. Der Verkauf bleibt in der Liste, der Status wird wieder bereit.</span>
               </label>
             )}
-            <Button size="sm" loading={pending === 'refund'} disabled={busy || pending != null} onClick={() => void saveRefund()}>
+            <Button variant="soft" size="sm" loading={pending === 'refund'} disabled={busy || pending != null} onClick={() => void saveRefund()}>
               Erstattung speichern
             </Button>
           </div>

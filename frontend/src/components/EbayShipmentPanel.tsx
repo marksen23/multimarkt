@@ -62,7 +62,7 @@ export function EbayShipmentPanel({ item }: { item: Item }) {
               ))}
             </select>
           </Field>
-          <Button loading={busy} disabled={busy} onClick={() => void report()}>
+          <Button variant="soft" loading={busy} disabled={busy} onClick={() => void report()}>
             An eBay melden
           </Button>
         </>

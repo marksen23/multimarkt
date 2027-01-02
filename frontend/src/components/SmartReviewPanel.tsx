@@ -328,7 +328,7 @@ export function SmartReviewPanel({
         {/* Auto-confirmed summary */}
         {autoConfirmed.length > 0 && (
           <details className="group">
-            <summary className="flex items-center gap-2 cursor-pointer select-none py-1 px-1">
+            <summary className="flex items-center gap-2 cursor-pointer select-none min-h-11 py-1 px-1">
               <span className="w-1.5 h-1.5 rounded-full bg-accent" />
               <span className="text-micro uppercase text-ink-muted">
                 {autoConfirmed.length} Angaben erkannt
@@ -356,7 +356,7 @@ export function SmartReviewPanel({
         {/* Add more photos + re-analyze — collapsed when only condition remains */}
         {isOneTap ? (
           <details className="group">
-            <summary className="flex items-center gap-2 cursor-pointer select-none py-1 px-1 text-label text-ink-faint list-none">
+            <summary className="flex items-center gap-2 cursor-pointer select-none min-h-11 py-1 px-1 text-label text-ink-faint list-none">
               <Icon name="chevronRight" size={14} className="group-open:rotate-90 transition-transform" />
               Fotos hinzufügen / neu analysieren
             </summary>

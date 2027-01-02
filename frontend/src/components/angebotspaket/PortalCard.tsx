@@ -251,14 +251,14 @@ export function PortalCard({
           )}
 
           {listingUrl && (
-            <a href={listingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label text-accent">
+            <a href={listingUrl} target="_blank" rel="noopener noreferrer" className="tw-tap inline-flex items-center gap-1 text-label text-accent">
               Anzeige auf eBay öffnen <Icon name="external" size={13} />
             </a>
           )}
 
           {!loading && hasQualityIssues && quality && (
             <div>
-              <button type="button" onClick={() => setShowQuality((v) => !v)} className="text-label text-ink-muted hover:text-accent" aria-expanded={showQuality}>
+              <button type="button" onClick={() => setShowQuality((v) => !v)} className="flex items-center min-h-11 text-label text-ink-muted hover:text-accent" aria-expanded={showQuality}>
                 {showQuality ? 'Hinweise ausblenden' : 'Hinweise zur Beschreibung anzeigen'}
               </button>
               {showQuality && (
@@ -306,7 +306,7 @@ export function PortalCard({
             />
           )}
           {!loading && (
-            <button type="button" onClick={() => setShowPreview((open) => !open)} className="text-label text-ink-muted hover:text-accent">
+            <button type="button" onClick={() => setShowPreview((open) => !open)} className="flex items-center min-h-11 text-label text-ink-muted hover:text-accent">
               {showPreview ? 'Vorschau ausblenden' : 'Vorschau anzeigen'}
             </button>
           )}
@@ -346,7 +346,7 @@ function ChannelSteps({
   if ((status === null || status === 'DRAFT' || status === 'READY') && marketplace === 'EBAY' && ebayReady) {
     action = (
       <div className="space-y-2">
-        <Button block icon="external" loading={channel.busy} disabled={channel.disabled} onClick={onPublishEbay}>
+        <Button variant="soft" block icon="external" loading={channel.busy} disabled={channel.disabled} onClick={onPublishEbay}>
           Auf eBay.de veröffentlichen
         </Button>
         {(status === null || status === 'DRAFT') && (
@@ -358,19 +358,19 @@ function ChannelSteps({
     );
   } else if (status === null || status === 'DRAFT') {
     action = (
-      <Button block icon="check" loading={channel.busy} disabled={channel.disabled} onClick={channel.onMarkCopied}>
+      <Button variant="soft" block icon="check" loading={channel.busy} disabled={channel.disabled} onClick={channel.onMarkCopied}>
         Als kopiert markieren
       </Button>
     );
   } else if (status === 'COPIED') {
     action = (
-      <Button block icon="check" loading={channel.busy} disabled={channel.disabled} onClick={channel.onConfirmOnline}>
+      <Button variant="soft" block icon="check" loading={channel.busy} disabled={channel.disabled} onClick={channel.onConfirmOnline}>
         Online bestätigen
       </Button>
     );
   } else if (status === 'PUBLISHING') {
     action = (
-      <Button block icon="check" loading={channel.busy} disabled={channel.disabled} onClick={channel.onConfirmPublished}>
+      <Button variant="soft" block icon="check" loading={channel.busy} disabled={channel.disabled} onClick={channel.onConfirmPublished}>
         Ich habe es eingestellt
       </Button>
     );

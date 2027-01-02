@@ -218,7 +218,7 @@ function BundleRow({ entry: { bundle, itemCount, reason } }: { entry: WorklistBu
           {itemCount === 1 ? '1 Artikel' : `${itemCount} Artikel`} · mindestens 2 nötig
         </p>
       </div>
-      <span className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full bg-accent text-accent-ink text-label">
+      <span className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full bg-accent-soft text-accent text-label">
         {REASON_ACTION[reason]}
         <Icon name="chevronRight" size={14} strokeWidth={2.4} />
       </span>

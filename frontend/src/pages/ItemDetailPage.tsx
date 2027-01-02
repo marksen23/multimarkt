@@ -283,7 +283,7 @@ export function ItemDetailPage() {
         <button
           type="button"
           onClick={goBack}
-          className="inline-flex items-center gap-1 h-10 pl-1 pr-3 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink"
+          className="inline-flex items-center gap-1 h-11 pl-1 pr-3 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink"
         >
           <Icon name="chevronLeft" size={20} />
           Zurück

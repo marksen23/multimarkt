@@ -61,7 +61,7 @@ export function MoreMenu({ items, label = 'Weitere Aktionen' }: { items: MoreMen
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label}
-        className="tw-press tw-flat w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="tw-press tw-flat w-11 h-11 rounded-full flex items-center justify-center text-ink-muted hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Icon name="more" size={20} strokeWidth={2.4} />
       </button>
@@ -84,7 +84,7 @@ export function MoreMenu({ items, label = 'Weitere Aktionen' }: { items: MoreMen
                 setOpen(false);
                 item.onSelect();
               }}
-              className={`tw-press tw-flat tw-wide w-full flex items-center gap-3 px-3 py-2.5 rounded-control text-body text-left disabled:opacity-50 ${
+              className={`tw-press tw-flat tw-wide w-full flex items-center gap-3 min-h-11 px-3 py-2.5 rounded-control text-body text-left disabled:opacity-50 ${
                 item.danger ? 'text-danger [--tw-hover-fill:var(--color-danger-soft)]' : 'text-ink'
               }`}
             >

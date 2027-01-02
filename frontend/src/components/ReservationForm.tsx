@@ -58,6 +58,7 @@ export function ReservationForm({
         </Field>
       </div>
       <Button
+        variant="soft"
         type="submit"
         block
         loading={busy}

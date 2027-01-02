@@ -86,6 +86,7 @@ export function SoldSheet({
             showProfit
             busy={busy}
             submitLabel="Verkauf speichern"
+            submitVariant="primary"
             onSubmit={(draft) => {
               const match = online.find(({ p }) => portalLabel(p.marketplaceId) === draft.portal);
               if (proposal && match?.p.id === proposal.projectionId) {

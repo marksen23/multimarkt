@@ -140,7 +140,7 @@ export function LogisticsProfileForm({
           <span className="tw-seg-label inline-block">Versand</span>
         </button>
       </div>
-      <label className="flex items-center gap-2 text-body text-ink-muted">
+      <label className="flex items-center gap-2 min-h-11 text-body text-ink-muted">
         <input
           type="checkbox"
           className="accent-accent"
@@ -154,7 +154,7 @@ export function LogisticsProfileForm({
         type="button"
         aria-expanded={showMeasures}
         onClick={() => setShowMeasures((open) => !open)}
-        className="text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-control"
+        className="flex items-center min-h-11 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-control"
       >
         {showMeasures ? 'Maße ausblenden' : 'Maße und PLZ, optional'}
       </button>
@@ -225,7 +225,7 @@ export function LogisticsProfileForm({
         <p className="text-label font-normal text-ink-muted">Keine Versandportale. Text wird Nur Abholung.</p>
       )}
 
-      <Button block size="md" loading={busy} disabled={!canSave} icon={saved ? 'check' : undefined} onClick={() => void save()}>
+      <Button variant="soft" block size="md" loading={busy} disabled={!canSave} icon={saved ? 'check' : undefined} onClick={() => void save()}>
         {saved ? 'Logistik gespeichert' : 'Logistik speichern'}
       </Button>
     </Card>

@@ -93,7 +93,7 @@ function AttentionRow({ card }: { card: AttentionCard }) {
         <Button size="sm" variant="secondary" loading={busy} disabled={busy} onClick={() => void rerun()}>
           Analyse erneut ausführen
         </Button>
-        <Link to={`/items/${card.itemId}`} className="inline-flex items-center h-8 px-3 text-label text-accent">
+        <Link to={`/items/${card.itemId}`} className="inline-flex items-center h-11 sm:h-8 px-3 text-label text-accent">
           Fotos prüfen
         </Link>
       </div>

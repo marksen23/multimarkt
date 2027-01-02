@@ -9,7 +9,7 @@ import {
   opsHeadline,
   warningTone,
 } from '../lib/ops-status';
-import { Button, Card, Notice } from '../ui';
+import { Button, Card, Disclosure, Notice } from '../ui';
 
 const PILL: Record<'ok' | 'warn' | 'error', string> = {
   ok: 'bg-accent-soft text-accent',
@@ -84,7 +84,7 @@ export function OpsStatusCard() {
       ))}
 
       {status && (
-        <>
+        <Disclosure plain title="Technische Details" summary={`${status.jobs.length} Jobs, Speicher, Version`}>
           <ul className="space-y-3" aria-label="Geplante Jobs">
             {status.jobs.map((job) => (
               <li key={job.key} className="space-y-0.5">
@@ -148,7 +148,7 @@ export function OpsStatusCard() {
           <Button size="sm" variant="ghost" onClick={() => void load()}>
             Aktualisieren
           </Button>
-        </>
+        </Disclosure>
       )}
     </Card>
   );

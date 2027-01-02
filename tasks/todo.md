@@ -1,6 +1,17 @@
-# Design, Etappe B: Seite „Bereit“ kürzen
+# Design, Etappe C: Bedienung am Handy
 
 Status: **PR offen**
+
+Punkte 33 bis 36 aus „Multimarkt: Design-Prüfung und Plan“.
+
+- [x] 33: Jedes Bedienelement ist am Handy auf mindestens 44 × 44 px antippbar. `e2e/tests/tap-targets.spec.ts` misst es auf 15 Seiten.
+- [x] 34: Höchstens ein grüner Hauptknopf je Ansicht. Aktionen in Zeilen und Karten nutzen `variant="soft"`. Die Regel steht in `ui/Button.tsx`, derselbe Test prüft sie.
+- [x] 35: Verkäufe zeigt zuerst Gewinn und Ausgaben oder Anzahl, der Rest ist aufklappbar. Beträge brechen nicht um. Ein erreichter Plattform-Zähler steht auch zugeklappt da.
+- [x] 36: Ein einzeiliger Hinweis statt zwei Bannern, technische Details in der Einrichtung sind zugeklappt.
+
+# Design, Etappe B: Seite „Bereit“ kürzen
+
+Status: **Gemergt** (#87)
 
 Punkte 31 und 32 aus „Multimarkt: Design-Prüfung und Plan“, dazu Reste aus Etappe A.
 

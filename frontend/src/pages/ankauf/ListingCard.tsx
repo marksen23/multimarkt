@@ -96,7 +96,7 @@ export function ListingCard({
         )}
       </div>
       {note && <p className="text-label font-normal text-ink-faint tabular-nums">{note}</p>}
-      <Button block size="sm" loading={adopting} disabled={adopting} onClick={onAdopt}>
+      <Button variant="soft" block size="sm" loading={adopting} disabled={adopting} onClick={onAdopt}>
         Als Einkauf übernehmen
       </Button>
     </Card>

@@ -70,7 +70,7 @@ export function Sheet({
           <button
             type="button"
             onClick={onClose}
-            className="tw-press tw-flat w-9 h-9 -mr-2 rounded-full flex items-center justify-center text-ink-faint hover:text-ink"
+            className="tw-press tw-flat w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-ink-faint hover:text-ink"
             aria-label="Schließen"
           >
             <Icon name="x" />

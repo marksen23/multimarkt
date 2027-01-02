@@ -165,7 +165,7 @@ export function DispositionPanel({
     <Card className="p-4 space-y-3">
       <div className="flex items-center justify-between">
         <p className="text-micro uppercase text-ink-muted">Disposition-Check</p>
-        <button type="button" onClick={() => setOpen(false)} className="text-label font-normal text-ink-faint hover:text-ink-muted">
+        <button type="button" onClick={() => setOpen(false)} className="tw-tap text-label font-normal text-ink-faint hover:text-ink-muted">
           Schließen
         </button>
       </div>
@@ -213,7 +213,7 @@ export function DispositionPanel({
 
       {error && <Notice tone="danger">{error}</Notice>}
 
-      <Button block loading={busy} disabled={busy || !marketMedianPrice} onClick={evaluate}>
+      <Button variant="soft" block loading={busy} disabled={busy || !marketMedianPrice} onClick={evaluate}>
         Berechnen
       </Button>
 

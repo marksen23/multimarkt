@@ -255,6 +255,20 @@ body {
   }
   .tw-press.tw-wide:active { scale: var(--press-scale-surface); }
 
+  /* Textlinks und kleine Knöpfe: sichtbar klein, antippbar auf 44 × 44 px.
+     Nicht zusammen mit .tw-press (belegt ::before) und nicht in scrollenden
+     Leisten, die abschneiden. Dort die Höhe selbst setzen. */
+  .tw-tap { position: relative; }
+  .tw-tap::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+
   /* Async-Zustand ohne Layout-Shift: Label behält seine Box, Spinner liegt darüber. */
   .tw-busy-label { transition: opacity var(--dur-press) var(--ease-press); }
   .tw-busy-spinner {

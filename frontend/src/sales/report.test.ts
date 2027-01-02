@@ -4,6 +4,7 @@ import { DEFAULT_CHANNEL_FEE_ASSUMPTIONS } from '../margin/channel-fees';
 import {
   buildSalesCsv,
   dac7Line,
+  dac7Summary,
   formatCsvAmount,
   profitHint,
   SALES_PERIODS,
@@ -62,6 +63,13 @@ describe('period filter', () => {
 });
 
 describe('DAC7 counter', () => {
+  it('names a reached counter even while the section is collapsed', () => {
+    const row = { channel: 'eBay', salesCount: 4, proceedsEur: 180, salesThreshold: 30, proceedsThresholdEur: 2000, thresholdReached: false };
+    expect(dac7Summary([])).toBe('noch kein Verkauf');
+    expect(dac7Summary([row])).toBe('nicht erreicht');
+    expect(dac7Summary([row, { ...row, channel: 'Vinted', thresholdReached: true }])).toBe('Erreicht: Vinted');
+  });
+
   it('states the 30 sales and 2000 euro thresholds without alarm language', () => {
     const open = dac7Line({
       channel: 'eBay',

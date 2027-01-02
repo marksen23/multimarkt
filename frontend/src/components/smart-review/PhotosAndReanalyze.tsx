@@ -26,7 +26,7 @@ export function PhotosAndReanalyze({
   return (
     <>
       <div className="space-y-2">
-        <label className="flex items-center justify-center gap-2 w-full py-2 border border-dashed border-line rounded-control text-label text-ink-muted hover:bg-surface-hover cursor-pointer">
+        <label className="flex items-center justify-center gap-2 w-full min-h-11 py-2 border border-dashed border-line rounded-control text-label text-ink-muted hover:bg-surface-hover cursor-pointer">
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,image/heic"
@@ -50,7 +50,7 @@ export function PhotosAndReanalyze({
               type="button"
               onClick={() => onNewPhotos(() => [])}
               aria-label="Auswahl verwerfen"
-              className="text-ink-faint hover:text-danger"
+              className="tw-tap text-ink-faint hover:text-danger"
             >
               <Icon name="x" size={15} />
             </button>

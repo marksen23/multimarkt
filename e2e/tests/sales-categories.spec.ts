@@ -33,7 +33,9 @@ test.describe('Was sich lohnt', () => {
     expect(after.profit).toBeGreaterThan(before.profit);
 
     await page.goto('/verkaeufe');
-    const row = page.getByRole('region', { name: 'Was sich lohnt' }).getByRole('row', { name: /^Sonstiges/ });
+    const section = page.getByRole('region', { name: 'Was sich lohnt' });
+    await section.getByText('Was sich lohnt', { exact: true }).click();
+    const row = section.getByRole('row', { name: /^Sonstiges/ });
     await expect(row.getByRole('cell').nth(1)).toHaveText(String(after.count));
   });
 });

@@ -44,7 +44,7 @@ export function ConflictResolutionPanel({
               Meldung {event.externalEventId} · {new Date(event.reportedAt).toLocaleString('de-DE')}
             </p>
           </div>
-          <Button size="sm" loading={busy} disabled={busy} onClick={() => void run(() => itemsApi.resolveConflict(itemId, event.id))}>
+          <Button variant="soft" size="sm" loading={busy} disabled={busy} onClick={() => void run(() => itemsApi.resolveConflict(itemId, event.id))}>
             Auswählen
           </Button>
         </Card>

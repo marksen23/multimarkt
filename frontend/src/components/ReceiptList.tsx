@@ -99,7 +99,7 @@ export function ReceiptList({ owner, onChanged }: { owner: ReceiptOwner; onChang
               type="button"
               disabled={busy !== null}
               onClick={() => void remove(receipt)}
-              className="shrink-0 h-10 px-3 rounded-control text-label font-semibold text-danger disabled:opacity-60"
+              className="shrink-0 h-11 px-3 rounded-control text-label font-semibold text-danger disabled:opacity-60"
             >
               Löschen?
             </button>
@@ -109,7 +109,7 @@ export function ReceiptList({ owner, onChanged }: { owner: ReceiptOwner; onChang
               disabled={busy !== null}
               onClick={() => setConfirming(receipt.id)}
               aria-label={`${receipt.filename} löschen`}
-              className="shrink-0 w-10 h-10 flex items-center justify-center rounded-control text-ink-faint hover:text-danger disabled:opacity-60"
+              className="shrink-0 w-11 h-11 flex items-center justify-center rounded-control text-ink-faint hover:text-danger disabled:opacity-60"
             >
               <Icon name="trash" size={18} />
             </button>

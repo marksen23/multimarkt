@@ -39,7 +39,7 @@ export function MarketplaceRankRow({
       </div>
       <div className="shrink-0 self-center">
         {isBuyback ? (
-          <a href={rec.listingUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label text-ink-muted hover:text-accent">
+          <a href={rec.listingUrl} target="_blank" rel="noopener noreferrer" className="tw-tap inline-flex items-center gap-1 text-label text-ink-muted hover:text-accent">
             Website <Icon name="external" size={13} />
           </a>
         ) : cardStatus && cardStatus !== 'DRAFT' ? (

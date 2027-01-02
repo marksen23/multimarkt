@@ -169,7 +169,7 @@ function PendingSaleCard({
         <p className="text-micro text-ink-faint">Bestellung {sale.ebayOrderId}</p>
       </div>
       <details className="rounded-control border border-line">
-        <summary className="cursor-pointer list-none px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+        <summary className="cursor-pointer list-none flex items-center min-h-11 px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
           Gebühr und Versand anpassen
         </summary>
         <div className="px-3 pb-3 space-y-2">
@@ -207,14 +207,14 @@ function PendingSaleCard({
         </div>
       </details>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" icon="check" loading={busy} onClick={confirm}>
+        <Button variant="soft" size="sm" icon="check" loading={busy} onClick={confirm}>
           Verkauf bestätigen
         </Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={onDismiss}>
           Ignorieren
         </Button>
         {showItemLink && sale.itemId && (
-          <Link to={`/items/${sale.itemId}`} className="inline-flex items-center h-8 px-3 text-label text-accent">
+          <Link to={`/items/${sale.itemId}`} className="inline-flex items-center h-11 sm:h-8 px-3 text-label text-accent">
             Artikel
           </Link>
         )}

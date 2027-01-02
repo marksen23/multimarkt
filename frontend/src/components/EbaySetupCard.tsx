@@ -9,7 +9,7 @@ import {
   formatGermanDate,
   isEbayAuthorizeUrl,
 } from '../lib/ebay-setup';
-import { Button, Card, Field, Icon, Notice, inputClass } from '../ui';
+import { Button, Card, Disclosure, Field, Icon, Notice, inputClass } from '../ui';
 import { LocationSelect, PolicySelect } from './ebay-setup/EbaySetupSelects';
 
 function messageOf(caught: unknown): string {
@@ -55,6 +55,7 @@ export function EbaySetupCard({
     setParams(next, { replace: true });
   }, [params, setParams]);
 
+  const missingKeys = setup ? [setup.clientIdReady, setup.clientSecretReady, setup.ruNameReady].filter((ready) => !ready).length : 0;
   const steps = setup ? ebaySetupSteps(setup) : [];
   const showPolicies = Boolean(setup?.connected && setup.health !== 'error' && setup.policiesOptedIn !== false);
 
@@ -221,9 +222,12 @@ export function EbaySetupCard({
       {setup && (
         <>
           <div className="space-y-2">
-            <p className="text-body text-ink-muted">
-              In Coolify bleiben drei Werte. Konto, Richtlinien und Standort stellst du hier ein.
-            </p>
+            {missingKeys > 0 && (
+              <p className="text-body text-ink-muted">
+                In Coolify {missingKeys === 1 ? 'fehlt noch ein Wert' : `fehlen noch ${missingKeys} Werte`}. Welche, steht unter „Technische Details“.
+              </p>
+            )}
+            <Disclosure plain title="Technische Details" summary={missingKeys > 0 ? `${missingKeys} von 3 fehlen` : 'Werte gesetzt'}>
             <ul className="space-y-1 text-label font-normal text-ink-muted">
               <li>
                 <code>EBAY_CLIENT_ID</code> — {setup.clientIdReady ? 'gesetzt' : 'fehlt, Production App ID'}
@@ -241,8 +245,9 @@ export function EbaySetupCard({
               commerce.identity.readonly, sell.fulfillment.readonly, sell.fulfillment,
               commerce.message.
             </p>
+            </Disclosure>
             {(!setup.clientIdReady || !setup.clientSecretReady) && (
-              <a href={KEYS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label text-accent">
+              <a href={KEYS_URL} target="_blank" rel="noopener noreferrer" className="tw-tap inline-flex items-center gap-1 text-label text-accent">
                 eBay-Schlüssel öffnen
                 <Icon name="external" size={13} />
               </a>
@@ -291,7 +296,7 @@ export function EbaySetupCard({
               </p>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" icon="key" loading={busy === 'connect'} disabled={!setup.oauthReady} onClick={connect}>
+              <Button size="sm" variant={setup.connected ? 'secondary' : 'primary'} icon="key" loading={busy === 'connect'} disabled={!setup.oauthReady} onClick={connect}>
                 {setup.connectionSource === 'database' ? 'Neu verbinden' : 'Mit eBay verbinden'}
               </Button>
               {setup.connectionSource === 'database' && (
@@ -396,10 +401,10 @@ export function EbaySetupCard({
                 </p>
               )}
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" loading={busy === 'save'} onClick={save}>
+                <Button size="sm" variant={setup.publishReady ? 'soft' : 'primary'} loading={busy === 'save'} onClick={save}>
                   Auswahl speichern
                 </Button>
-                <a href={POLICIES_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-label text-accent">
+                <a href={POLICIES_URL} target="_blank" rel="noopener noreferrer" className="tw-tap inline-flex items-center gap-1 text-label text-accent">
                   Geschäftsrichtlinien öffnen
                   <Icon name="external" size={13} />
                 </a>
@@ -436,7 +441,7 @@ export function EbaySetupCard({
                   </Field>
                 </div>
               </div>
-              <Button size="sm" loading={busy === 'location'} disabled={!locationValid} onClick={createLocation}>
+              <Button size="sm" variant="soft" loading={busy === 'location'} disabled={!locationValid} onClick={createLocation}>
                 Standort anlegen
               </Button>
             </div>

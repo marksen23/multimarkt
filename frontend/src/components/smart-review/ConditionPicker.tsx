@@ -54,7 +54,7 @@ export function ConditionPicker({
             role="tab"
             aria-selected={selectedCondition === cond}
             onClick={() => onSelect(cond)}
-            className={`tw-seg py-2.5 px-1 text-body rounded-control border font-bold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+            className={`tw-seg min-h-11 py-2.5 px-1 text-body rounded-control border font-bold outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               selectedCondition === cond
                 ? 'border-transparent text-accent-ink'
                 : cond === aiConditionMapped && !isConditionConfirmed

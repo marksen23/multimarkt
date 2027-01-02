@@ -136,6 +136,7 @@ function FollowUpForm({
         <Notice tone="danger">Der neue Preis muss unter dem bisherigen Preis liegen.</Notice>
       )}
       <Button
+        variant="soft"
         size="sm"
         loading={busy}
         disabled={busy || !priceOk || parsed == null}

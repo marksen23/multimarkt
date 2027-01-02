@@ -120,7 +120,7 @@ function SuggestionCard({
         Marge <span className="font-bold tabular-nums">{formatEur(suggestion.bundleMarginEur)}</span>
       </p>
       <div className="flex gap-2">
-        <Button size="sm" loading={busy} disabled={disabled} onClick={onAccept}>
+        <Button variant="soft" size="sm" loading={busy} disabled={disabled} onClick={onAccept}>
           Übernehmen
         </Button>
         <Button size="sm" variant="secondary" loading={busy} disabled={disabled} onClick={onDismiss}>

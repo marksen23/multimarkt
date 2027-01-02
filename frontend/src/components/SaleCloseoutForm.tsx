@@ -61,6 +61,7 @@ export function SaleCloseoutForm({
   submitLabel,
   onSubmit,
   onCancel,
+  submitVariant = 'soft',
 }: {
   initialProceeds: number | null;
   initialPortal: string;
@@ -78,6 +79,8 @@ export function SaleCloseoutForm({
   submitLabel: string;
   onSubmit: (draft: SaleCloseoutDraft) => void;
   onCancel?: () => void;
+  /** `primary` im eigenen Dialog, auf einer Seite `soft`. */
+  submitVariant?: 'primary' | 'soft';
 }) {
   const assumptions = useMarginAssumptions();
   const [proceeds, setProceeds] = useState(initialProceeds == null ? '' : String(initialProceeds));
@@ -186,7 +189,7 @@ export function SaleCloseoutForm({
       </div>
 
       <details className="rounded-control border border-line">
-        <summary className="cursor-pointer list-none px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+        <summary className="cursor-pointer list-none flex items-center min-h-11 px-3 py-2 text-label text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
           Gebühren, Versand, Käufer — optional
         </summary>
         <div className="px-3 pb-3 space-y-2">
@@ -291,7 +294,7 @@ export function SaleCloseoutForm({
       </div>
 
       <div className="flex gap-2">
-        <Button size="sm" loading={busy} disabled={busy || !preview || !portal.trim() || !dateOk} onClick={submit}>
+        <Button variant={submitVariant} size="sm" loading={busy} disabled={busy || !preview || !portal.trim() || !dateOk} onClick={submit}>
           {submitLabel}
         </Button>
         {onCancel && (

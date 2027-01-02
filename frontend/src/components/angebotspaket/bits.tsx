@@ -32,7 +32,7 @@ export function CopyButton({ state, onClick }: { state: CopyState; onClick: () =
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1 text-label ${
+      className={`tw-tap inline-flex items-center gap-1 text-label ${
         state === 'copied' ? 'text-accent' : state === 'error' ? 'text-danger' : 'text-ink-muted hover:text-accent'
       }`}
     >
