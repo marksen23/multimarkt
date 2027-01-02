@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BulkActions } from '../components/BulkActions';
-import { ItemRow } from '../components/ItemRow';
+import { ItemRow, ItemTableHead } from '../components/ItemRow';
 import { ListSkeleton } from '../components/Skeleton';
 import { useItems } from '../contexts/ItemsContext';
 import type { ItemListEntry } from '../api/types';
@@ -130,7 +130,7 @@ export function BestandPage() {
   const soldCount = entries?.filter((e) => e.item.status === 'SOLD').length ?? 0;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 pt-6 pb-8 space-y-4">
+    <div className="max-w-2xl lg:max-w-6xl mx-auto px-4 pt-6 pb-8 space-y-4">
       <PageHeader
         title="Bestand"
         subtitle={
@@ -159,8 +159,8 @@ export function BestandPage() {
       {error && <LoadError message={error} onRetry={refresh} />}
 
       {entries && entries.length > 0 && (
-        <div className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-bg/95 backdrop-blur-sm space-y-2">
-          <div role="search" className="flex gap-2">
+        <div className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-bg/95 backdrop-blur-sm space-y-2 lg:space-y-0 lg:flex lg:flex-wrap lg:items-center lg:gap-2">
+          <div role="search" className="flex gap-2 lg:flex-1 lg:min-w-64">
             <div className="relative flex-1 min-w-0">
               <Icon name="search" size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none" />
               <input
@@ -197,7 +197,7 @@ export function BestandPage() {
               </select>
             </label>
           </div>
-          <div className="-mx-4 px-4 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="tablist" aria-label="Kanal filtern"> {/* tw-ok: Filter-Pills unterschiedlicher Breite, scrollbar – Farbe wechselt sofort, kein gleitender Indikator */}
+          <div className="-mx-4 px-4 lg:mx-0 lg:px-0 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="tablist" aria-label="Kanal filtern"> {/* tw-ok: Filter-Pills unterschiedlicher Breite, scrollbar – Farbe wechselt sofort, kein gleitender Indikator */}
             {CHANNEL_FILTERS.map(({ key, label }) => {
               const active = channel === key;
               return (
@@ -218,28 +218,28 @@ export function BestandPage() {
               );
             })}
           </div>
-          <div className="-mx-4 px-4 flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="tablist" aria-label="Artikel filtern"> {/* tw-ok: Filter-Pills unterschiedlicher Breite, scrollbar – Farbe wechselt sofort, kein gleitender Indikator */}
-              {FILTERS.map(({ key, label }) => {
-                const count = inChannel.filter((e) => matches(e, key)).length;
-                const active = filter === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setFilter(key)}
-                    className={`shrink-0 h-11 sm:h-8 px-3.5 sm:px-3 rounded-full text-label border outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                      active
-                        ? 'bg-ink text-bg border-ink'
-                        : 'bg-surface text-ink-muted border-line hover:text-ink hover:border-ink-faint'
-                    }`}
-                  >
-                    {label}
-                    {count > 0 && <span className="ml-1 tabular-nums opacity-70">{count}</span>}
-                  </button>
-                );
-              })}
+          <div className="-mx-4 px-4 lg:mx-0 lg:px-0 lg:w-full flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none]" role="tablist" aria-label="Artikel filtern"> {/* tw-ok: Filter-Pills unterschiedlicher Breite, scrollbar – Farbe wechselt sofort, kein gleitender Indikator */}
+            {FILTERS.map(({ key, label }) => {
+              const count = inChannel.filter((e) => matches(e, key)).length;
+              const active = filter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter(key)}
+                  className={`shrink-0 h-11 sm:h-8 px-3.5 sm:px-3 rounded-full text-label border outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    active
+                      ? 'bg-ink text-bg border-ink'
+                      : 'bg-surface text-ink-muted border-line hover:text-ink hover:border-ink-faint'
+                  }`}
+                >
+                  {label}
+                  {count > 0 && <span className="ml-1 tabular-nums opacity-70">{count}</span>}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
@@ -275,8 +275,8 @@ export function BestandPage() {
               : location
                 ? 'Hier liegt gerade nichts'
                 : channel !== 'all'
-                ? 'Keine Artikel für diesen Kanal'
-                : 'Keine Artikel in dieser Phase'
+                  ? 'Keine Artikel für diesen Kanal'
+                  : 'Keine Artikel in dieser Phase'
           }
           action={
             <Button
@@ -308,11 +308,18 @@ export function BestandPage() {
         </div>
       )}
 
-      <div aria-live="polite" className="space-y-2">
+      <div
+        aria-live="polite"
+        className={`space-y-2 lg:space-y-0 ${
+          visible.length > 0 ? 'lg:rounded-card lg:border lg:border-line lg:bg-surface lg:shadow-card lg:overflow-hidden lg:[&>:last-child]:border-b-0' : ''
+        }`}
+      >
+        {visible.length > 0 && <ItemTableHead />}
         {visible.map((e) => (
           <ItemRow
             key={e.item.id}
             entry={e}
+            table
             selection={selecting ? { selected: picked.has(e.item.id), onToggle: () => toggle(e.item.id) } : undefined}
           />
         ))}

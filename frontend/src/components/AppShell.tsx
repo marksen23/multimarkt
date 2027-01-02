@@ -42,6 +42,9 @@ const BOTTOM_RIGHT: NavItem[] = [
   { to: '/mehr', label: 'Mehr', icon: 'grid', alsoActive: ['/bundles', '/account', '/verkaeufe', '/sicherung', '/einrichtung', '/vorlagen', '/wiedervorlage', '/etiketten', '/einkaufspreise', '/mitteilungen'] },
 ];
 
+/** Seiten, die ab 1024 px die Breite nutzen. Der Hinweis darüber ist genauso breit. */
+const WIDE_PAGE = /^\/(bestand|verkaeufe|items\/[^/]+)\/?$/;
+
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <OpsAlertProvider>
@@ -162,7 +165,7 @@ function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex-1 min-w-0">
-        <div className="max-w-2xl mx-auto px-4 pt-4 space-y-3">
+        <div className={`max-w-2xl mx-auto px-4 pt-4 space-y-3 ${WIDE_PAGE.test(pathname) ? 'lg:max-w-6xl' : ''}`}>
           {pathname !== '/einrichtung' && <NoticeLine />}
         </div>
         <main aria-label="Hauptinhalt" className="pb-[calc(76px+env(safe-area-inset-bottom,0px))] sm:pb-0">{children}</main>

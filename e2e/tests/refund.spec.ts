@@ -42,6 +42,8 @@ test.describe('Retoure und Erstattung', () => {
     await page.goto('/verkaeufe');
     await page.getByRole('tab', { name: 'Alle' }).click();
     await expect(page.getByRole('link', { name: TITLE }).first()).toBeVisible();
+    // In der Tabelle am Desktop stehen die Einzelheiten hinter „Anpassen“.
+    await page.getByRole('button', { name: `${TITLE} anpassen` }).first().click();
     await expect(page.getByText(/Volle Retoure\./).first()).toBeVisible();
     await expect(page.getByText(/Der Artikel ist zurück im Lager\./).first()).toBeVisible();
   });
