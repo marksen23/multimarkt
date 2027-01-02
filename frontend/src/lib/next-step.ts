@@ -8,7 +8,7 @@ export function nextStepHint(status: string): string | null {
     case 'REVIEW_REQUIRED':
       return 'Als Nächstes: unsichere Angaben prüfen. Danach kommt der Preis.';
     case 'READY':
-      return 'Zuerst Abholung oder Versand, danach Preis und Veröffentlichen.';
+      return 'Als Nächstes: Preis prüfen, Texte kopieren, im Portal einstellen.';
     case 'LISTED':
       return 'Nach dem Verkauf hier abschließen. Andere Portale stehen darunter.';
     case 'SALE_CONFLICT':

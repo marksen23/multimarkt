@@ -30,6 +30,8 @@ export interface ChannelCardControls {
 }
 
 export function PortalCard({
+  open,
+  onToggle,
   rec,
   cfg,
   draft,
@@ -50,6 +52,9 @@ export function PortalCard({
   onDescriptionChange,
   onPriceChange,
 }: {
+  /** Es ist immer höchstens eine Karte offen, sonst wird die Seite sehr lang. */
+  open: boolean;
+  onToggle: () => void;
   rec: MarketplaceRecommendation;
   cfg: PortalTextConfig;
   draft: PortalDraft;
@@ -77,7 +82,7 @@ export function PortalCard({
   const allCopy = useCopy();
   const categoryCopy = useCopy();
   const [showQuality, setShowQuality] = useState(false);
-  const [showPreview, setShowPreview] = useState(true);
+  const [showPreview, setShowPreview] = useState(false);
   const loading = draft.loadState === 'loading';
   const locked = channel !== null && !channel.editable;
   const quality = draft.quality;
@@ -102,23 +107,29 @@ export function PortalCard({
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-line">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className={`flex items-center justify-between gap-2 pr-4 ${open ? 'border-b border-line' : ''}`}>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={onToggle}
+          className="flex flex-1 items-center gap-2 min-w-0 min-h-12 pl-4 py-2 text-left rounded-card outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+        >
+          <Icon name={open ? 'chevronDown' : 'chevronRight'} size={16} className="shrink-0 text-ink-faint" />
           <span className="text-body font-semibold text-ink truncate">{rec.label}</span>
           {!loading && quality && <QualityBadge score={quality.score} />}
           {channel?.status && <PhaseBadge status={channel.status} />}
-        </div>
+        </button>
         <a
           href={rec.listingUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-label text-ink-muted hover:text-accent shrink-0"
+          className="inline-flex items-center gap-1 min-h-11 text-label text-ink-muted hover:text-accent shrink-0"
         >
           Portal öffnen <Icon name="external" size={13} />
         </a>
       </div>
 
-      {draft.loadState === 'error' ? (
+      {!open ? null : draft.loadState === 'error' ? (
         <div className="p-4">
           <Notice tone="danger">
             Text konnte nicht erzeugt werden.{' '}
@@ -139,29 +150,55 @@ export function PortalCard({
             </Notice>
           )}
 
-          {!loading && showPreview && (
-            <ListingPreview
-              portal={rec.label}
-              title={draft.title}
-              price={price}
-              category={
-                rec.marketplace === 'KLEINANZEIGEN'
-                  ? facts?.kleinanzeigenCategory.path ?? null
-                  : rec.marketplace === 'EBAY'
-                    ? facts?.ebayCondition
-                      ? `Zustand ${facts.ebayCondition.label} (${facts.ebayCondition.conditionId})`
-                      : null
-                    : facts?.category ?? null
-              }
-              condition={rec.marketplace === 'EBAY' ? null : facts?.condition ?? null}
-              description={draft.description}
-              photoUrl={photoUrl}
-            />
-          )}
           {!loading && (
-            <button type="button" onClick={() => setShowPreview((open) => !open)} className="text-label text-ink-muted hover:text-accent">
-              {showPreview ? 'Vorschau ausblenden' : 'Vorschau anzeigen'}
-            </button>
+            <Button block variant="secondary" icon={allCopy.state === 'copied' ? 'check' : 'copy'} onClick={copyAll}>
+              {allCopy.state === 'copied' ? 'Titel, Preis und Text kopiert' : allCopy.state === 'error' ? 'Kopieren fehlgeschlagen' : 'Alles kopieren'}
+            </Button>
+          )}
+
+          <Field
+            label="Titel"
+            count={loading ? undefined : { value: draft.title.length, max: cfg.titleMax }}
+            action={<CopyButton state={titleCopy.state} onClick={() => void titleCopy.copy(draft.title)} />}
+          >
+            {loading ? (
+              <SkeletonLine className="h-11 rounded-control" />
+            ) : (
+              <input type="text" value={draft.title} readOnly={locked} onChange={(e) => onTitleChange(e.target.value)} className={inputClass} />
+            )}
+          </Field>
+
+          <Field
+            label="Beschreibung"
+            count={loading ? undefined : { value: draft.description.length, max: DESCRIPTION_MAX }}
+            action={<CopyButton state={descCopy.state} onClick={() => void descCopy.copy(draft.description)} />}
+          >
+            {loading ? (
+              <SkeletonLine className="h-28 rounded-control" />
+            ) : (
+              <textarea
+                rows={6}
+                value={draft.description}
+                readOnly={locked}
+                onChange={(e) => onDescriptionChange(e.target.value)}
+                className={`${inputClass} resize-y`}
+              />
+            )}
+          </Field>
+
+          {channel && !loading && (
+            <Field label="Preis auf diesem Portal (€)" hint={locked ? 'Die Anzeige steht schon, Texte und Preis sind gesperrt.' : undefined}>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min="0.01"
+                value={price}
+                readOnly={locked}
+                onChange={(e) => onPriceChange(e.target.value)}
+                className={`${inputClass} tabular-nums`}
+              />
+            </Field>
           )}
 
           {rec.marketplace === 'KLEINANZEIGEN' && facts && !loading && (
@@ -219,51 +256,6 @@ export function PortalCard({
             </a>
           )}
 
-          <Field
-            label="Titel"
-            count={loading ? undefined : { value: draft.title.length, max: cfg.titleMax }}
-            action={<CopyButton state={titleCopy.state} onClick={() => void titleCopy.copy(draft.title)} />}
-          >
-            {loading ? (
-              <SkeletonLine className="h-11 rounded-control" />
-            ) : (
-              <input type="text" value={draft.title} readOnly={locked} onChange={(e) => onTitleChange(e.target.value)} className={inputClass} />
-            )}
-          </Field>
-
-          <Field
-            label="Beschreibung"
-            count={loading ? undefined : { value: draft.description.length, max: DESCRIPTION_MAX }}
-            action={<CopyButton state={descCopy.state} onClick={() => void descCopy.copy(draft.description)} />}
-          >
-            {loading ? (
-              <SkeletonLine className="h-28 rounded-control" />
-            ) : (
-              <textarea
-                rows={6}
-                value={draft.description}
-                readOnly={locked}
-                onChange={(e) => onDescriptionChange(e.target.value)}
-                className={`${inputClass} resize-y`}
-              />
-            )}
-          </Field>
-
-          {channel && !loading && (
-            <Field label="Preis auf diesem Portal (€)" hint={locked ? 'Die Anzeige steht schon, Texte und Preis sind gesperrt.' : undefined}>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.01"
-                min="0.01"
-                value={price}
-                readOnly={locked}
-                onChange={(e) => onPriceChange(e.target.value)}
-                className={`${inputClass} tabular-nums`}
-              />
-            </Field>
-          )}
-
           {!loading && hasQualityIssues && quality && (
             <div>
               <button type="button" onClick={() => setShowQuality((v) => !v)} className="text-label text-ink-muted hover:text-accent" aria-expanded={showQuality}>
@@ -294,10 +286,29 @@ export function PortalCard({
             </div>
           )}
 
+          {!loading && showPreview && (
+            <ListingPreview
+              portal={rec.label}
+              title={draft.title}
+              price={price}
+              category={
+                rec.marketplace === 'KLEINANZEIGEN'
+                  ? facts?.kleinanzeigenCategory.path ?? null
+                  : rec.marketplace === 'EBAY'
+                    ? facts?.ebayCondition
+                      ? `Zustand ${facts.ebayCondition.label} (${facts.ebayCondition.conditionId})`
+                      : null
+                    : facts?.category ?? null
+              }
+              condition={rec.marketplace === 'EBAY' ? null : facts?.condition ?? null}
+              description={draft.description}
+              photoUrl={photoUrl}
+            />
+          )}
           {!loading && (
-            <Button block variant="secondary" icon={allCopy.state === 'copied' ? 'check' : 'copy'} onClick={copyAll}>
-              {allCopy.state === 'copied' ? 'Titel, Preis und Text kopiert' : allCopy.state === 'error' ? 'Kopieren fehlgeschlagen' : 'Alles kopieren'}
-            </Button>
+            <button type="button" onClick={() => setShowPreview((open) => !open)} className="text-label text-ink-muted hover:text-accent">
+              {showPreview ? 'Vorschau ausblenden' : 'Vorschau anzeigen'}
+            </button>
           )}
 
           {!loading && channel && (

@@ -4,7 +4,7 @@ import { ApiRequestError } from '../api/client';
 import { exportApi, type MonthlySummary } from '../api/export';
 import { ListSkeleton } from '../components/Skeleton';
 import { formatEur } from '../margin/sale-closeout';
-import { Button, Card, Icon, Notice, PageHeader, SectionLabel } from '../ui';
+import { Button, Card, Icon, LoadError, Notice, PageHeader, SectionLabel } from '../ui';
 
 function shiftMonth(month: string, delta: number): string {
   const [year, monthIndex] = month.split('-').map(Number);
@@ -31,6 +31,7 @@ export function SicherungPage() {
   const [selected, setSelected] = useState<string | undefined>(undefined);
   const [summary, setSummary] = useState<MonthlySummary | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloadedName, setDownloadedName] = useState<string | null>(null);
@@ -51,7 +52,7 @@ export function SicherungPage() {
     return () => {
       active = false;
     };
-  }, [selected]);
+  }, [selected, revision]);
 
   const download = async () => {
     setDownloading(true);
@@ -85,7 +86,7 @@ export function SicherungPage() {
         subtitle="Eine Datei mit Artikeln, Einkäufen, Verkäufen, Ausgaben und der Fotoliste, plus die Zahlen des Monats. Kein Steuerprogramm."
       />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <LoadError message={error} onRetry={() => setRevision((value) => value + 1)} />}
 
       {!summary && !error && <ListSkeleton />}
 
@@ -158,7 +159,7 @@ export function SicherungPage() {
             <Card className="p-4 space-y-3">
               <p className="text-body text-ink-muted">
                 Die Nacht-Sicherung mit Wiederherstellung steht unter{' '}
-                <Link to="/einrichtung" className="text-accent">
+                <Link to="/einrichtung" className="text-accent underline">
                   Einrichtung
                 </Link>
                 . Diese Datei ist die lesbare Abschrift: Artikel, Einkäufe, Verkäufe, Ausgaben und die Fotoliste.

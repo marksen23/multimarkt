@@ -20,3 +20,17 @@ export function handoverFlags(mode: Handover): {
   if (mode === 'bulky') return { bulky: true, pickupOnly: true, shippingPossible: false };
   return { bulky: false, pickupOnly: true, shippingPossible: false };
 }
+
+/** Kurzstand für die zugeklappte Zeile „Versand und Vorlage“. */
+export function handoverSummary(item: {
+  logisticsCaptured: boolean;
+  logisticsBulky: boolean;
+  pickupOnly: boolean;
+  shippingPossible: boolean;
+}): string {
+  if (!item.logisticsCaptured) return 'noch offen';
+  const mode = handoverFrom({ bulky: item.logisticsBulky, pickupOnly: item.pickupOnly, shippingPossible: item.shippingPossible });
+  if (mode === 'shipping') return 'Versand';
+  if (mode === 'bulky') return 'sperrig, nur Abholung';
+  return mode === 'pickup' ? 'Abholung' : 'noch offen';
+}

@@ -1,14 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createReadyItem, signIn } from './helpers';
+import { createReadyItem, openPortal, portalCard, signIn } from './helpers';
 
 type Shared = { name: string; type: string; head: number[] }[];
 type ShareWindow = Window & { shared: Shared[]; refuseShare: number };
 
-const kleinanzeigen = (page: Page) =>
-  page
-    .getByRole('link', { name: 'Portal öffnen' })
-    .locator('xpath=../..')
-    .filter({ has: page.getByText('Kleinanzeigen', { exact: true }) });
+const kleinanzeigen = (page: Page) => portalCard(page, 'Kleinanzeigen');
 
 const shared = (page: Page) => page.evaluate(() => (window as unknown as ShareWindow).shared);
 
@@ -45,6 +41,7 @@ test.describe('Fotos teilen', () => {
     await stubShareMenu(page);
     await signIn(page);
     await createReadyItem(page);
+    await openPortal(page, 'Kleinanzeigen');
 
     const photo = { name: '01.jpg', type: 'image/jpeg', head: [0xff, 0xd8] };
     await kleinanzeigen(page).getByRole('button', { name: 'Fotos teilen' }).click();
@@ -67,6 +64,7 @@ test.describe('Fotos teilen', () => {
     });
     await signIn(page);
     await createReadyItem(page);
+    await openPortal(page, 'Kleinanzeigen');
 
     await expect(kleinanzeigen(page).getByRole('button', { name: 'Fotos als ZIP' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Fotos teilen' })).toHaveCount(0);

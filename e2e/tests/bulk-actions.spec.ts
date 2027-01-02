@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createReadyItem, signIn } from './helpers';
+import { createReadyItem, openPortal, signIn } from './helpers';
 
 /** Umweg über die API für das, was andere Tests schon an der Oberfläche prüfen. */
 async function patchItem(page: Page, itemId: string, path: string, data: object): Promise<void> {
@@ -28,10 +28,7 @@ test.describe('Mehrere Artikel auf einmal ändern', () => {
 
     const onlineId = await createNamedItem(page, online);
     await page.getByLabel('Startpreis in Euro').fill('40');
-    const card = page
-      .getByRole('link', { name: 'Portal öffnen' })
-      .locator('xpath=../..')
-      .filter({ has: page.getByText('Kleinanzeigen', { exact: true }) });
+    const card = await openPortal(page, 'Kleinanzeigen');
     await card.locator('input[type="number"]').fill('40');
     await card.getByRole('button', { name: 'Als kopiert markieren' }).click();
     await card.getByRole('button', { name: 'Online bestätigen' }).click();

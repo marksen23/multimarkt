@@ -14,7 +14,7 @@ import {
   shownPhotoUrl,
 } from '../lib/photo-display';
 import { moveItem } from '../lib/photo-order';
-import { Button, Icon, SegmentIndicator, Sheet, useDialogFocus, useSegmentIndicator } from '../ui';
+import { Button, Icon, SegmentIndicator, Sheet, inputClass, useDialogFocus, useSegmentIndicator } from '../ui';
 
 /**
  * Fotogalerie pro Artikel. Sobald die Kategorie feststeht, trägt jedes
@@ -63,6 +63,17 @@ export function PhotoGallery({
   const versionHint = publishVersionHint(photos);
   const suggestedIndex = photos.findIndex((photo, index) => photo.suggestedCover && index > 0);
 
+  const openPhoto = lightbox >= 0 ? photos[lightbox] : undefined;
+  const openOptions = [...requiredShots];
+  const openShot = openPhoto?.shot;
+  if (isPhotoShot(openShot) && !openOptions.some((shot) => shot.shot === openShot)) {
+    openOptions.unshift({ shot: openShot, label: PHOTO_SHOT_LABELS[openShot] });
+  }
+  const editHint =
+    photos.length > 1
+      ? 'Foto antippen, um Version, Aufnahme oder Reihenfolge zu ändern.'
+      : 'Foto antippen, um Version oder Aufnahme zu ändern.';
+
   if (photos.length === 0 && !onAdd) return null;
 
   const addFile = (list: FileList | null) => {
@@ -110,11 +121,6 @@ export function PhotoGallery({
       {photos.length > 0 && (
       <div className="grid grid-cols-3 gap-2">
         {photos.map((photo, i) => {
-          const options = [...requiredShots];
-          if (isPhotoShot(photo.shot) && !options.some((shot) => shot.shot === photo.shot)) {
-            options.unshift({ shot: photo.shot, label: PHOTO_SHOT_LABELS[photo.shot] });
-          }
-          const enhanced = showingEnhanced(photo);
           return (
           <div key={photo.id} className="space-y-1">
           <button
@@ -136,34 +142,17 @@ export function PhotoGallery({
           {photo.enhancementStatus === 'failed' && (
             <p className="text-micro normal-case tracking-normal text-ink-faint text-center">Original bleibt</p>
           )}
-          {photo.enhancementStatus === 'ready' && photo.enhancedUrl && onPrefer && (
-            <VersionToggle
-              index={i}
-              enhanced={enhanced}
-              busy={busy ?? false}
-              onPick={(useEnhanced) => onPrefer(photo.id, useEnhanced)}
-            />
-          )}
-          {requiredShots.length > 0 && onShotChange && (
-            <select
-              aria-label={`Aufnahme für Foto ${i + 1}`}
-              value={photo.shot ?? ''}
-              disabled={busy}
-              onChange={(event) => onShotChange(photo.id, event.target.value || null)}
-              className="w-full text-label border border-line rounded-control px-1 py-1 bg-surface text-ink outline-none focus:border-accent"
-            >
-              <option value="">Aufnahme wählen…</option>
-              {options.map((shot) => (
-                <option key={shot.shot} value={shot.shot}>
-                  {shot.label}
-                </option>
-              ))}
-            </select>
+          {isPhotoShot(photo.shot) && (
+            <p className="truncate text-label font-normal text-ink-muted text-center">{PHOTO_SHOT_LABELS[photo.shot]}</p>
           )}
           </div>
           );
         })}
       </div>
+      )}
+
+      {photos.length > 0 && (onPrefer || onShotChange || onMakeCover) && (
+        <p className="text-label font-normal text-ink-faint">{editHint}</p>
       )}
 
       {tips.length > 0 && (
@@ -225,6 +214,31 @@ export function PhotoGallery({
           onChange={(index) => setOpenId(photos[index].id)}
           onClose={() => setOpenId(null)}
         >
+          {openPhoto && openPhoto.enhancementStatus === 'ready' && openPhoto.enhancedUrl && onPrefer && (
+            <VersionToggle
+              key={openPhoto.id}
+              index={lightbox}
+              enhanced={showingEnhanced(openPhoto)}
+              busy={busy ?? false}
+              onPick={(useEnhanced) => onPrefer(openPhoto.id, useEnhanced)}
+            />
+          )}
+          {openPhoto && requiredShots.length > 0 && onShotChange && (
+            <select
+              aria-label={`Aufnahme für Foto ${lightbox + 1}`}
+              value={openPhoto.shot ?? ''}
+              disabled={busy}
+              onChange={(event) => onShotChange(openPhoto.id, event.target.value || null)}
+              className={`${inputClass} h-11 max-w-xs`}
+            >
+              <option value="">Aufnahme wählen…</option>
+              {openOptions.map((shot) => (
+                <option key={shot.shot} value={shot.shot}>
+                  {shot.label}
+                </option>
+              ))}
+            </select>
+          )}
           {photos.length > 1 && onMakeCover && onReorder && onDelete && (
             <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Foto bearbeiten">
               <LightboxAction disabled={busy || lightbox === 0} onClick={() => onMakeCover(photos[lightbox].id)}>
@@ -290,7 +304,7 @@ function LightboxAction({ disabled, onClick, children }: { disabled?: boolean; o
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="tw-press tw-flat h-10 px-3 rounded-control bg-white/15 text-white text-label font-semibold hover:bg-white/25 disabled:opacity-40 [--tw-hover-fill:transparent]"
+      className="tw-press tw-flat h-11 px-3 rounded-control bg-white/15 text-white text-label font-semibold hover:bg-white/25 disabled:opacity-40 [--tw-hover-fill:transparent]"
     >
       {children}
     </button>
@@ -427,7 +441,7 @@ function VersionToggle({
 }) {
   const group = useSegmentIndicator<HTMLDivElement>(enhanced);
   return (
-    <div ref={group} className="relative flex flex-col gap-1" role="group" aria-label={`Version für Foto ${index + 1}`}>
+    <div ref={group} className="relative grid grid-cols-2 gap-1 w-full max-w-xs rounded-control bg-surface p-1" role="group" aria-label={`Version für Foto ${index + 1}`}>
       <SegmentIndicator className="border-transparent bg-ink" />
       {([false, true] as const).map((value) => {
         const active = enhanced === value;
@@ -438,7 +452,7 @@ function VersionToggle({
             disabled={busy || active}
             aria-pressed={active}
             onClick={() => onPick(value)}
-            className={`tw-seg h-8 rounded-control border text-micro normal-case tracking-normal ${
+            className={`tw-seg h-11 rounded-control border text-label ${
               active ? 'border-transparent text-bg' : 'border-line text-ink-muted'
             }`}
           >

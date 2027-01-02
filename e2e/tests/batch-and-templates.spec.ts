@@ -77,6 +77,8 @@ test.describe('Serienerfassung und Vorlagen', () => {
     await expect(page.getByText(name, { exact: true })).toBeVisible();
 
     await createReadyItem(page);
+    const shipping = page.getByText('Versand und Vorlage', { exact: true });
+    await shipping.click();
     const select = page.getByLabel('Vorlage wählen');
     await expect(select.locator('option', { hasText: name })).toHaveCount(1);
     await select.selectOption({ label: `${name} · Alle Kategorien` });
@@ -88,6 +90,7 @@ test.describe('Serienerfassung und Vorlagen', () => {
 
     // Gespeichert, nicht nur im Formular.
     await page.reload();
+    await shipping.click();
     await expect(page.getByLabel('Abholhinweis')).toHaveValue('Abholung in Musterstadt, abends');
 
     // Ein eigener Wert bleibt stehen, wenn die Vorlage ohne „Alles ersetzen“ noch einmal kommt.

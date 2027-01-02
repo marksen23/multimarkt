@@ -5,7 +5,7 @@ import { markdownApi, type AttentionCard } from '../api/markdown';
 import { ApiRequestError } from '../api/client';
 import { ListSkeleton } from '../components/Skeleton';
 import { formatEuro } from '../lib/format';
-import { Button, ButtonLink, Card, EmptyState, Notice, PageHeader } from '../ui';
+import { Button, ButtonLink, Card, EmptyState, LoadError, Notice, PageHeader } from '../ui';
 
 export function WiedervorlagePage() {
   const [cards, setCards] = useState<AttentionCard[] | null>(null);
@@ -33,7 +33,7 @@ export function WiedervorlagePage() {
         title="Wiedervorlage"
         subtitle="Artikel, die länger online sind und noch nicht verkauft wurden."
       />
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <LoadError message={error} onRetry={load} />}
       {cards === null && !error && <ListSkeleton />}
       {cards && cards.length === 0 && (
         <EmptyState icon="check" title="Nichts liegt vor" text="Kein Artikel ist lange genug online, um hier aufzutauchen." />

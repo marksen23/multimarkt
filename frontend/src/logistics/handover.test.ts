@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handoverFlags, handoverFrom } from './handover';
+import { handoverFlags, handoverFrom, handoverSummary, type Handover } from './handover';
 
 describe('handoverFrom', () => {
   it('reads the saved choice and ignores a half-set combination', () => {
@@ -15,5 +15,22 @@ describe('handoverFlags', () => {
     expect(handoverFlags('shipping')).toEqual({ bulky: false, pickupOnly: false, shippingPossible: true });
     expect(handoverFlags('pickup')).toEqual({ bulky: false, pickupOnly: true, shippingPossible: false });
     expect(handoverFlags('bulky')).toEqual({ bulky: true, pickupOnly: true, shippingPossible: false });
+  });
+});
+
+const item = (mode: Handover, logisticsCaptured = true) => {
+  const { bulky, pickupOnly, shippingPossible } = handoverFlags(mode);
+  return { logisticsCaptured, logisticsBulky: bulky, pickupOnly, shippingPossible };
+};
+
+describe('handoverSummary', () => {
+  it('nennt die gespeicherte Wahl', () => {
+    expect(handoverSummary(item('shipping'))).toBe('Versand');
+    expect(handoverSummary(item('pickup'))).toBe('Abholung');
+    expect(handoverSummary(item('bulky'))).toBe('sperrig, nur Abholung');
+  });
+
+  it('zeigt Vorgaben nicht als Entscheidung, solange nichts gespeichert ist', () => {
+    expect(handoverSummary(item('shipping', false))).toBe('noch offen');
   });
 });

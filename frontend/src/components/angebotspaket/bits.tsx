@@ -16,7 +16,7 @@ export function PriceTierLabel({ tier }: { tier: PriceTier }) {
 export function QualityBadge({ score }: { score: number }) {
   const cls = score >= 80 ? 'bg-accent-soft text-accent' : score >= 55 ? 'bg-warning-soft text-warning' : 'bg-danger-soft text-danger';
   return (
-    <span className={`text-micro rounded-full px-2 h-5 inline-flex items-center tabular-nums ${cls}`} title="Beschreibungsqualität (0–100)">
+    <span className={`text-micro shrink-0 whitespace-nowrap rounded-full px-2 h-5 inline-flex items-center tabular-nums ${cls}`} title="Beschreibungsqualität (0–100)">
       Q {score}
     </span>
   );

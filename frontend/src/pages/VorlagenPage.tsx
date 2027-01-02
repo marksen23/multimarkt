@@ -4,7 +4,7 @@ import { ApiRequestError } from '../api/client';
 import type { DeliveryMode, ListingTemplate } from '../api/types';
 import { RESALE_CATEGORIES } from '../category/taxonomy';
 import { useToast } from '../components/Toast';
-import { Button, Card, Field, Notice, PageHeader, inputClass } from '../ui';
+import { Button, Card, Field, LoadError, Notice, PageHeader, inputClass } from '../ui';
 
 const EMPTY: ListingTemplateDraft = {
   name: '',
@@ -92,7 +92,12 @@ export function VorlagenPage() {
         title="Vorlagen"
         subtitle="Standardwerte für Versand, Abholung, Rückgabe und Zahlung. Beim Inserieren mit einem Tipp übernehmen."
       />
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error &&
+        (templates === null ? (
+          <LoadError message={error} onRetry={() => void load()} />
+        ) : (
+          <Notice tone="danger">{error}</Notice>
+        ))}
 
       <Card className="p-4 space-y-3">
         <p className="text-title text-ink">{editingId ? 'Vorlage bearbeiten' : 'Neue Vorlage'}</p>
@@ -194,7 +199,7 @@ export function VorlagenPage() {
 
       {templates?.map((template) => (
         <Card key={template.id} className="p-4 space-y-2">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-title text-ink">{template.name}</p>
               <p className="text-label text-ink-muted">

@@ -6,7 +6,7 @@ import type { PriceResearchResult } from '../api/types';
 import { NegotiationAssistant } from '../components/NegotiationAssistant';
 import { DetailPageSkeleton } from '../components/Skeleton';
 import { usePageTitle } from '../lib/page-title';
-import { Card, Icon, Notice } from '../ui';
+import { Card, Icon, LoadError } from '../ui';
 
 /**
  * Verhandlung für einen echten Artikel. Die Seite zeigt P_min und P_target
@@ -18,6 +18,7 @@ export function NegotiationPage() {
   const [title, setTitle] = useState<string | null>(null);
   const [research, setResearch] = useState<PriceResearchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
   usePageTitle(title ? `Verhandlung: ${title}` : 'Verhandlung');
 
   useEffect(() => {
@@ -26,6 +27,7 @@ export function NegotiationPage() {
     Promise.all([itemsApi.get(id), itemsApi.priceResearch(id)])
       .then(([detail, prices]) => {
         if (cancelled) return;
+        setError(null);
         setTitle(detail.item.title);
         setResearch(prices);
       })
@@ -36,7 +38,7 @@ export function NegotiationPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, revision]);
 
   if (!id) return null;
 
@@ -55,7 +57,7 @@ export function NegotiationPage() {
     return (
       <div className="max-w-md mx-auto p-4 space-y-3">
         {backButton}
-        <Notice tone="danger">{error}</Notice>
+        <LoadError message={error} onRetry={() => setRevision((value) => value + 1)} />
       </div>
     );
   }
