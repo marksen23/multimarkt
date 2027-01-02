@@ -17,6 +17,7 @@ export function NegotiationPage() {
   const [title, setTitle] = useState<string | null>(null);
   const [research, setResearch] = useState<PriceResearchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     if (!id) return;
@@ -34,7 +35,7 @@ export function NegotiationPage() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, revision]);
 
   if (!id) return null;
 
@@ -53,7 +54,7 @@ export function NegotiationPage() {
     return (
       <div className="max-w-md mx-auto p-4 space-y-3">
         {backButton}
-        <Notice tone="danger">{error}</Notice>
+        <Notice tone="danger" onRetry={() => { setError(null); setRevision((value) => value + 1); }}>{error}</Notice>
       </div>
     );
   }

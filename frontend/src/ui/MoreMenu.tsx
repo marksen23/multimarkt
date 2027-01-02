@@ -82,6 +82,8 @@ export function MoreMenu({ items, label = 'Weitere Aktionen' }: { items: MoreMen
               disabled={item.disabled}
               onClick={() => {
                 setOpen(false);
+                // Öffnet die Aktion ein Sheet, kehrt der Fokus nach dem Schließen hierher zurück.
+                ref.current?.querySelector<HTMLElement>('button[aria-haspopup]')?.focus();
                 item.onSelect();
               }}
               className={`tw-press tw-flat tw-wide w-full flex items-center gap-3 px-3 py-2.5 rounded-control text-body text-left disabled:opacity-50 ${

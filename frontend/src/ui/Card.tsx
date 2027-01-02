@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
@@ -67,9 +68,12 @@ export function EmptyState({
 export function Notice({
   tone,
   children,
+  onRetry,
 }: {
   tone: 'danger' | 'warning' | 'info';
   children: ReactNode;
+  /** Zeigt „Erneut versuchen“. Nur für Ladefehler, nicht für abgelehnte Eingaben. */
+  onRetry?: () => void;
 }) {
   const cls =
     tone === 'danger'
@@ -81,7 +85,16 @@ export function Notice({
   return (
     <div role={tone === 'danger' ? 'alert' : 'status'} className={`flex gap-2 items-start border rounded-control px-3 py-2.5 text-label ${cls}`}>
       <Icon name={icon} size={15} className="mt-px" />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1">
+        {children}
+        {onRetry && (
+          <div className="mt-2">
+            <Button variant="secondary" icon="refresh" onClick={onRetry}>
+              Erneut versuchen
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

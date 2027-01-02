@@ -30,11 +30,18 @@ export function BundlesPage() {
     try { return (localStorage.getItem('bundles_sort') as SortKey) ?? 'newest'; } catch { return 'newest'; }
   });
 
-  useEffect(() => {
+  const load = () => {
     bundlesApi
       .list()
-      .then(setEntries)
+      .then((list) => {
+        setEntries(list);
+        setError(null);
+      })
       .catch((e) => setError(e instanceof ApiRequestError ? e.body.message : 'Unbekannter Fehler'));
+  };
+
+  useEffect(() => {
+    load();
   }, []);
 
   const filtered = entries?.filter((e) => {
@@ -73,7 +80,7 @@ export function BundlesPage() {
 
       <BundleSuggestions />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <Notice tone="danger" onRetry={load}>{error}</Notice>}
 
       {entries && entries.length > 0 && (
         <div className="flex items-center justify-between gap-2">

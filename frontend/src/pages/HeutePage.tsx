@@ -81,7 +81,9 @@ export function HeutePage() {
         title="Heute"
         subtitle={
           entries === null
-            ? 'Lädt…'
+            ? error
+              ? undefined
+              : 'Lädt…'
             : (() => {
                 const analyzing = entries.filter((e) => e.item.status === 'ANALYZING').length;
                 const reviewOpen = reviewQueue?.entries.length ?? 0;
@@ -102,7 +104,7 @@ export function HeutePage() {
         }
       />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <Notice tone="danger" onRetry={refresh}>{error}</Notice>}
 
       <DetectedSalesSection onCount={setDetectedCount} onChanged={refresh} />
 

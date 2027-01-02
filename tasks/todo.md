@@ -1,3 +1,17 @@
+# Design-Fehler beheben (Punkte 24 bis 30)
+
+Status: **PR offen**
+
+- [x] Kamera-Knopf liegt am Handy nicht mehr auf der Hauptaktion.
+- [x] Fehlertexte auf Deutsch, mit „Erneut versuchen“ bei Ladefehlern.
+- [x] Bestand merkt sich Filter und Suche, neue Seiten beginnen oben.
+- [x] Dialoge halten den Fokus und geben ihn an den Auslöser zurück.
+- [x] Etiketten und Mitteilungen stehen in der Seitenleiste.
+- [x] Anmeldetext passt zu Coolify, Kontrast über 4,5:1, eigener Titel je Seite, 320 px ohne Überlappung.
+- [ ] Auf dem echten Handy prüfen (Markus).
+
+---
+
 # Lesezugang für Claude
 
 Status: **Gemergt** (#84)

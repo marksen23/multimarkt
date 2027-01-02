@@ -92,7 +92,7 @@ export function VorlagenPage() {
         title="Vorlagen"
         subtitle="Standardwerte für Versand, Abholung, Rückgabe und Zahlung. Beim Inserieren mit einem Tipp übernehmen."
       />
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <Notice tone="danger" onRetry={templates === null ? () => void load() : undefined}>{error}</Notice>}
 
       <Card className="p-4 space-y-3">
         <p className="text-title text-ink">{editingId ? 'Vorlage bearbeiten' : 'Neue Vorlage'}</p>

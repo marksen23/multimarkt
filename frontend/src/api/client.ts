@@ -1,3 +1,4 @@
+import { userMessage } from './error-message';
 import type { ApiError } from './types';
 
 // Doc 04 §17: Erfolgsantworten sind { data, meta }. Fehlerantworten (Doc 04
@@ -10,9 +11,10 @@ export class ApiRequestError extends Error {
   readonly body: ApiError;
 
   constructor(status: number, body: ApiError) {
-    super(body.message);
+    const message = userMessage(status, body.error_code, body.message);
+    super(message);
     this.status = status;
-    this.body = body;
+    this.body = { ...body, message };
   }
 }
 
@@ -54,7 +56,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw new ApiRequestError(
       response.status,
-      body ?? { error_code: 'ERR_UNKNOWN', message: response.statusText, details: {} },
+      body ?? { error_code: 'ERR_UNKNOWN', message: '', details: {} },
     );
   }
 
@@ -107,7 +109,7 @@ function requestFormWithProgress<T>(
         reject(
           new ApiRequestError(
             xhr.status,
-            body ?? { error_code: 'ERR_UNKNOWN', message: xhr.statusText, details: {} },
+            body ?? { error_code: 'ERR_UNKNOWN', message: '', details: {} },
           ),
         );
         return;
@@ -129,7 +131,7 @@ async function requestDownload(path: string): Promise<{ blob: Blob; filename: st
     const body = await response.json().catch(() => null);
     throw new ApiRequestError(
       response.status,
-      body ?? { error_code: 'ERR_UNKNOWN', message: response.statusText, details: {} },
+      body ?? { error_code: 'ERR_UNKNOWN', message: '', details: {} },
     );
   }
 

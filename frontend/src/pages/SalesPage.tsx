@@ -127,7 +127,7 @@ export function SalesPage() {
 
       <DetectedSalesSection />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <Notice tone="danger" onRetry={reload}>{error}</Notice>}
       {downloadError?.kind === 'csv' && <Notice tone="danger">{downloadError.message}</Notice>}
       {!overview && !error && <ListSkeleton />}
 

@@ -43,7 +43,7 @@ export function EinkaufspreisePage() {
         title="Einkaufspreise"
         subtitle={open.length > 0 ? `${open.length} ${open.length === 1 ? 'unverkaufter' : 'unverkaufte'} Artikel ohne Einkaufspreis` : undefined}
       />
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <Notice tone="danger" onRetry={refresh}>{error}</Notice>}
       {entries === null && !error && <ListSkeleton />}
       {entries && open.length === 0 && (
         <EmptyState icon="check" title="Alles eingetragen" text="Jeder unverkaufte Artikel hat einen Einkaufspreis." />

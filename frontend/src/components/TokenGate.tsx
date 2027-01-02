@@ -8,8 +8,8 @@ const STORAGE_KEY = 'resale_os_access_token';
 
 /**
  * Einzelnutzer-App ohne Login-Flow (Doc 04: kein /auth-Endpoint) — der
- * Zugriffstoken ist ein statisches Secret (`APP_ACCESS_TOKEN`, von Render
- * generiert). Bisher gab es dafür keine UI — `client.ts` liest den Token
+ * Zugriffstoken ist ein statisches Secret (`APP_ACCESS_TOKEN` aus den
+ * Umgebungsvariablen des Servers). Bisher gab es dafür keine UI — `client.ts` liest den Token
  * nur aus `localStorage`, ohne dass ihn je jemand dort hineinschreiben
  * konnte, außer manuell über die Browser-Devtools. Für eine echte, im Web
  * erreichbare Deployment ist das ein harter Dead-End (jeder API-Call
@@ -59,7 +59,7 @@ export function TokenGate({ children }: { children: ReactNode }) {
       localStorage.removeItem(STORAGE_KEY);
       setError(
         e instanceof ApiRequestError && e.status === 401
-          ? 'Token ungültig — im Render-Dashboard unter resale-os-backend → Environment → APP_ACCESS_TOKEN nachsehen.'
+          ? 'Der Token stimmt nicht. Vergleiche ihn mit APP_ACCESS_TOKEN in den Umgebungsvariablen deines Servers.'
           : 'Verbindung zum Server fehlgeschlagen.',
       );
     } finally {
@@ -91,8 +91,8 @@ export function TokenGate({ children }: { children: ReactNode }) {
           <div className="space-y-1">
             <h2 className="text-title text-ink">Zugriffstoken</h2>
             <p className="text-body text-ink-muted">
-              Einzelnutzer-App ohne Login — trage den Wert von <code>APP_ACCESS_TOKEN</code> ein
-              (Render-Dashboard → resale-os-backend → Environment).
+              Die App hat keine Benutzerkonten. Trage den Wert von <code>APP_ACCESS_TOKEN</code> ein. Er
+              steht in den Umgebungsvariablen deines Servers, zum Beispiel in Coolify.
             </p>
           </div>
           <input

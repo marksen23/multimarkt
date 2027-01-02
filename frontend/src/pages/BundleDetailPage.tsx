@@ -167,7 +167,7 @@ export function BundleDetailPage() {
     if (error) {
       return (
         <div className="max-w-2xl mx-auto px-4 pt-6 pb-8">
-          <Notice tone="danger">{error}</Notice>
+          <Notice tone="danger" onRetry={() => { setError(null); void reload(); }}>{error}</Notice>
         </div>
       );
     }

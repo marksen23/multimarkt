@@ -70,14 +70,32 @@ function readSort(): SortKey {
 
 export function BestandPage() {
   const { entries, error, refresh } = useItems();
-  const [filter, setFilter] = useState<FilterKey>('active');
-  const [channel, setChannel] = useState<ChannelFilter>('all');
   const [sort, setSort] = useState<SortKey>(readSort);
-  const [search, setSearch] = useState('');
-  // Aus dem QR-Code einer Kiste: genau dieser Lagerort, nicht auch „Regal 20“ bei „Regal 2“.
+  // Filter und Suche stehen in der Adresse. So sind sie nach „Zurück“ aus einem Artikel noch da.
+  // „ort“ kommt aus dem QR-Code einer Kiste: genau dieser Lagerort, nicht auch „Regal 20“ bei „Regal 2“.
   const [params, setParams] = useSearchParams();
   const location = params.get('ort');
-  const clearLocation = () => setParams({}, { replace: true });
+  const filter = FILTERS.find(({ key }) => key === params.get('phase'))?.key ?? 'active';
+  const channel = CHANNEL_FILTERS.find(({ key }) => key === params.get('kanal'))?.key ?? 'all';
+  // Das Feld hält seinen Text selbst: Die Adresse zieht verzögert nach und würde beim Tippen Zeichen verlieren.
+  const [search, setSearchText] = useState(() => params.get('suche') ?? '');
+  const setParam = (name: string, value: string | null) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(name, value);
+        else next.delete(name);
+        return next;
+      },
+      { replace: true },
+    );
+  const setFilter = (key: FilterKey) => setParam('phase', key === 'active' ? null : key);
+  const setChannel = (key: ChannelFilter) => setParam('kanal', key === 'all' ? null : key);
+  const setSearch = (value: string) => {
+    setSearchText(value);
+    setParam('suche', value.trim());
+  };
+  const clearLocation = () => setParam('ort', null);
   const [selecting, setSelecting] = useState(false);
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
 
@@ -122,8 +140,8 @@ export function BestandPage() {
           entries && entries.length > 0 ? (
             <div className="flex items-center gap-1">
               {soldCount > 0 && !selecting && (
-                <Button variant="ghost" size="sm" icon="download" onClick={() => exportSoldCsv(entries)} aria-label="Verkaufte Artikel als CSV herunterladen">
-                  Verkaufsliste
+                <Button variant="ghost" size="sm" icon="download" onClick={() => exportSoldCsv(entries)} aria-label="Verkaufsliste als CSV herunterladen">
+                  <span className="hidden min-[400px]:inline">Verkaufsliste</span>
                 </Button>
               )}
               <Button variant="secondary" size="sm" onClick={selecting ? stopSelecting : () => setSelecting(true)}>
@@ -134,7 +152,7 @@ export function BestandPage() {
         }
       />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <Notice tone="danger" onRetry={refresh}>{error}</Notice>}
 
       {entries && entries.length > 0 && (
         <div className="sticky top-0 z-10 -mx-4 px-4 py-2 bg-bg/95 backdrop-blur-sm space-y-2">
@@ -261,10 +279,8 @@ export function BestandPage() {
               variant="secondary"
               size="sm"
               onClick={() => {
-                setFilter('active');
-                setChannel('all');
-                setSearch('');
-                clearLocation();
+                setSearchText('');
+                setParams({}, { replace: true });
               }}
             >
               Filter zurücksetzen

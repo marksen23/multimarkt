@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigationType } from 'react-router-dom';
 import { clearAccessToken } from './TokenGate';
 import { useItems } from '../contexts/ItemsContext';
 import { OpsAlertProvider } from './OpsAlertProvider';
 import { useOpsAlert, type OpsAlert } from '../lib/ops-alert-context';
 import { alertLabel, type AlertLevel } from '../lib/ops-status';
+import { pageTitle } from '../lib/page-title';
 import { IntegrationBanner } from './IntegrationBanner';
 import { Icon, type IconName } from '../ui';
 
@@ -26,6 +27,8 @@ const SIDEBAR_NAV: NavItem[] = [
   { to: '/verkaeufe', label: 'Verkäufe', icon: 'euro' },
   { to: '/sicherung', label: 'Sicherung', icon: 'download' },
   { to: '/wiedervorlage', label: 'Wiedervorlage', icon: 'refresh' },
+  { to: '/etiketten', label: 'Etiketten', icon: 'qr' },
+  { to: '/mitteilungen', label: 'Mitteilungen', icon: 'bell' },
   { to: '/einrichtung', label: 'Einrichtung', icon: 'key' },
   { to: '/vorlagen', label: 'Vorlagen', icon: 'tag' },
   { to: '/account', label: 'Konto', icon: 'user' },
@@ -37,7 +40,7 @@ const BOTTOM_LEFT: NavItem[] = [
 ];
 const BOTTOM_RIGHT: NavItem[] = [
   { to: '/ankauf', label: 'Ankauf', icon: 'search' },
-  { to: '/mehr', label: 'Mehr', icon: 'grid', alsoActive: ['/bundles', '/account', '/verkaeufe', '/sicherung', '/einrichtung', '/vorlagen', '/wiedervorlage', '/etiketten', '/einkaufspreise'] },
+  { to: '/mehr', label: 'Mehr', icon: 'grid', alsoActive: ['/bundles', '/account', '/verkaeufe', '/sicherung', '/einrichtung', '/vorlagen', '/wiedervorlage', '/etiketten', '/einkaufspreise', '/mitteilungen'] },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -52,6 +55,7 @@ function Shell({ children }: { children: ReactNode }) {
   const { pendingCount } = useItems();
   const alert = useOpsAlert();
   const { pathname } = useLocation();
+  const navigationType = useNavigationType();
   const [confirmLogout, setConfirmLogout] = useState(false);
   const navRef = useRef<HTMLUListElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -77,6 +81,17 @@ function Shell({ children }: { children: ReactNode }) {
       ind.style.transition = '';
       placedRef.current = true;
     }
+  }, [pathname]);
+
+  // Eine neu geöffnete Seite beginnt oben. Bei Zurück/Vor stellt der Browser die Position her.
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+    // Nur beim Seitenwechsel: Filter ändern bloß die Suchparameter und dürfen nicht springen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
+
+  useEffect(() => {
+    document.title = pageTitle(pathname);
   }, [pathname]);
 
   const handleLogout = () => {

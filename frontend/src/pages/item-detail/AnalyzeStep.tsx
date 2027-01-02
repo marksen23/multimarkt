@@ -52,7 +52,7 @@ export function AnalyzeStep({
     <section aria-label="Fotos hinzufügen" className="space-y-3">
       <SectionLabel>Fotos hinzufügen</SectionLabel>
       <PhotoCapture files={photos} onChange={setPhotos} itemId={itemId} />
-      <div className="sticky bottom-above-nav z-10 -mx-4 px-4 pt-3 pb-3 bg-gradient-to-t from-bg via-bg/95 to-transparent space-y-2">
+      <div className="sticky bottom-above-nav z-10 -mx-4 px-4 pt-3 pb-6 sm:pb-3 bg-gradient-to-t from-bg via-bg/95 to-transparent space-y-2">
         {busy && (
           <CaptureProgress
             stage={uploaded ? 'analyzing' : 'uploading'}

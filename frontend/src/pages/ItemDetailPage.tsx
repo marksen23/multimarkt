@@ -71,6 +71,7 @@ export function ItemDetailPage() {
   const [error, setError] = useState<string | null>(
     () => (location.state as { analysisError?: string } | null)?.analysisError ?? null,
   );
+  const [notFound, setNotFound] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<'discard' | 'sold' | null>(null);
   const [manual, setManual] = useState(false);
@@ -87,6 +88,7 @@ export function ItemDetailPage() {
         setFollowUp(null);
       }
     } catch (e) {
+      setNotFound(e instanceof ApiRequestError && e.status === 404);
       setError(e instanceof ApiRequestError ? e.body.message : 'Unbekannter Fehler');
     }
   }, [id]);
@@ -168,7 +170,32 @@ export function ItemDetailPage() {
   if (error && !detail) {
     return (
       <div className="max-w-2xl mx-auto px-4 pt-10">
-        <EmptyState icon="alert" title="Artikel nicht gefunden" text={error} action={<ButtonLink to="/" variant="secondary">Zu Heute</ButtonLink>} />
+        {notFound ? (
+          <EmptyState
+            icon="alert"
+            title="Artikel nicht gefunden"
+            text="Vielleicht ist er schon gelöscht."
+            action={<ButtonLink to="/" variant="secondary">Zu Heute</ButtonLink>}
+          />
+        ) : (
+          <EmptyState
+            icon="alert"
+            title="Artikel konnte nicht geladen werden"
+            text={error}
+            action={
+              <Button
+                variant="secondary"
+                icon="refresh"
+                onClick={() => {
+                  setError(null);
+                  void reload();
+                }}
+              >
+                Erneut versuchen
+              </Button>
+            }
+          />
+        )}
       </div>
     );
   }

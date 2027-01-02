@@ -33,7 +33,7 @@ export function WiedervorlagePage() {
         title="Wiedervorlage"
         subtitle="Artikel, die länger online sind und noch nicht verkauft wurden."
       />
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <Notice tone="danger" onRetry={load}>{error}</Notice>}
       {cards === null && !error && <ListSkeleton />}
       {cards && cards.length === 0 && (
         <EmptyState icon="check" title="Nichts liegt vor" text="Kein Artikel ist lange genug online, um hier aufzutauchen." />
