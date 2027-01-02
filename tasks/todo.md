@@ -1,6 +1,6 @@
 # Design, Etappe A: klare Fehler
 
-Status: **PR offen**
+Status: **PR offen** (#86)
 
 Punkte 24 bis 30 aus „Multimarkt: Design-Prüfung und Plan“.
 
