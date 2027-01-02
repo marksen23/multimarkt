@@ -133,7 +133,7 @@ export function NewItemPage() {
         type="button"
         onClick={() => navigate(-1)}
         aria-label="Zurück"
-        className="tw-press tw-flat inline-flex items-center gap-1 h-10 pl-1 pr-3 -ml-1 rounded-full text-body text-ink-muted hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="tw-press tw-flat inline-flex items-center gap-1 h-11 pl-1 pr-3 -ml-1 rounded-full text-body text-ink-muted hover:text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <Icon name="chevronLeft" size={20} />
         Zurück
@@ -235,7 +235,7 @@ export function NewItemPage() {
           open={titleExpanded}
           onToggle={(e) => setTitleExpanded((e.target as HTMLDetailsElement).open)}
         >
-          <summary className="cursor-pointer text-ink-muted font-medium">
+          <summary className="tw-tap cursor-pointer text-ink-muted font-medium">
             Titel schon jetzt vergeben (optional)
           </summary>
           <input

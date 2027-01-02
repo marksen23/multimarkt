@@ -148,7 +148,7 @@ export function SaleResultPanel({
           }}
         />
       )}
-      <Link to="/verkaeufe" className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover">
+      <Link to="/verkaeufe" className="tw-tap inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover">
         Zu Verkäufe & Gewinn
         <Icon name="chevronRight" size={14} />
       </Link>

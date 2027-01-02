@@ -106,7 +106,7 @@ export function PrepareListingStep({
             <select
               value={salesGoal}
               onChange={(e) => setSalesGoal(e.target.value)}
-              className="h-8 px-2 rounded-control border border-line bg-surface text-label text-ink-muted outline-none focus:border-accent"
+              className="h-11 sm:h-8 px-2 rounded-control border border-line bg-surface text-label text-ink-muted outline-none focus:border-accent"
               aria-label="Verkaufsziel"
             >
               <option value="BALANCED">Ausgewogen</option>
@@ -216,7 +216,7 @@ function TitleEditor({
             <select
               value={channel}
               onChange={(e) => setChannel(e.target.value as ListingChannel)}
-              className="h-8 px-2 rounded-control border border-line bg-surface text-label text-ink-muted outline-none focus:border-accent"
+              className="h-11 sm:h-8 px-2 rounded-control border border-line bg-surface text-label text-ink-muted outline-none focus:border-accent"
               aria-label="Portal für den Titel"
             >
               <option value="KLEINANZEIGEN">Kleinanzeigen</option>

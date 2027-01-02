@@ -211,7 +211,7 @@ export function BundleDetailPage() {
         type="button"
         onClick={() => navigate(-1)}
         aria-label="Zurück zu Bundles"
-        className="inline-flex items-center gap-1 h-10 pl-1 pr-3 -ml-1 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink"
+        className="inline-flex items-center gap-1 h-11 pl-1 pr-3 -ml-1 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink"
       >
         <Icon name="chevronLeft" size={20} />
         Bundles
@@ -296,7 +296,7 @@ export function BundleDetailPage() {
               <button
                 type="button"
                 onClick={() => setDescription(buildBundleDescription(items))}
-                className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover"
+                className="tw-tap inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover"
               >
                 <Icon name="sparkle" size={14} />
                 Vorschlag generieren

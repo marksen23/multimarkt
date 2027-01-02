@@ -8,7 +8,7 @@ import {
   formatBackupTime,
   scheduleLabel,
 } from '../lib/backup-status';
-import { Button, Card, Notice } from '../ui';
+import { Button, Card, Disclosure, Notice } from '../ui';
 
 function pillClass(status: BackupRunView['status'] | null): string {
   if (status === 'succeeded') return 'bg-accent-soft text-accent';
@@ -105,20 +105,20 @@ export function BackupCard() {
       {error && <Notice tone="danger">{error}</Notice>}
       {status?.readError && <Notice tone="danger">{status.readError}</Notice>}
       {latest?.status === 'failed' && latest.error && <Notice tone="danger">{latest.error}</Notice>}
-      <dl className="grid grid-cols-[5.5rem_1fr] gap-y-1 text-label">
-        <dt className="text-ink-faint font-normal">Zeit</dt>
-        <dd className="text-ink">{when}</dd>
-        <dt className="text-ink-faint font-normal">Größe</dt>
-        <dd className="text-ink">{formatBackupSize(latest?.sizeBytes ?? null)}</dd>
-        <dt className="text-ink-faint font-normal">Ziel</dt>
-        <dd className="text-ink">{status ? backupTarget(status) : '—'}</dd>
-        <dt className="text-ink-faint font-normal">Status</dt>
-        <dd className="text-ink">{backupStatusLabel(latest?.status ?? null)}</dd>
-      </dl>
-      {latest?.targetPath && (
-        <p className="text-label font-normal text-ink-faint break-all">{latest.targetPath}</p>
-      )}
-      <Button block size="md" onClick={() => void start()} disabled={running} loading={running}>
+      <Disclosure plain title="Letzte Sicherung" summary={when}>
+        <dl className="grid grid-cols-[5.5rem_1fr] gap-y-1 text-label">
+          <dt className="text-ink-faint font-normal">Größe</dt>
+          <dd className="text-ink">{formatBackupSize(latest?.sizeBytes ?? null)}</dd>
+          <dt className="text-ink-faint font-normal">Ziel</dt>
+          <dd className="text-ink">{status ? backupTarget(status) : '—'}</dd>
+          <dt className="text-ink-faint font-normal">Status</dt>
+          <dd className="text-ink">{backupStatusLabel(latest?.status ?? null)}</dd>
+        </dl>
+        {latest?.targetPath && (
+          <p className="text-label font-normal text-ink-faint break-all">{latest.targetPath}</p>
+        )}
+      </Disclosure>
+      <Button variant="soft" block size="md" onClick={() => void start()} disabled={running} loading={running}>
         Jetzt sichern
       </Button>
     </Card>

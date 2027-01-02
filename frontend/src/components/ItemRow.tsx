@@ -54,7 +54,7 @@ export function ItemRow({
           {selection.selected && <Icon name="check" size={14} strokeWidth={3} />}
         </span>
       ) : action ? (
-        <span className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full bg-accent text-accent-ink text-label">
+        <span className="shrink-0 inline-flex items-center gap-1 h-8 px-3 rounded-full bg-accent-soft text-accent text-label">
           {action}
           <Icon name="chevronRight" size={14} strokeWidth={2.4} />
         </span>

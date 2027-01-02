@@ -26,6 +26,13 @@ export function dac7Line(row: Dac7LineInput): string {
   return `${row.channel}: ${sales} · ${money}.${reached}`;
 }
 
+/** Kurzstand für die zugeklappte Zeile. Ein erreichter Zähler muss auch zugeklappt auffallen. */
+export function dac7Summary(rows: Dac7LineInput[]): string {
+  const reached = rows.filter((row) => row.thresholdReached).map((row) => row.channel);
+  if (reached.length > 0) return `Erreicht: ${reached.join(', ')}`;
+  return rows.length === 0 ? 'noch kein Verkauf' : 'nicht erreicht';
+}
+
 export function profitHint(kpis: {
   salesCount: number;
   purchaseMissingCount: number;

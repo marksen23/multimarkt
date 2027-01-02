@@ -34,7 +34,7 @@ export function PrivateNoteForm({
         className={`${inputClass} h-auto py-2`}
       />
       <p className="text-label font-normal text-ink-faint">Nur für dich. Die Notiz steht in keiner Anzeige.</p>
-      <Button type="submit" loading={busy} disabled={busy || next === value}>
+      <Button variant="soft" type="submit" loading={busy} disabled={busy || next === value}>
         Notiz speichern
       </Button>
     </form>

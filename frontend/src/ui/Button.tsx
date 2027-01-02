@@ -2,21 +2,27 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { Icon, type IconName } from './Icon';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'soft' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
+// Regel: höchstens ein `primary` (grün gefüllt) je Ansicht, der nächste Schritt
+// der ganzen Seite. Aktionen in Listenzeilen und Karten sind `soft`.
+// Dialoge zählen als eigene Ansicht. Geprüft in e2e/tests/tap-targets.spec.ts.
+//
 // Hover-Farben laufen über die Opacity-Ebene von .tw-press (--tw-hover-fill),
 // nicht über eine Hintergrund-Transition. Jede Variante hat einen 1px-Border,
 // damit Varianten- und Zustandswechsel die Box nie verändern.
 const VARIANT: Record<Variant, string> = {
   primary: 'bg-accent text-accent-ink border-hairline [--tw-hover-fill:var(--color-accent-hover)]',
+  soft: 'bg-accent-soft text-accent border-transparent [--tw-hover-fill:var(--color-overlay-hover)]',
   secondary: 'bg-surface text-ink border-line hover:border-ink-faint/40 [--tw-hover-fill:var(--color-surface-hover)]',
   ghost: 'border-transparent text-ink-muted hover:text-ink [--tw-hover-fill:var(--color-surface-hover)]',
   danger: 'bg-danger text-danger-ink border-hairline [--tw-hover-fill:var(--color-overlay-hover)]',
 };
 
+// Tippziele am Handy sind mindestens 44 px hoch. Mit der Maus reicht `sm` weniger.
 const SIZE: Record<Size, string> = {
-  sm: 'h-8 px-3 text-label gap-1.5 rounded-control',
+  sm: 'h-11 sm:h-8 px-3 text-label gap-1.5 rounded-control',
   md: 'h-11 px-4 text-body font-semibold gap-2 rounded-control',
   lg: 'h-13 px-5 text-base font-bold gap-2 rounded-card',
 };
@@ -63,7 +69,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       data-busy={loading ? '' : undefined}
-      className={`${buttonClass(variant, size, block)} ${className ?? ''}`}
+      className={`${buttonClass(variant, size, block)} ${children == null ? 'shrink-0 max-sm:min-w-11' : ''} ${className ?? ''}`}
       {...rest}
     >
       {icon ? (

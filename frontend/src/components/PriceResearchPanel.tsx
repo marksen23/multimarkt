@@ -120,7 +120,7 @@ export function PriceResearchPanel({
             value={salesGoal}
             aria-label="Verkaufsziel"
             onChange={(e) => setSalesGoal(e.target.value as SalesGoal)}
-            className="text-label font-normal border border-line rounded-control px-1.5 py-1 bg-surface text-ink-muted outline-none focus:border-accent"
+            className="text-label font-normal min-h-11 sm:min-h-0 border border-line rounded-control px-1.5 py-1 bg-surface text-ink-muted outline-none focus:border-accent"
           >
             <option value="BALANCED">Ausgewogen</option>
             <option value="FAST_SALE">Schnell verkaufen</option>
@@ -131,7 +131,7 @@ export function PriceResearchPanel({
             type="button"
             onClick={refresh}
             disabled={refreshing}
-            className="inline-flex items-center gap-1 text-label text-ink-faint hover:text-accent disabled:opacity-60 shrink-0"
+            className="tw-tap inline-flex items-center gap-1 text-label text-ink-faint hover:text-accent disabled:opacity-60 shrink-0"
           >
             {refreshing ? <Spinner /> : <Icon name="refresh" size={13} />}
             Neu abrufen
@@ -232,14 +232,14 @@ function RecommendationCard({
 
       {showPrices ? (
         <>
-          <Button size="sm" block onClick={() => onSuggestPrice(quickSale)}>
+          <Button variant="soft" size="sm" block onClick={() => onSuggestPrice(quickSale)}>
             Schnellverkaufspreis übernehmen
           </Button>
           {recommendation.listPrice !== quickSale && (
             <button
               type="button"
               onClick={() => onSuggestPrice(recommendation.listPrice)}
-              className="block w-full text-label text-ink-muted underline underline-offset-2"
+              className="block w-full min-h-11 text-label text-ink-muted underline underline-offset-2"
             >
               Stattdessen den Startpreis {formatEuro(recommendation.listPrice)} für das gewählte Verkaufsziel
             </button>
@@ -273,7 +273,7 @@ function RecommendationCard({
       )}
 
       <details className="text-label font-normal text-ink-faint">
-        <summary className="cursor-pointer">Begründung</summary>
+        <summary className="tw-tap cursor-pointer">Begründung</summary>
         <ul className="mt-1 space-y-0.5 list-disc list-inside">
           {recommendation.reasoning.map((line, i) => (
             <li key={i}>{line}</li>
@@ -356,7 +356,7 @@ function SourceCard({
           {listings.length > 6 && (
             <li>
               <details>
-                <summary className="cursor-pointer">Weitere {listings.length - 6}</summary>
+                <summary className="tw-tap cursor-pointer">Weitere {listings.length - 6}</summary>
                 <ul className="mt-1 space-y-0.5">
                   {listings.slice(6).map((listing, i) => (
                     <li key={i}>

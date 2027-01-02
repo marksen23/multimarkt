@@ -126,7 +126,7 @@ export function AccountPage() {
               role="tab"
               aria-selected={themePref === t}
               onClick={() => setThemePref(t)}
-              className={`tw-seg flex-1 h-9 inline-flex items-center justify-center rounded-control text-label border ${
+              className={`tw-seg flex-1 h-11 sm:h-9 inline-flex items-center justify-center rounded-control text-label border ${
                 themePref === t
                   ? 'text-accent-ink border-transparent'
                   : 'bg-surface-hover text-ink-muted border-line hover:border-accent hover:text-accent'
@@ -178,7 +178,7 @@ export function AccountPage() {
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="text-body font-semibold text-danger underline"
+            className="tw-tap text-body font-semibold text-danger underline"
           >
             Löschung starten
           </button>

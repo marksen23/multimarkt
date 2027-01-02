@@ -71,7 +71,7 @@ function MarkdownTaskRow({
           </p>
         </div>
         {task.itemId && (
-          <Link to={`/items/${task.itemId}`} className="text-label text-accent shrink-0">
+          <Link to={`/items/${task.itemId}`} className="tw-tap text-label text-accent shrink-0">
             Artikel
           </Link>
         )}
@@ -83,7 +83,7 @@ function MarkdownTaskRow({
           {copyState === 'copied' ? 'Preis kopiert' : copyState === 'error' ? 'Kopieren nicht möglich' : 'Preis kopieren'}
         </Button>
         {task.kind === 'MANUAL_PRICE' ? (
-          <Button size="sm" loading={busy} disabled={busy} onClick={() => void run('confirm')}>
+          <Button variant="soft" size="sm" loading={busy} disabled={busy} onClick={() => void run('confirm')}>
             Preis gesenkt
           </Button>
         ) : (

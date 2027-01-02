@@ -42,9 +42,9 @@ export function HandoverSection({ entries, onChanged }: { entries: HandoverEntry
                   <div key={part.itemId}>
                     <Link
                       to={`/items/${part.itemId}`}
-                      className={`text-body text-ink truncate block ${entry.bundleTitle ? '' : 'font-semibold'}`}
+                      className={`tw-tap text-body text-ink block ${entry.bundleTitle ? '' : 'font-semibold'}`}
                     >
-                      {part.title ?? 'Unbenannter Artikel'}
+                      <span className="block truncate">{part.title ?? 'Unbenannter Artikel'}</span>
                     </Link>
                     <p className="text-label text-ink-muted break-words">{part.storageLocation ?? 'Kein Lagerort'}</p>
                     {part.privateNote && (
@@ -54,7 +54,7 @@ export function HandoverSection({ entries, onChanged }: { entries: HandoverEntry
                 ))}
                 <p className="text-label font-normal text-ink-faint">{handoverMeta(entry)}</p>
               </div>
-              <Button size="sm" icon="check" loading={busyId === id} disabled={busyId !== null} onClick={() => void finish(entry)}>
+              <Button variant="soft" size="sm" icon="check" loading={busyId === id} disabled={busyId !== null} onClick={() => void finish(entry)}>
                 {doneLabel(entry.method)}
               </Button>
             </Card>

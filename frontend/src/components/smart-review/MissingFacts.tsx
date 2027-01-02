@@ -74,6 +74,7 @@ export function MissingFacts({
                   />
                 )}
                 <Button
+                  variant="soft"
                   disabled={anyActionInProgress || !missingDrafts[key]?.trim()}
                   loading={savingKey === key}
                   onClick={() => onConfirm(key, missingDrafts[key])}
@@ -113,6 +114,7 @@ export function MissingFacts({
                 className={`${inputClass} flex-1 min-w-0`}
               />
               <Button
+                variant="soft"
                 disabled={
                   anyActionInProgress ||
                   !missingDrafts[a.attributeKey]?.trim()

@@ -7,7 +7,7 @@ import { BackupCard } from '../components/BackupCard';
 import { OpsStatusCard } from '../components/OpsStatusCard';
 import { ListSkeleton } from '../components/Skeleton';
 import { einrichtungOpenCount, setupRows, type SetupState } from '../lib/setup-status';
-import { ButtonLink, Card, Icon, Notice, PageHeader } from '../ui';
+import { ButtonLink, Card, Disclosure, Icon, Notice, PageHeader } from '../ui';
 
 const PILL: Record<SetupState, string> = {
   ready: 'bg-accent-soft text-accent',
@@ -120,7 +120,8 @@ export function EinrichtungPage() {
                   </span>
                 </div>
                 <p className="text-body text-ink-muted">{row.summary}</p>
-                <p className="text-label font-normal text-ink-faint">{row.detail}</p>
+                <Disclosure plain title={row.state === 'missing' ? 'So richtest du es ein' : 'Details'}>
+                <p className="text-label font-normal text-ink-muted">{row.detail}</p>
                 {row.missing.length > 0 && (
                   <ul className="space-y-2">
                     {row.missing.map((line) => (
@@ -135,12 +136,13 @@ export function EinrichtungPage() {
                     href={row.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-label text-accent"
+                    className="tw-tap inline-flex items-center gap-1 text-label text-accent"
                   >
                     {row.linkLabel}
                     <Icon name="external" size={13} />
                   </a>
                 )}
+                </Disclosure>
               </Card>
             </li>
           ))}

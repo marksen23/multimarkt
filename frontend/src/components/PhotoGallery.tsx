@@ -111,7 +111,7 @@ export function PhotoGallery({
             type="button"
             disabled={busy}
             onClick={() => onMakeCover(photos[suggestedIndex].id)}
-            className="shrink-0 px-2.5 py-1.5 rounded-control bg-accent text-accent-ink text-label font-semibold disabled:opacity-60"
+            className="shrink-0 min-h-11 px-3 rounded-control bg-accent-soft text-accent text-label font-semibold disabled:opacity-60"
           >
             Als Titelbild
           </button>
@@ -175,7 +175,7 @@ export function PhotoGallery({
               value={nextShot}
               disabled={busy}
               onChange={(event) => setPicked(event.target.value)}
-              className="min-w-0 flex-1 text-label border border-line rounded-control px-2 py-2 bg-surface text-ink outline-none focus:border-accent"
+              className="min-w-0 flex-1 min-h-11 text-label border border-line rounded-control px-2 py-2 bg-surface text-ink outline-none focus:border-accent"
             >
               <option value="">Ohne Zuordnung</option>
               {requiredShots.map((shot) => (
@@ -189,7 +189,7 @@ export function PhotoGallery({
             type="button"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
-            className="shrink-0 px-3 py-2 rounded-control border border-line text-label font-semibold text-ink-muted hover:border-accent hover:text-accent disabled:opacity-60"
+            className="shrink-0 min-h-11 px-3 py-2 rounded-control border border-line text-label font-semibold text-ink-muted hover:border-accent hover:text-accent disabled:opacity-60"
           >
             Foto hinzufügen
           </button>
@@ -362,7 +362,7 @@ function PhotoLightbox({
         type="button"
         onClick={onClose}
         data-autofocus
-        className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
+        className="absolute top-3 right-3 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
         aria-label="Schließen"
       >
         <Icon name="x" size={20} />
@@ -380,7 +380,7 @@ function PhotoLightbox({
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onChange(index - 1); }}
-          className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
+          className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
           aria-label="Vorheriges Foto"
         >
           <Icon name="chevronLeft" size={22} />
@@ -392,7 +392,7 @@ function PhotoLightbox({
         <button
           type="button"
           onClick={(e) => { e.stopPropagation(); onChange(index + 1); }}
-          className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
+          className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center hover:bg-white/20 tw-press tw-flat [--tw-hover-fill:transparent]"
           aria-label="Nächstes Foto"
         >
           <Icon name="chevronRight" size={22} />
@@ -412,7 +412,7 @@ function PhotoLightbox({
               key={p.id}
               type="button"
               onClick={() => onChange(i)}
-              className={`tw-press tw-flat w-10 h-10 rounded-control overflow-hidden border-2 flex-shrink-0 [--tw-hover-fill:transparent] ${
+              className={`tw-press tw-flat w-11 h-11 rounded-control overflow-hidden border-2 flex-shrink-0 [--tw-hover-fill:transparent] ${
                 i === index ? 'border-white' : 'border-white/20 opacity-60 hover:opacity-80'
               }`}
               aria-label={`Foto ${i + 1}`}

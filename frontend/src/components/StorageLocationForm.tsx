@@ -32,7 +32,7 @@ export function StorageLocationForm({
         onChange={(event) => setLocation(event.target.value)}
         className={inputClass}
       />
-      <Button type="submit" loading={busy} disabled={busy || next === value} aria-label="Lagerort speichern">
+      <Button variant="soft" type="submit" loading={busy} disabled={busy || next === value} aria-label="Lagerort speichern">
         Speichern
       </Button>
     </form>

@@ -138,7 +138,7 @@ function PlanForm({
             role="tab"
             aria-selected={status === entry.id}
             onClick={() => setStatus(entry.id)}
-            className={`tw-seg flex-1 h-9 rounded-control text-label border ${
+            className={`tw-seg flex-1 h-11 sm:h-9 rounded-control text-label border ${
               status === entry.id
                 ? 'text-accent-ink border-transparent'
                 : 'bg-surface-hover text-ink-muted border-line hover:border-accent hover:text-accent'
@@ -176,6 +176,7 @@ function PlanForm({
       </Field>
       {!floorOk && <Notice tone="danger">Der Mindestpreis muss über 0 € liegen.</Notice>}
       <Button
+        variant="soft"
         size="sm"
         loading={busy}
         disabled={busy || !floorOk || !customOk}
@@ -231,7 +232,7 @@ export function MarkdownSettingsCard() {
         Optional und aus, bis du sie einschaltest. eBay wird über die Sell API geändert. Kleinanzeigen und Vinted
         bekommen eine Aufgabe. Unter den Mindestpreis geht nichts, ein verkaufter Artikel auch nicht.
       </p>
-      <label className="flex items-center justify-between gap-3">
+      <label className="flex items-center justify-between gap-3 min-h-11">
         <span className="text-body text-ink">Für alle Artikel</span>
         <input
           type="checkbox"
@@ -270,7 +271,7 @@ export function MarkdownSettingsCard() {
         Geprüft wird etwa stündlich. Der Mindestpreis steht am Artikel. Fehlt er, kommt er aus dem Preisvorschlag.
       </p>
       {error && <Notice tone="danger">{error}</Notice>}
-      <Button size="sm" loading={busy} disabled={busy} onClick={() => void save()}>
+      <Button variant="soft" size="sm" loading={busy} disabled={busy} onClick={() => void save()}>
         Vorgabe speichern
       </Button>
     </section>

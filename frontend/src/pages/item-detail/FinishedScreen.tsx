@@ -78,6 +78,7 @@ export function FinishedScreen({
                 <span className="flex gap-1.5">
                   {projection.canEndViaApi && (
                     <Button
+                      variant="soft"
                       size="sm"
                       loading={busy}
                       disabled={busy}
@@ -114,7 +115,7 @@ export function FinishedScreen({
         </Card>
       )}
       <ActionBar>
-        <ButtonLink to="/new" size="lg" icon="camera">
+        <ButtonLink to="/new" size="lg" icon="camera" variant={sold && item.handoverStatus === 'open' ? 'secondary' : 'primary'}>
           Nächsten Artikel erfassen
         </ButtonLink>
       </ActionBar>

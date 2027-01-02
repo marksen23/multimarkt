@@ -111,13 +111,13 @@ export function PurchasePanel({
           href={item.purchaseUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover"
+          className="tw-tap inline-flex items-center gap-1 text-label text-accent hover:text-accent-hover"
         >
           Anzeige öffnen
           <Icon name="external" size={14} />
         </a>
       )}
-      <Button block size="md" loading={busy} disabled={busy || !priceValid} onClick={() => void save()}>
+      <Button variant="soft" block size="md" loading={busy} disabled={busy || !priceValid} onClick={() => void save()}>
         Einkauf speichern
       </Button>
     </Card>

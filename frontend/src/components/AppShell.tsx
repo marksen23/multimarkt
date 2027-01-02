@@ -5,7 +5,7 @@ import { useItems } from '../contexts/ItemsContext';
 import { OpsAlertProvider } from './OpsAlertProvider';
 import { useOpsAlert, type OpsAlert } from '../lib/ops-alert-context';
 import { alertLabel, type AlertLevel } from '../lib/ops-status';
-import { IntegrationBanner } from './IntegrationBanner';
+import { NoticeLine } from './NoticeLine';
 import { Icon, type IconName } from '../ui';
 
 interface NavItem {
@@ -163,18 +163,7 @@ function Shell({ children }: { children: ReactNode }) {
 
       <div className="flex-1 min-w-0">
         <div className="max-w-2xl mx-auto px-4 pt-4 space-y-3">
-          {alert.level !== 'ok' && pathname !== '/einrichtung' && (
-            <Link
-              to="/einrichtung"
-              className={`tw-press tw-flat tw-wide flex items-center gap-2 rounded-control px-3 py-2 text-label [--tw-hover-fill:transparent] ${
-                alert.level === 'error' ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning'
-              }`}
-            >
-              <Icon name="alert" size={15} />
-              {alertLabel(alert.count, alert.level)}
-            </Link>
-          )}
-          <IntegrationBanner />
+          {pathname !== '/einrichtung' && <NoticeLine />}
         </div>
         <main aria-label="Hauptinhalt" className="pb-[calc(76px+env(safe-area-inset-bottom,0px))] sm:pb-0">{children}</main>
       </div>

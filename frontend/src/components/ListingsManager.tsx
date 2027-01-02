@@ -103,17 +103,17 @@ function ListingCard({
                 {/* Nur Kleinanzeigen hat den Veröffentlichen-Weg (Formatierungshilfe + Bestätigung);
                     Vinted/eBay-Karten laufen über „Kopiert“ im Angebotspaket. */}
                 {(p.status === 'DRAFT' || p.status === 'READY') && p.marketplaceId === MARKETPLACE && (
-                  <Button size="sm" loading={busy} disabled={busy} onClick={() => void run(() => listingsApi.publish(p.id))}>
+                  <Button variant="soft" size="sm" loading={busy} disabled={busy} onClick={() => void run(() => listingsApi.publish(p.id))}>
                     Veröffentlichen
                   </Button>
                 )}
                 {p.status === 'PUBLISHING' && (
-                  <Button size="sm" loading={busy} disabled={busy} onClick={() => void run(() => listingsApi.confirmPublished(p.id))}>
+                  <Button variant="soft" size="sm" loading={busy} disabled={busy} onClick={() => void run(() => listingsApi.confirmPublished(p.id))}>
                     Ich habe es eingestellt
                   </Button>
                 )}
                 {p.status === 'COPIED' && (
-                  <Button size="sm" loading={busy} disabled={busy} onClick={() => void run(() => listingsApi.confirmOnline(p.id))}>
+                  <Button variant="soft" size="sm" loading={busy} disabled={busy} onClick={() => void run(() => listingsApi.confirmOnline(p.id))}>
                     Online bestätigen
                   </Button>
                 )}
@@ -121,6 +121,7 @@ function ListingCard({
                   <>
                     {reportSold && (
                       <Button
+                        variant="soft"
                         size="sm"
                         disabled={busy}
                         onClick={() => setReportingSoldFor(p.id)}
@@ -161,7 +162,7 @@ function ListingCard({
                     </p>
                     <div className="flex gap-1.5 flex-wrap justify-end">
                       {p.canEndViaApi && (
-                        <Button size="sm" loading={busy} disabled={busy} onClick={() => void run(() => listingsApi.confirmCancellation(p.id))}>
+                        <Button variant="soft" size="sm" loading={busy} disabled={busy} onClick={() => void run(() => listingsApi.confirmCancellation(p.id))}>
                           Auf eBay beenden
                         </Button>
                       )}

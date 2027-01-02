@@ -57,6 +57,7 @@ export function InferredAttributeList({
                   Ändern
                 </Button>
                 <Button
+                  variant="soft"
                   size="sm"
                   icon="check"
                   aria-label="Stimmt"
@@ -76,6 +77,7 @@ export function InferredAttributeList({
                   className={`${inputClass} flex-1 min-w-0`}
                 />
                 <Button
+                  variant="soft"
                   disabled={!editValue.trim() || anyActionInProgress}
                   loading={savingKey === a.attributeKey}
                   onClick={() => onConfirm(a.attributeKey, editValue)}

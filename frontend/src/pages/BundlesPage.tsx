@@ -72,7 +72,7 @@ export function BundlesPage() {
         title="Bundles"
         subtitle={entries ? `${entries.length} ${entries.length === 1 ? 'Bundle' : 'Bundles'}` : undefined}
         action={
-          <ButtonLink to="/bundles/new" size="sm" icon="plus">
+          <ButtonLink variant={entries?.length === 0 ? 'secondary' : 'primary'} to="/bundles/new" size="sm" icon="plus">
             Neues Bundle
           </ButtonLink>
         }
@@ -99,7 +99,7 @@ export function BundlesPage() {
                   role="tab"
                   aria-selected={filter === key}
                   onClick={() => setFilterPersist(key)}
-                  className={`shrink-0 h-8 px-3 rounded-full text-label border ${
+                  className={`shrink-0 h-11 sm:h-8 px-3.5 sm:px-3 rounded-full text-label border ${
                     filter === key
                       ? 'bg-ink text-bg border-ink'
                       : 'bg-surface text-ink-muted border-line hover:text-ink hover:border-ink-faint'
@@ -115,7 +115,7 @@ export function BundlesPage() {
             value={sort}
             aria-label="Sortierung"
             onChange={(e) => setSortPersist(e.target.value as SortKey)}
-            className="shrink-0 h-8 text-label text-ink-muted bg-surface border border-line rounded-control px-2.5 outline-none focus:border-accent"
+            className="shrink-0 h-11 sm:h-8 text-label text-ink-muted bg-surface border border-line rounded-control px-2.5 outline-none focus:border-accent"
           >
             <option value="newest">Neueste</option>
             <option value="price-desc">Preis ↓</option>

@@ -186,7 +186,7 @@ export function BestandPage() {
                     /* Sortierung bleibt dann nur für diese Sitzung */
                   }
                 }}
-                className="absolute inset-0 opacity-0 cursor-pointer"
+                className="absolute -inset-px opacity-0 cursor-pointer"
                 aria-label={`Sortierung: ${SORT_LABELS[sort]}`}
               >
                 {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
@@ -207,9 +207,9 @@ export function BestandPage() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setChannel(key)}
-                  className={`shrink-0 h-8 px-3 rounded-full text-label border outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                  className={`shrink-0 h-11 sm:h-8 px-3.5 sm:px-3 rounded-full text-label border outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                     active
-                      ? 'bg-accent text-accent-ink border-accent'
+                      ? 'bg-ink text-bg border-ink'
                       : 'bg-surface text-ink-muted border-line hover:text-ink hover:border-ink-faint'
                   }`}
                 >
@@ -229,7 +229,7 @@ export function BestandPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFilter(key)}
-                    className={`shrink-0 h-8 px-3 rounded-full text-label border outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    className={`shrink-0 h-11 sm:h-8 px-3.5 sm:px-3 rounded-full text-label border outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                       active
                         ? 'bg-ink text-bg border-ink'
                         : 'bg-surface text-ink-muted border-line hover:text-ink hover:border-ink-faint'

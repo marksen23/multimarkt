@@ -33,8 +33,8 @@ export function ReservationSection({ entries, onChanged }: { entries: ItemListEn
         {entries.map(({ item }) => (
           <Card key={item.id} className="p-3 flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <Link to={`/items/${item.id}`} className="text-body font-semibold text-ink truncate block">
-                {item.title ?? 'Unbenannter Artikel'}
+              <Link to={`/items/${item.id}`} className="tw-tap text-body font-semibold text-ink block">
+                <span className="block truncate">{item.title ?? 'Unbenannter Artikel'}</span>
               </Link>
               <p className="text-label font-normal text-ink-muted break-words">{reservationLabel(reservationOf(item)!)}</p>
             </div>

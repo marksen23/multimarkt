@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiRequestError } from '../api/client';
 import { salesApi, type SalesOverview, type SalesPeriod, type SoldSaleItem } from '../api/sales';
 import { ListSkeleton } from '../components/Skeleton';
 import { formatEuro } from '../lib/format';
 import { saveFile } from '../lib/save-file';
-import { dac7Line, profitHint, SALES_PERIODS } from '../sales/report';
+import { dac7Line, dac7Summary, profitHint, SALES_PERIODS } from '../sales/report';
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { ExpensesSection } from '../components/ExpensesSection';
 import { SaleAdjustments } from '../components/SaleAdjustments';
-import { Button, Card, EmptyState, Icon, LoadError, Notice, PageHeader, SectionLabel } from '../ui';
+import { Button, Card, Disclosure, EmptyState, Icon, LoadError, Notice, PageHeader, SectionLabel } from '../ui';
 
 function money(value: number | null | undefined): string {
   return value == null ? '—' : formatEuro(value);
@@ -83,7 +83,7 @@ export function SalesPage() {
         type="button"
         onClick={() => navigate(-1)}
         aria-label="Zurück"
-        className="inline-flex items-center gap-1 h-10 pl-1 pr-3 -ml-1 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink sm:hidden"
+        className="inline-flex items-center gap-1 h-11 pl-1 pr-3 -ml-1 rounded-full text-body text-ink-muted hover:bg-surface-hover hover:text-ink sm:hidden"
       >
         <Icon name="chevronLeft" size={20} />
         Mehr
@@ -115,8 +115,8 @@ export function SalesPage() {
               role="tab"
               aria-selected={selected}
               onClick={() => setPeriod(option.id)}
-              className={`shrink-0 h-9 px-3 rounded-full text-label outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                selected ? 'bg-accent text-accent-ink font-semibold' : 'bg-surface text-ink-muted border border-line hover:text-ink'
+              className={`shrink-0 h-11 sm:h-9 px-3.5 sm:px-3 rounded-full text-label outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                selected ? 'bg-ink text-bg font-semibold' : 'bg-surface text-ink-muted border border-line hover:text-ink'
               }`}
             >
               {option.label}
@@ -140,33 +140,14 @@ export function SalesPage() {
           </p>
 
           <section aria-label="Kennzahlen">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <Kpi label="Anzahl Verkäufe" value={String(overview.kpis.salesCount)} />
-              <Kpi label="Gesamterlös" value={money(overview.kpis.proceedsEur)} />
-              <Kpi label="Gebühren & Versand" value={money(overview.kpis.feesAndShippingEur)} />
-              <Kpi
-                label="Einkaufskosten"
-                value={money(overview.kpis.purchaseCostEur)}
-                hint={
-                  overview.kpis.purchaseMissingCount > 0
-                    ? `${overview.kpis.purchaseRecordedCount} erfasst`
-                    : undefined
-                }
-              />
+            <div className="grid grid-cols-2 gap-2">
               <Kpi
                 label="Netto-Gewinn"
                 value={money(overview.kpis.netProfitEur)}
                 negative={overview.kpis.netProfitEur != null && overview.kpis.netProfitEur < 0}
+                hint={overview.expenses.items.length > 0 ? 'vor Ausgaben' : undefined}
               />
-              <Kpi
-                label="Ø Verkaufsdauer"
-                value={overview.kpis.averageDaysToSale == null ? '—' : `${formatDays(overview.kpis.averageDaysToSale)} Tage`}
-                hint="von der Erfassung bis zum Verkauf"
-              />
-            </div>
-            {overview.expenses.items.length > 0 && (
-              <div className="grid grid-cols-2 gap-2 mt-2">
-                <Kpi label="Ausgaben" value={money(overview.expenses.totalEur)} hint="ohne Artikelbezug" />
+              {overview.expenses.items.length > 0 ? (
                 <Kpi
                   label="Gewinn nach Ausgaben"
                   value={money(overview.expenses.profitAfterExpensesEur)}
@@ -174,8 +155,36 @@ export function SalesPage() {
                     overview.expenses.profitAfterExpensesEur != null && overview.expenses.profitAfterExpensesEur < 0
                   }
                 />
-              </div>
-            )}
+              ) : (
+                <Kpi label="Verkäufe" value={String(overview.kpis.salesCount)} />
+              )}
+            </div>
+            <div className="mt-2">
+              <Disclosure title="Weitere Zahlen" summary={`Erlös ${money(overview.kpis.proceedsEur)}`}>
+                <dl className="divide-y divide-line">
+                  <Figure label="Verkäufe" value={String(overview.kpis.salesCount)} />
+                  <Figure label="Gesamterlös" value={money(overview.kpis.proceedsEur)} />
+                  <Figure label="Gebühren & Versand" value={money(overview.kpis.feesAndShippingEur)} />
+                  <Figure
+                    label="Einkaufskosten"
+                    value={money(overview.kpis.purchaseCostEur)}
+                    hint={
+                      overview.kpis.purchaseMissingCount > 0
+                        ? `${overview.kpis.purchaseRecordedCount} von ${overview.kpis.salesCount} erfasst`
+                        : undefined
+                    }
+                  />
+                  {overview.expenses.items.length > 0 && (
+                    <Figure label="Ausgaben" value={money(overview.expenses.totalEur)} hint="ohne Artikelbezug" />
+                  )}
+                  <Figure
+                    label="Ø Verkaufsdauer"
+                    value={overview.kpis.averageDaysToSale == null ? '—' : `${formatDays(overview.kpis.averageDaysToSale)} Tage`}
+                    hint="von der Erfassung bis zum Verkauf"
+                  />
+                </dl>
+              </Disclosure>
+            </div>
             {hint && <p className="text-label font-normal text-ink-muted mt-2">{hint}</p>}
             {overview.kpis.proceedsMissingCount > 0 && (
               <p className="text-label font-normal text-ink-muted mt-1">
@@ -192,37 +201,36 @@ export function SalesPage() {
             to={overview.to}
             onChanged={reload}
           />
-          <CategorySection categories={overview.categories} />
-          <ChannelSection channels={overview.channels} />
-          <Dac7Section year={overview.year} rows={overview.dac7} />
-          <section aria-label="Unterlagen">
-            <Card className="p-4 space-y-3">
-              <div>
-                <p className="text-micro uppercase text-ink-faint">Unterlagen</p>
-                <p className="text-label font-normal text-ink-muted mt-1">
+          <div className="space-y-2">
+            <CategorySection categories={overview.categories} />
+            <ChannelSection channels={overview.channels} />
+            <Dac7Section year={overview.year} rows={overview.dac7} />
+            <section aria-label="Unterlagen">
+              <Disclosure title="Unterlagen" summary="CSV und Belege">
+                <p className="text-label font-normal text-ink-muted">
                   Verkäufe und Ausgaben als CSV, dazu die Belege: von Ausgaben im gewählten Zeitraum und von Artikeln,
                   die du darin gekauft oder verkauft hast.
                 </p>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                icon="download"
-                loading={downloading === 'archive'}
-                disabled={downloading !== null}
-                onClick={() => void download('archive')}
-              >
-                Unterlagen als ZIP
-              </Button>
-              {downloadError?.kind === 'archive' && <Notice tone="danger">{downloadError.message}</Notice>}
-            </Card>
-          </section>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon="download"
+                  loading={downloading === 'archive'}
+                  disabled={downloading !== null}
+                  onClick={() => void download('archive')}
+                >
+                  Unterlagen als ZIP
+                </Button>
+                {downloadError?.kind === 'archive' && <Notice tone="danger">{downloadError.message}</Notice>}
+                <p className="text-label font-normal text-ink-faint">
+                  Die CSV nutzt Semikolon und Dezimalkomma und öffnet in Excel. Gebühr und Versand stehen als echt oder
+                  geschätzt. Erstattung, Datum und der korrigierte Gewinn haben eigene Spalten. Die Ausgaben stehen im
+                  ZIP unter Unterlagen.
+                </p>
+              </Disclosure>
+            </section>
+          </div>
           <SalesList items={overview.items} onChanged={reload} />
-          <p className="text-label font-normal text-ink-faint">
-            Die CSV nutzt Semikolon und Dezimalkomma und öffnet in Excel. Gebühr und Versand stehen als echt oder
-            geschätzt. Erstattung, Datum und der korrigierte Gewinn haben eigene Spalten. Die Ausgaben stehen im
-            ZIP unter Unterlagen.
-          </p>
         </>
       )}
     </div>
@@ -243,9 +251,21 @@ function Kpi({
   return (
     <Card className="p-3">
       <p className="text-micro uppercase text-ink-faint">{label}</p>
-      <p className={`text-title tabular-nums mt-1 ${negative ? 'text-danger' : 'text-ink'}`}>{value}</p>
+      <p className={`text-title tabular-nums whitespace-nowrap mt-1 ${negative ? 'text-danger' : 'text-ink'}`}>{value}</p>
       {hint && <p className="text-micro text-ink-faint mt-1">{hint}</p>}
     </Card>
+  );
+}
+
+function Figure({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <dt className="min-w-0 text-body text-ink-muted">
+        {label}
+        {hint && <span className="block text-label font-normal text-ink-faint">{hint}</span>}
+      </dt>
+      <dd className="shrink-0 whitespace-nowrap text-body font-bold text-ink tabular-nums">{value}</dd>
+    </div>
   );
 }
 
@@ -258,34 +278,33 @@ function CategorySection({ categories }: { categories: SalesOverview['categories
   const unknown = total - categories.reduce((sum, entry) => sum + entry.profitCount, 0);
   return (
     <section aria-label="Was sich lohnt">
-      <SectionLabel>Was sich lohnt</SectionLabel>
-      <Card className="p-4 space-y-3">
-        <div className="overflow-x-auto">
-          <table className="w-full text-body">
+      <Disclosure title="Was sich lohnt" summary={categories.length === 1 ? '1 Warenart' : `${categories.length} Warenarten`}>
+        <div className="overflow-x-auto" role="region" aria-label="Tabelle nach Warenart" tabIndex={0}>
+          <table className="w-full text-label font-normal sm:text-body">
             <caption className="sr-only">Verkäufe nach Warenart</caption>
             <thead>
               <tr className="text-left text-micro uppercase text-ink-faint">
-                <th className="py-2 pr-3">Warenart</th>
-                <th className="py-2 pr-3 text-right">Zahl</th>
-                <th className="py-2 pr-3 text-right">Gewinn</th>
-                <th className="py-2 pr-3 text-right">Ø je Stück</th>
-                <th className="py-2 text-right">Ø Tage</th>
+                <th className="py-2 pr-2 sm:pr-3">Warenart</th>
+                <th className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap">Zahl</th>
+                <th className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap">Gewinn</th>
+                <th className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap">Ø je Stück</th>
+                <th className="py-2 text-right whitespace-nowrap">Ø Tage</th>
               </tr>
             </thead>
             <tbody>
               {categories.map((entry) => (
                 <tr key={entry.category} className="border-t border-line">
-                  <td className="py-2 pr-3 text-ink">{entry.category}</td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-ink">{entry.salesCount}</td>
+                  <td className="py-2 pr-2 sm:pr-3 text-ink">{entry.category}</td>
+                  <td className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap tabular-nums text-ink">{entry.salesCount}</td>
                   <td
-                    className={`py-2 pr-3 text-right tabular-nums font-bold ${
+                    className={`py-2 pr-2 sm:pr-3 text-right whitespace-nowrap tabular-nums font-bold ${
                       entry.netProfitEur != null && entry.netProfitEur < 0 ? 'text-danger' : 'text-ink'
                     }`}
                   >
                     {money(entry.netProfitEur)}
                   </td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-ink">{money(entry.averageProfitEur)}</td>
-                  <td className="py-2 text-right tabular-nums text-ink">{formatDays(entry.averageDaysToSale)}</td>
+                  <td className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap tabular-nums text-ink">{money(entry.averageProfitEur)}</td>
+                  <td className="py-2 text-right whitespace-nowrap tabular-nums text-ink">{formatDays(entry.averageDaysToSale)}</td>
                 </tr>
               ))}
             </tbody>
@@ -302,7 +321,7 @@ function CategorySection({ categories }: { categories: SalesOverview['categories
               .join(' ')}
           </p>
         )}
-      </Card>
+      </Disclosure>
     </section>
   );
 }
@@ -311,28 +330,28 @@ function ChannelSection({ channels }: { channels: SalesOverview['channels'] }) {
   if (channels.length === 0) return null;
   return (
     <section aria-label="Nach Kanal">
-      <SectionLabel>Nach Kanal</SectionLabel>
-      <Card className="p-4 overflow-x-auto">
-          <table className="w-full text-body">
+      <Disclosure title="Nach Kanal" summary={channels.length === 1 ? channels[0].channel : `${channels.length} Kanäle`}>
+        <div className="overflow-x-auto" role="region" aria-label="Tabelle nach Kanal" tabIndex={0}>
+          <table className="w-full text-label font-normal sm:text-body">
             <caption className="sr-only">Verkäufe nach Kanal</caption>
             <thead>
               <tr className="text-left text-micro uppercase text-ink-faint">
-                <th className="py-2 pr-3">Kanal</th>
-                <th className="py-2 pr-3 text-right">Zahl</th>
-                <th className="py-2 pr-3 text-right">Erlös</th>
-                <th className="py-2 pr-3 text-right">Geb. & Versand</th>
-                <th className="py-2 text-right">Gewinn</th>
+                <th className="py-2 pr-2 sm:pr-3">Kanal</th>
+                <th className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap">Zahl</th>
+                <th className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap">Erlös</th>
+                <th className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap">Abzüge</th>
+                <th className="py-2 text-right whitespace-nowrap">Gewinn</th>
               </tr>
             </thead>
             <tbody>
               {channels.map((channel) => (
                 <tr key={channel.channel} className="border-t border-line">
-                  <td className="py-2 pr-3 text-ink">{channel.channel}</td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-ink">{channel.salesCount}</td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-ink">{money(channel.proceedsEur)}</td>
-                  <td className="py-2 pr-3 text-right tabular-nums text-ink">{money(channel.feesAndShippingEur)}</td>
+                  <td className="py-2 pr-2 sm:pr-3 text-ink">{channel.channel}</td>
+                  <td className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap tabular-nums text-ink">{channel.salesCount}</td>
+                  <td className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap tabular-nums text-ink">{money(channel.proceedsEur)}</td>
+                  <td className="py-2 pr-2 sm:pr-3 text-right whitespace-nowrap tabular-nums text-ink">{money(channel.feesAndShippingEur)}</td>
                   <td
-                    className={`py-2 text-right tabular-nums font-bold ${
+                    className={`py-2 text-right whitespace-nowrap tabular-nums font-bold ${
                       channel.netProfitEur != null && channel.netProfitEur < 0 ? 'text-danger' : 'text-ink'
                     }`}
                   >
@@ -342,7 +361,9 @@ function ChannelSection({ channels }: { channels: SalesOverview['channels'] }) {
               ))}
             </tbody>
           </table>
-        </Card>
+        </div>
+        <p className="text-label font-normal text-ink-muted">Abzüge sind Gebühren und Versand.</p>
+      </Disclosure>
     </section>
   );
 }
@@ -350,17 +371,14 @@ function ChannelSection({ channels }: { channels: SalesOverview['channels'] }) {
 function Dac7Section({ year, rows }: { year: number; rows: SalesOverview['dac7'] }) {
   return (
     <section aria-label="Plattform-Zähler">
-      <Card className="p-4 space-y-3">
-        <div>
-          <p className="text-micro uppercase text-ink-faint">Plattform-Zähler {year}</p>
-          <p className="text-label font-normal text-ink-muted mt-1">
+      <Disclosure title={`Plattform-Zähler ${year}`} summary={dac7Summary(rows)}>
+          <p className="text-label font-normal text-ink-muted">
             Manche Plattformen melden Verkäufe, wenn auf derselben Plattform im Kalenderjahr 30 Verkäufe
             oder 2.000 € Erlös zusammenkommen. Der Zähler gilt immer für ein ganzes Kalenderjahr, auch
             wenn oben nur ein Monat gewählt ist. Ein verkauftes Bundle zählt als ein Verkauf. Eine volle Retoure oder Stornierung fällt aus Anzahl und Erlös dieses
             Kanals. Eine Teilerstattung senkt nur den Erlös, die Anzahl bleibt. Er zählt nur, was du hier
             erfasst hast — keine Steuerberatung und keine Meldung.
           </p>
-        </div>
         {rows.length === 0 ? (
           <p className="text-body text-ink">Im Kalenderjahr {year} ist noch kein Verkauf mit Datum erfasst.</p>
         ) : (
@@ -372,7 +390,7 @@ function Dac7Section({ year, rows }: { year: number; rows: SalesOverview['dac7']
             ))}
           </ul>
         )}
-      </Card>
+      </Disclosure>
     </section>
   );
 }
@@ -410,7 +428,7 @@ function SaleCard({ item, onChanged }: { item: SoldSaleItem; onChanged: () => vo
   return (
     <Card className="p-4">
       <div className="flex items-start justify-between gap-3">
-        <Link to={`/items/${item.id}`} className="text-body font-bold text-ink hover:text-accent min-w-0">
+        <Link to={`/items/${item.id}`} className="tw-tap text-body font-bold text-ink hover:text-accent min-w-0">
           {itemTitle(item.title, item.id)}
         </Link>
         <span className={`shrink-0 text-body font-bold tabular-nums ${negative ? 'text-danger' : 'text-ink'}`}>
@@ -421,9 +439,17 @@ function SaleCard({ item, onChanged }: { item: SoldSaleItem; onChanged: () => vo
         {item.channel} · {formatDay(item.saleDate)}
       </p>
       <p className="text-label font-normal text-ink mt-2 tabular-nums">
-        Einkauf {money(item.purchasePriceEur)} · Verkauf {money(item.proceedsEur)} · Gebühren {money(item.feeEur)}
-        {feeWord ? ` ${feeWord}` : ''} · Versand {money(item.shippingEur)}
-        {shippingWord ? ` ${shippingWord}` : ''}
+        {[
+          `Einkauf ${money(item.purchasePriceEur)}`,
+          `Verkauf ${money(item.proceedsEur)}`,
+          `Gebühren ${money(item.feeEur)}${feeWord ? ` ${feeWord}` : ''}`,
+          `Versand ${money(item.shippingEur)}${shippingWord ? ` ${shippingWord}` : ''}`,
+        ].map((part, index) => (
+          <Fragment key={part}>
+            {index > 0 && ' · '}
+            <span className="whitespace-nowrap">{part}</span>
+          </Fragment>
+        ))}
       </p>
       {refunded > 0 && (
         <p className="text-label font-normal text-ink-muted mt-1">

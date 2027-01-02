@@ -3,6 +3,7 @@ export { Button, ButtonLink, Spinner, buttonClass } from './Button';
 export { Card, SectionLabel, PageHeader, EmptyState, Notice, LoadError } from './Card';
 export { PhaseBadge, PhaseStepper } from './PhaseBadge';
 export { ActionBar, ACTION_BAR_CLASS } from './ActionBar';
+export { Disclosure } from './Disclosure';
 export { Sheet } from './Sheet';
 export { useDialogFocus } from './useDialogFocus';
 export { Field, inputClass } from './Field';

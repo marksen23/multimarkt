@@ -76,7 +76,7 @@ export function NegotiationAssistant({
               role="tab"
               aria-selected={platform === entry.id}
               onClick={() => setPlatform(entry.id)}
-              className={`tw-seg flex-1 h-9 px-2 rounded-control text-label border ${
+              className={`tw-seg flex-1 h-11 sm:h-9 px-2 rounded-control text-label border ${
                 platform === entry.id
                   ? 'border-transparent text-accent'
                   : 'border-line bg-surface text-ink-muted hover:bg-surface-hover'

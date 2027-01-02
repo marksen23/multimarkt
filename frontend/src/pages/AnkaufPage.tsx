@@ -274,7 +274,7 @@ export function AnkaufPage() {
                   onClick={() => void openSaved(item)}
                   className={`shrink-0 text-left px-3 py-2 rounded-control border text-label font-normal ${
                     activeSearchId === item.id
-                      ? 'bg-accent text-accent-ink border-accent'
+                      ? 'bg-ink text-bg border-ink'
                       : 'bg-surface text-ink-muted border-line hover:border-accent hover:text-accent'
                   }`}
                 >
@@ -345,7 +345,7 @@ export function AnkaufPage() {
                   role="tab"
                   aria-selected={activeCondition === key}
                   onClick={() => setActiveCondition(key)}
-                  className={`shrink-0 h-8 px-3 rounded-full text-label border ${
+                  className={`shrink-0 h-11 sm:h-8 px-3.5 sm:px-3 rounded-full text-label border ${
                     activeCondition === key
                       ? 'bg-accent text-accent-ink border-accent'
                       : 'bg-surface text-ink-muted border-line hover:border-accent hover:text-accent'
