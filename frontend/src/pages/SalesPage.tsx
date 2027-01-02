@@ -9,7 +9,7 @@ import { dac7Line, profitHint, SALES_PERIODS } from '../sales/report';
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { ExpensesSection } from '../components/ExpensesSection';
 import { SaleAdjustments } from '../components/SaleAdjustments';
-import { Button, Card, EmptyState, Icon, Notice, PageHeader, SectionLabel } from '../ui';
+import { Button, Card, EmptyState, Icon, LoadError, Notice, PageHeader, SectionLabel } from '../ui';
 
 function money(value: number | null | undefined): string {
   return value == null ? '—' : formatEuro(value);
@@ -127,7 +127,7 @@ export function SalesPage() {
 
       <DetectedSalesSection />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <LoadError message={error} onRetry={reload} />}
       {downloadError?.kind === 'csv' && <Notice tone="danger">{downloadError.message}</Notice>}
       {!overview && !error && <ListSkeleton />}
 

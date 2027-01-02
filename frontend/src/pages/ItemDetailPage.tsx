@@ -7,6 +7,7 @@ import { worklistApi } from '../api/worklist';
 import { ApiRequestError } from '../api/client';
 import type { ItemDetail } from '../api/types';
 import { buildPhotoBriefing } from '../category/photo-briefing';
+import { handoverSummary } from '../logistics/handover';
 import { toLogisticsProfile } from '../logistics/profile';
 import { DetectedSalesSection } from '../components/DetectedSalesSection';
 import { Angebotspaket } from '../components/Angebotspaket';
@@ -64,6 +65,7 @@ export function ItemDetailPage() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const reviewMode = searchParams.get('review') === '1';
+  const handoverRef = useRef<HTMLDetailsElement>(null);
   const [nextReviewItemId, setNextReviewItemId] = useState<string | null>(null);
   const toast = useToast();
   const { refresh: refreshItems } = useItems();
@@ -221,6 +223,24 @@ export function ItemDetailPage() {
   const projections = detail.listings.flatMap((listing) => listing.projections);
   // Gespeicherte Kanal-Karten (eigener Text je Portal) — dann ist das Angebotspaket gleich offen.
   const hasChannelCards = projections.some((p) => p.descriptionText);
+  const logisticsKey = [
+    item.logisticsCaptured,
+    item.weightGrams,
+    item.lengthCm,
+    item.widthCm,
+    item.heightCm,
+    item.logisticsBulky,
+    item.pickupOnly,
+    item.shippingPossible,
+    item.postalCode,
+  ].join('|');
+  const openHandover = () => {
+    const section = handoverRef.current;
+    if (!section) return;
+    section.open = true;
+    section.scrollIntoView({ block: 'start' });
+    section.querySelector('summary')?.focus({ preventScroll: true });
+  };
   const onPackageChanged = () => {
     void reload();
     refreshItems();
@@ -317,7 +337,7 @@ export function ItemDetailPage() {
               })
             }
           />
-          {DISCARDABLE.has(item.status) && (
+          {DISCARDABLE.has(item.status) && item.status !== 'READY' && (
             <PhotoQualityPanel itemId={id} photoCount={detail.photos.length} briefing={briefing} />
           )}
         </div>
@@ -337,23 +357,6 @@ export function ItemDetailPage() {
 
       {item.status === 'READY' && (
         <>
-          <TemplateApplyCard item={item} busy={busy} onApplied={() => { void reload(); refreshItems(); }} />
-          <LogisticsProfileForm
-            key={[
-              item.logisticsCaptured,
-              item.weightGrams,
-              item.lengthCm,
-              item.widthCm,
-              item.heightCm,
-              item.logisticsBulky,
-              item.pickupOnly,
-              item.shippingPossible,
-              item.postalCode,
-            ].join('|')}
-            item={item}
-            busy={busy}
-            onSave={(draft) => run(() => itemsApi.updateLogistics(id, draft))}
-          />
           {manual ? (
             <PrepareListingStep
               itemId={id}
@@ -366,10 +369,32 @@ export function ItemDetailPage() {
             />
           ) : (
             <>
-              <Angebotspaket itemId={id} onListed={onPackageChanged} onChanged={onPackageChanged} projections={projections} />
+              <Angebotspaket
+                itemId={id}
+                onListed={onPackageChanged}
+                onChanged={onPackageChanged}
+                projections={projections}
+                handover={{ captured: item.logisticsCaptured, key: logisticsKey, onEdit: openHandover }}
+              />
               <DispositionPanel itemId={id} logistics={logistics} itemCategory={categoryValue} />
             </>
           )}
+          <details ref={handoverRef} className="scroll-mt-4 rounded-card border border-line bg-surface shadow-card">
+            <summary className="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-3 outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-card [&::-webkit-details-marker]:hidden">
+              <span className="text-body font-semibold text-ink">Versand und Vorlage</span>
+              <span className="text-label font-normal text-ink-faint">{handoverSummary(item)}</span>
+            </summary>
+            <div className="px-4 pb-4 space-y-4">
+              <TemplateApplyCard item={item} busy={busy} onApplied={() => { void reload(); refreshItems(); }} />
+              <LogisticsProfileForm
+                key={logisticsKey}
+                item={item}
+                busy={busy}
+                onSave={(draft) => run(() => itemsApi.updateLogistics(id, draft))}
+              />
+            </div>
+          </details>
+          <PhotoQualityPanel itemId={id} photoCount={detail.photos.length} briefing={briefing} />
           <NegotiationEntry itemId={id} />
         </>
       )}

@@ -5,7 +5,7 @@ import { ApiRequestError } from '../api/client';
 import type { BundleListEntry, BundleLifecycleState } from '../api/types';
 import { BundleSuggestions } from '../components/BundleSuggestions';
 import { ListSkeleton } from '../components/Skeleton';
-import { ButtonLink, Button, Card, EmptyState, Icon, Notice, PageHeader, PhaseBadge, type IconName } from '../ui';
+import { Button, ButtonLink, Card, EmptyState, Icon, LoadError, PageHeader, PhaseBadge, type IconName } from '../ui';
 import { relativeDate } from '../lib/format';
 
 type FilterKey = 'alle' | 'aktiv' | 'abgeschlossen';
@@ -30,11 +30,18 @@ export function BundlesPage() {
     try { return (localStorage.getItem('bundles_sort') as SortKey) ?? 'newest'; } catch { return 'newest'; }
   });
 
-  useEffect(() => {
+  const load = () => {
     bundlesApi
       .list()
-      .then(setEntries)
+      .then((list) => {
+        setEntries(list);
+        setError(null);
+      })
       .catch((e) => setError(e instanceof ApiRequestError ? e.body.message : 'Unbekannter Fehler'));
+  };
+
+  useEffect(() => {
+    load();
   }, []);
 
   const filtered = entries?.filter((e) => {
@@ -73,7 +80,7 @@ export function BundlesPage() {
 
       <BundleSuggestions />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <LoadError message={error} onRetry={load} />}
 
       {entries && entries.length > 0 && (
         <div className="flex items-center justify-between gap-2">

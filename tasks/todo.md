@@ -1,6 +1,18 @@
+# Design, Etappe B: Seite „Bereit“ kürzen
+
+Status: **PR offen**
+
+Punkte 31 und 32 aus „Multimarkt: Design-Prüfung und Plan“, dazu Reste aus Etappe A.
+
+- [x] 31: Reihenfolge Preis, Texte je Portal, Portal-Empfehlung, Versand und Vorlage. Eine Portal-Karte ist offen, die anderen sind zu.
+- [x] 31: Solange Versand oder Abholung offen ist, steht das über den Texten. Nach einer Änderung bietet die Seite „Texte neu erzeugen“ an.
+- [x] 32: Version und Aufnahme eines Fotos stehen in der großen Ansicht statt unter jedem Foto.
+- [x] Rest: „Erneut versuchen“ auf Verkäufe, Bundles, Sicherung, Wiedervorlage, Vorlagen und Verhandlung.
+- [x] Rest: Die eBay-Adresse in der Einrichtung läuft bei 320 px nicht mehr über.
+
 # Design, Etappe A: klare Fehler
 
-Status: **PR offen** (#86)
+Status: **Gemergt** (#86)
 
 Punkte 24 bis 30 aus „Multimarkt: Design-Prüfung und Plan“.
 

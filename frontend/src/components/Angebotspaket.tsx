@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { MarketplaceProjectionSummary, SalesGoal } from '../api/types';
 import { ActionBar, Button, Card, Notice, SectionLabel, inputClass } from '../ui';
 import { CopyButton, PriceTierLabel, SkeletonLine } from './angebotspaket/bits';
@@ -8,7 +9,7 @@ import { PortalCard } from './angebotspaket/PortalCard';
 import { useAngebotspaket } from './angebotspaket/useAngebotspaket';
 
 /**
- * Schritt „Inserieren“: Preis, Portal-Empfehlung und fertige Texte je Portal.
+ * Schritt „Inserieren“: Preis, fertige Texte je Portal (eine Karte offen), Portal-Empfehlung.
  * Mit `onListed` (Status READY) gibt es die Primäraktion „Inseriert“, die
  * das Listing anlegt; ohne (Status LISTED) dient es nur zum erneuten Kopieren.
  *
@@ -17,18 +18,21 @@ import { useAngebotspaket } from './angebotspaket/useAngebotspaket';
  * erzeugt. Je Karte gibt es die Schritte „Kopiert“ und „Online bestätigt“.
  * Die erste gespeicherte Karte legt bei einem bereiten Artikel das Listing an.
  * `projections` hält Status-Änderungen aus „Online auf“ synchron, `onChanged`
- * meldet eigene Änderungen an die Seite.
+ * meldet eigene Änderungen an die Seite. `handover` warnt, solange Versand
+ * oder Abholung offen ist oder sich nach dem Erzeugen der Texte geändert hat.
  */
 export function Angebotspaket({
   itemId,
   onListed,
   onChanged,
   projections,
+  handover,
 }: {
   itemId: string;
   onListed?: () => void;
   onChanged?: () => void;
   projections?: MarketplaceProjectionSummary[];
+  handover?: { captured: boolean; key: string; onEdit: () => void };
 }) {
   const {
     salesGoal,
@@ -87,29 +91,18 @@ export function Angebotspaket({
     ebayItemUrl,
   } = useAngebotspaket({ itemId, onListed, onChanged, projections });
 
+  // `undefined`: noch nichts gewählt, dann ist die erste Karte offen. `null`: alle zu.
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  const openMarket = picked === undefined ? textMarkets[0]?.marketplace : picked;
+
+  const [textsFor, setTextsFor] = useState(handover?.key);
+  const regenerate = (goal: SalesGoal, initial: boolean) => {
+    setTextsFor(handover?.key);
+    return generate(goal, initial);
+  };
+
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-2">
-        <select
-          value={salesGoal}
-          disabled={loadingRecs}
-          onChange={(e) => {
-            const goal = e.target.value as SalesGoal;
-            setSalesGoal(goal);
-            void generate(goal, false);
-          }}
-          className={`${inputClass} flex-1`}
-          aria-label="Verkaufsziel"
-        >
-          {GOALS.map((g) => (
-            <option key={g.value} value={g.value}>
-              Ziel: {g.label}
-            </option>
-          ))}
-        </select>
-        <Button variant="secondary" icon="refresh" loading={loadingRecs} onClick={() => void generate(salesGoal, false)} aria-label="Neu erzeugen" />
-      </div>
-
       {error && (
         <Notice tone="danger">
           {error}{' '}
@@ -160,30 +153,6 @@ export function Angebotspaket({
         </Card>
       </section>
 
-      <section>
-        <SectionLabel action={detectedCategory && !loadingRecs ? <span className="text-label font-normal text-ink-faint">{detectedCategory.split(' > ')[0]}</span> : undefined}>
-          Wo verkaufen?
-        </SectionLabel>
-        {pickupOnlyNote && !loadingRecs && (
-          <p className="text-label font-normal text-ink-muted mb-2">
-            Versandportale entfallen. Der Artikel ist sperrig oder nur zur Abholung.
-          </p>
-        )}
-        <div className="space-y-2">
-          {loadingRecs
-            ? [1, 2, 3].map((i) => <SkeletonLine key={i} className="h-16 rounded-card" />)
-            : recommendations.map((rec) => (
-                <MarketplaceRankRow
-                  key={rec.marketplace}
-                  rec={rec}
-                  draftState={drafts[rec.marketplace]?.loadState}
-                  cardStatus={isCardMarket(rec.marketplace) ? cards[rec.marketplace]?.status : undefined}
-                  onLoadText={() => void loadPortalText(rec.marketplace, salesGoal)}
-                />
-              ))}
-        </div>
-      </section>
-
       {textMarkets.length > 0 && (
         <section className="space-y-3">
           <SectionLabel
@@ -204,6 +173,27 @@ export function Angebotspaket({
           >
             Texte zum Kopieren
           </SectionLabel>
+          {handover && !handover.captured && (
+            <Notice tone="warning">
+              Abholung oder Versand ist noch offen und steht auch im Text.
+              <button type="button" onClick={handover.onEdit} className="flex min-h-11 items-center font-semibold underline">
+                Jetzt festlegen
+              </button>
+            </Notice>
+          )}
+          {handover && handover.captured && handover.key !== textsFor && (
+            <Notice tone="warning">
+              Versand oder Abholung wurde geändert. Die Texte sind noch von vorher.
+              <button
+                type="button"
+                disabled={loadingRecs || cardsLoading}
+                onClick={() => void regenerate(salesGoal, false)}
+                className="flex min-h-11 items-center font-semibold underline disabled:opacity-50"
+              >
+                Texte neu erzeugen
+              </button>
+            </Notice>
+          )}
           {textMarkets.map((rec) => {
             const draft = drafts[rec.marketplace]!;
             const cfg = TEXT_CONFIGS[rec.marketplace]!;
@@ -228,6 +218,8 @@ export function Angebotspaket({
             return (
               <PortalCard
                 key={market}
+                open={openMarket === market}
+                onToggle={() => setPicked(openMarket === market ? null : market)}
                 rec={rec}
                 cfg={cfg}
                 draft={draft}
@@ -254,6 +246,50 @@ export function Angebotspaket({
           })}
         </section>
       )}
+
+      <section>
+        <SectionLabel action={detectedCategory && !loadingRecs ? <span className="text-label font-normal text-ink-faint">{detectedCategory.split(' > ')[0]}</span> : undefined}>
+          Wo verkaufen?
+        </SectionLabel>
+        {pickupOnlyNote && !loadingRecs && (
+          <p className="text-label font-normal text-ink-muted mb-2">
+            Versandportale entfallen. Der Artikel ist sperrig oder nur zur Abholung.
+          </p>
+        )}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <select
+              value={salesGoal}
+              disabled={loadingRecs}
+              onChange={(e) => {
+                const goal = e.target.value as SalesGoal;
+                setSalesGoal(goal);
+                void regenerate(goal, false);
+              }}
+              className={`${inputClass} flex-1`}
+              aria-label="Verkaufsziel"
+            >
+              {GOALS.map((g) => (
+                <option key={g.value} value={g.value}>
+                  Ziel: {g.label}
+                </option>
+              ))}
+            </select>
+            <Button variant="secondary" icon="refresh" loading={loadingRecs} onClick={() => void regenerate(salesGoal, false)} aria-label="Neu erzeugen" />
+          </div>
+          {loadingRecs
+            ? [1, 2, 3].map((i) => <SkeletonLine key={i} className="h-16 rounded-card" />)
+            : recommendations.map((rec) => (
+                <MarketplaceRankRow
+                  key={rec.marketplace}
+                  rec={rec}
+                  draftState={drafts[rec.marketplace]?.loadState}
+                  cardStatus={isCardMarket(rec.marketplace) ? cards[rec.marketplace]?.status : undefined}
+                  onLoadText={() => void loadPortalText(rec.marketplace, salesGoal)}
+                />
+              ))}
+        </div>
+      </section>
 
       {onListed && !loadingRecs && (
         <ActionBar>

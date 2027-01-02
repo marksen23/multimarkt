@@ -19,6 +19,7 @@ const PATHS = {
   trash: <><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6" /></>,
   tag: <><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L2 12V2h10l8.6 8.6a2 2 0 010 2.8z" /><circle cx="7" cy="7" r="1" /></>,
   x: <path d="M18 6L6 18M6 6l12 12" />,
+  chevronDown: <path d="M6 9l6 6 6-6" />,
   chevronRight: <path d="M9 18l6-6-6-6" />,
   chevronLeft: <path d="M15 18l-6-6 6-6" />,
   logout: <><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" /><path d="M16 17l5-5-5-5M21 12H9" /></>,

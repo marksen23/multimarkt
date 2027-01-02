@@ -7,7 +7,7 @@ import { ApiRequestError } from '../api/client';
 import type { BundleDetail, Item, ItemListEntry } from '../api/types';
 import { ListingsManager } from '../components/ListingsManager';
 import { DetailPageSkeleton } from '../components/Skeleton';
-import { Button, Card, EmptyState, Field, Icon, Notice, PageHeader, PhaseBadge, SectionLabel, Sheet, Spinner, inputClass } from '../ui';
+import { Button, Card, EmptyState, Field, Icon, LoadError, Notice, PageHeader, PhaseBadge, SectionLabel, Sheet, Spinner, inputClass } from '../ui';
 
 function AddItemsSection({
   bundleId,
@@ -167,7 +167,13 @@ export function BundleDetailPage() {
     if (error) {
       return (
         <div className="max-w-2xl mx-auto px-4 pt-6 pb-8">
-          <Notice tone="danger">{error}</Notice>
+          <LoadError
+            message={error}
+            onRetry={() => {
+              setError(null);
+              void reload();
+            }}
+          />
         </div>
       );
     }

@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import path from 'node:path';
 
 const TOKEN = process.env.APP_ACCESS_TOKEN ?? 'e2e-not-a-secret';
@@ -40,4 +40,22 @@ export async function createReadyItem(page: Page): Promise<void> {
   await page.getByRole('tab', { name: 'Gut' }).click();
   await page.getByRole('button', { name: /Zustand bestätigen|Bereit stellen/ }).click();
   await expect(page.getByText('Bereit', { exact: true })).toBeVisible({ timeout: 20_000 });
+}
+
+/** Karte eines Portals unter „Texte zum Kopieren“. */
+export function portalCard(page: Page, portal: string): Locator {
+  return page
+    .getByRole('link', { name: 'Portal öffnen' })
+    .locator('xpath=../..')
+    .filter({ has: page.getByText(portal, { exact: true }) });
+}
+
+/** Klappt die Karte eines Portals auf. Es ist immer höchstens eine offen. */
+export async function openPortal(page: Page, portal: string): Promise<Locator> {
+  const card = portalCard(page, portal);
+  const toggle = card.locator('button[aria-expanded]').first();
+  await expect(toggle).toBeVisible({ timeout: 30_000 });
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  return card;
 }
