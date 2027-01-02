@@ -31,7 +31,7 @@ export class EbayShipmentService {
 
   async report(userId: string, itemId: string, carrier: EbayCarrier): Promise<EbayShipmentView> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId, userId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     if (item.status !== 'SOLD' || item.handoverStatus !== 'shipped') {
       throw new BadRequestException('Zuerst den Artikel als verschickt markieren.');
     }

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '../ui';
+import { Button, useDialogFocus } from '../ui';
 
 /** Belegfoto über den ganzen Bildschirm, auch über einem offenen Sheet. */
 export function ReceiptViewer({
@@ -23,8 +23,9 @@ export function ReceiptViewer({
     return () => URL.revokeObjectURL(url);
   }, [blob]);
 
+  useDialogFocus(panelRef, true);
+
   useEffect(() => {
-    panelRef.current?.focus();
     // Escape schließt nur das Bild, nicht auch das Sheet darunter.
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;

@@ -32,7 +32,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
     if (exception instanceof EntityNotFoundError) {
       response.status(404).json({
         error_code: 'ERR_NOT_FOUND',
-        message: 'The requested resource was not found.',
+        message: 'Das gibt es nicht mehr.',
         details: {},
       });
       return;
@@ -42,7 +42,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       this.logger.error('Unhandled non-HTTP exception', (exception as Error)?.stack ?? exception);
       response.status(500).json({
         error_code: 'ERR_UNKNOWN',
-        message: 'An unexpected error occurred.',
+        message: 'Der Server hat gerade ein Problem. Versuch es gleich noch einmal.',
         details: {},
       });
       return;

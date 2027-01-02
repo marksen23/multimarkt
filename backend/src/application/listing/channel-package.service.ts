@@ -87,7 +87,7 @@ export class ChannelPackageService {
     fresh: boolean,
   ): Promise<ChannelPackageView> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     if (!fresh) {
       const saved = await this.readSaved(this.dataSource.manager, itemId);
@@ -114,7 +114,7 @@ export class ChannelPackageService {
         where: { id: itemId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+      if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
       let listing = await this.findListing(manager, itemId);
       if (!listing) {
@@ -350,7 +350,7 @@ export class ChannelPackageService {
     const projection = await this.dataSource.manager.findOneBy(MarketplaceProjectionEntity, {
       id: projectionId,
     });
-    if (!projection) throw new NotFoundException(`Listing ${projectionId} not found`);
+    if (!projection) throw new NotFoundException('Das Listing gibt es nicht mehr.');
     return projection;
   }
 }

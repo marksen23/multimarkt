@@ -40,7 +40,7 @@ export class ConflictResolutionService {
         where: { id: itemId },
         lock: { mode: 'pessimistic_write' },
       });
-      if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+      if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
       if (item.status === 'SOLD') {
         return item; // idempotenter Replay eines bereits abgeschlossenen Resolves.

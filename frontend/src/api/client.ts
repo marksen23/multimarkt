@@ -16,6 +16,28 @@ export class ApiRequestError extends Error {
   }
 }
 
+/**
+ * Text für Antworten ohne lesbare Meldung. Das passiert, wenn nicht die App
+ * antwortet, sondern der Proxy davor (Neustart, Zeitüberschreitung): Der
+ * Browser liefert dann nur englische Statusworte wie „Bad Gateway“.
+ */
+export function fallbackMessage(status: number): string {
+  if (status >= 500) return 'Der Server hat gerade ein Problem. Versuch es gleich noch einmal.';
+  if (status === 404) return 'Das gibt es nicht mehr.';
+  if (status === 401) return 'Der Zugang ist abgelaufen. Melde dich neu an.';
+  if (status === 413) return 'Die Datei ist zu groß.';
+  return `Das hat nicht geklappt (Fehler ${status}).`;
+}
+
+export function toApiError(status: number, body: unknown): ApiError {
+  const given = body && typeof body === 'object' ? (body as Partial<ApiError>) : {};
+  return {
+    error_code: typeof given.error_code === 'string' ? given.error_code : 'ERR_UNKNOWN',
+    message: typeof given.message === 'string' && given.message ? given.message : fallbackMessage(status),
+    details: given.details ?? {},
+  };
+}
+
 function authHeader(): Record<string, string> {
   const token = localStorage.getItem('resale_os_access_token');
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -52,10 +74,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new ApiRequestError(
-      response.status,
-      body ?? { error_code: 'ERR_UNKNOWN', message: response.statusText, details: {} },
-    );
+    throw new ApiRequestError(response.status, toApiError(response.status, body));
   }
 
   return (body?.data ?? body) as T;
@@ -104,12 +123,7 @@ function requestFormWithProgress<T>(
       })();
 
       if (xhr.status < 200 || xhr.status >= 300) {
-        reject(
-          new ApiRequestError(
-            xhr.status,
-            body ?? { error_code: 'ERR_UNKNOWN', message: xhr.statusText, details: {} },
-          ),
-        );
+        reject(new ApiRequestError(xhr.status, toApiError(xhr.status, body)));
         return;
       }
       resolve((body?.data ?? body) as T);
@@ -127,10 +141,7 @@ async function requestDownload(path: string): Promise<{ blob: Blob; filename: st
 
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new ApiRequestError(
-      response.status,
-      body ?? { error_code: 'ERR_UNKNOWN', message: response.statusText, details: {} },
-    );
+    throw new ApiRequestError(response.status, toApiError(response.status, body));
   }
 
   const header = response.headers.get('Content-Disposition') ?? '';

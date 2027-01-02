@@ -1,3 +1,22 @@
+# Design, Etappe A: klare Fehler
+
+Status: **PR offen**
+
+Punkte 24 bis 30 aus „Multimarkt: Design-Prüfung und Plan“.
+
+- [x] 24: Der Kamera-Knopf fängt keine Tipps auf den Hauptknopf mehr ab.
+- [x] 25: Fehlertexte auf Deutsch, mit „Erneut versuchen“. Ein Serverfehler heißt nicht mehr „Artikel nicht gefunden“.
+- [x] 26: Filter und Suche im Bestand stehen nach „Zurück“ noch da. Neue Seiten beginnen oben, „Zurück“ landet an der alten Stelle.
+- [x] 27: Dialoge halten den Fokus und geben ihn beim Schließen an den Auslöser zurück.
+- [x] 28: Mitteilungen und Etiketten stehen im Menü am Desktop.
+- [x] 29: Die Anmeldung nennt Coolify statt Render.
+- [x] 30: Kontrast mindestens 4,5:1, eigener Titel je Seite, Bestand-Kopf passt auf 320 px.
+- [ ] Am echten Handy prüfen (iPhone-Safari, Android-App).
+
+Offen geblieben: Meldungen der Eingabeprüfung im Server (class-validator) sind noch englisch. Sie erscheinen nur, wenn die App selbst falsche Daten schickt.
+
+---
+
 # Lesezugang für Claude
 
 Status: **Gemergt** (#84)

@@ -12,7 +12,7 @@ import { MarkdownTaskList } from '../components/MarkdownTaskList';
 import { ListSkeleton } from '../components/Skeleton';
 import { useToast } from '../components/Toast';
 import { useItems } from '../contexts/ItemsContext';
-import { ButtonLink, Card, EmptyState, Icon, Notice, PageHeader, SectionLabel, type IconName } from '../ui';
+import { ButtonLink, Card, EmptyState, Icon, LoadError, PageHeader, SectionLabel, type IconName } from '../ui';
 import { formatEuro, realizedPrice } from '../lib/format';
 import { dueReservations } from '../lib/reservation';
 import { localSlotEntries, reasonMeta, REASON_ACTION, slotTitle, TODO_ORDER, type TodoSlot } from '../lib/todo';
@@ -81,7 +81,9 @@ export function HeutePage() {
         title="Heute"
         subtitle={
           entries === null
-            ? 'Lädt…'
+            ? error
+              ? undefined
+              : 'Lädt…'
             : (() => {
                 const analyzing = entries.filter((e) => e.item.status === 'ANALYZING').length;
                 const reviewOpen = reviewQueue?.entries.length ?? 0;
@@ -102,7 +104,7 @@ export function HeutePage() {
         }
       />
 
-      {error && <Notice tone="danger">{error}</Notice>}
+      {error && <LoadError message={error} onRetry={refresh} />}
 
       <DetectedSalesSection onCount={setDetectedCount} onChanged={refresh} />
 

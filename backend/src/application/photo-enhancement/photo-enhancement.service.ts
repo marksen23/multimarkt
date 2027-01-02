@@ -116,7 +116,7 @@ export class PhotoEnhancementService {
 
   async makeCover(itemId: string, photoId: string): Promise<ItemPhotoEntity[]> {
     const photos = await this.photosForItem(itemId);
-    if (!photos.some((photo) => photo.id === photoId)) throw new NotFoundException(`Photo ${photoId} not found`);
+    if (!photos.some((photo) => photo.id === photoId)) throw new NotFoundException('Das Foto gibt es nicht mehr.');
     return this.applyOrder(photos, [photoId, ...photos.map((photo) => photo.id).filter((id) => id !== photoId)]);
   }
 
@@ -134,7 +134,7 @@ export class PhotoEnhancementService {
   async remove(itemId: string, photoId: string): Promise<ItemPhotoEntity[]> {
     const photos = await this.photosForItem(itemId);
     const photo = photos.find((candidate) => candidate.id === photoId);
-    if (!photo) throw new NotFoundException(`Photo ${photoId} not found`);
+    if (!photo) throw new NotFoundException('Das Foto gibt es nicht mehr.');
     if (photos.length === 1) {
       throw new ConflictException('Ein Foto muss bleiben. Füge zuerst ein anderes hinzu.');
     }

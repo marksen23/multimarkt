@@ -66,7 +66,7 @@ export class BundleAssignmentService {
   ): Promise<BundleEntity> {
     return this.dataSource.transaction(async (manager) => {
       const bundle = await manager.findOneBy(BundleEntity, { id: bundleId });
-      if (!bundle) throw new NotFoundException(`Bundle ${bundleId} not found`);
+      if (!bundle) throw new NotFoundException('Das Bundle gibt es nicht mehr.');
 
       // Bug-Fix (September 2026): bislang gab es hier KEINE Status-Prüfung
       // — Items ließen sich noch einem bereits LISTED/SOLD/CANCELLED Bundle
@@ -153,7 +153,7 @@ export class BundleAssignmentService {
       where: { id: bundleId },
       lock: { mode: 'pessimistic_write' },
     });
-    if (!bundle) throw new NotFoundException(`Bundle ${bundleId} not found`);
+    if (!bundle) throw new NotFoundException('Das Bundle gibt es nicht mehr.');
     if (bundle.status !== 'NEW' && bundle.status !== 'READY') {
       throw new InvalidStateTransitionException(
         'Das Bundle wird schon angeboten oder ist abgeschlossen und lässt sich nicht mehr ändern.',

@@ -90,7 +90,7 @@ export class CanonicalListingService {
     channel: DescriptionChannel | null = null,
   ): Promise<DescriptionSuggestion> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     const attributes = await this.dataSource.manager.find(ItemAttributeEntity, {
       where: { itemId },
@@ -148,7 +148,7 @@ export class CanonicalListingService {
   ): Promise<CanonicalListingEntity> {
     return this.dataSource.transaction(async (manager) => {
       const item = await manager.findOneBy(ItemEntity, { id: itemId });
-      if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+      if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
       if (item.status !== 'READY') {
         throw new InvalidStateTransitionException(
@@ -193,7 +193,7 @@ export class CanonicalListingService {
   ): Promise<CanonicalListingEntity> {
     return this.dataSource.transaction(async (manager) => {
       const bundle = await manager.findOneBy(BundleEntity, { id: bundleId });
-      if (!bundle) throw new NotFoundException(`Bundle ${bundleId} not found`);
+      if (!bundle) throw new NotFoundException('Das Bundle gibt es nicht mehr.');
 
       if (bundle.status !== 'READY') {
         throw new InvalidStateTransitionException(

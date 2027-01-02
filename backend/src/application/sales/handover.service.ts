@@ -88,7 +88,7 @@ export class HandoverService {
         lock: { mode: 'pessimistic_write' },
       });
       const target = items.find((item) => item.id === itemId);
-      if (!target) throw new NotFoundException(`Item ${itemId} not found`);
+      if (!target) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
       if (target.status !== 'SOLD') {
         throw new BadRequestException('Verschicken oder übergeben lässt sich nur ein verkaufter Artikel.');
       }

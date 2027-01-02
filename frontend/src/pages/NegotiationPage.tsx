@@ -5,6 +5,7 @@ import { ApiRequestError } from '../api/client';
 import type { PriceResearchResult } from '../api/types';
 import { NegotiationAssistant } from '../components/NegotiationAssistant';
 import { DetailPageSkeleton } from '../components/Skeleton';
+import { usePageTitle } from '../lib/page-title';
 import { Card, Icon, Notice } from '../ui';
 
 /**
@@ -17,6 +18,7 @@ export function NegotiationPage() {
   const [title, setTitle] = useState<string | null>(null);
   const [research, setResearch] = useState<PriceResearchResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  usePageTitle(title ? `Verhandlung: ${title}` : 'Verhandlung');
 
   useEffect(() => {
     if (!id) return;

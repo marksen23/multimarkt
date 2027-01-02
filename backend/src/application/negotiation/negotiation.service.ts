@@ -45,14 +45,14 @@ export class NegotiationService {
       throw new BadRequestException('Die Käufernachricht fehlt.');
     }
     if (!input.userId) {
-      throw new NotFoundException(`Item ${input.itemId} not found`);
+      throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     }
 
     const item = await this.dataSource.manager.findOneBy(ItemEntity, {
       id: input.itemId,
       userId: input.userId,
     });
-    if (!item) throw new NotFoundException(`Item ${input.itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     const prices = await this.prices(item.id, item.condition);
     if (!prices) {

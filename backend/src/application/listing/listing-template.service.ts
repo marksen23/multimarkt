@@ -153,7 +153,7 @@ export class ListingTemplateService {
 
   private async requireItem(userId: string, itemId: string): Promise<ItemEntity> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId, userId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
     return item;
   }
 

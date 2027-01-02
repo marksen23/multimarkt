@@ -82,7 +82,7 @@ export class BundleSuggestionService {
       (entry) => entry.fingerprint === fingerprint,
     );
     if (!suggestion) {
-      throw new NotFoundException(`Bundle suggestion ${fingerprint} not found`);
+      throw new NotFoundException('Den Vorschlag gibt es nicht mehr.');
     }
     return this.assignment.createBundleWithItems(
       userId,
@@ -101,7 +101,7 @@ export class BundleSuggestionService {
       (entry) => entry.fingerprint === fingerprint,
     );
     if (!suggestion) {
-      throw new NotFoundException(`Bundle suggestion ${fingerprint} not found`);
+      throw new NotFoundException('Den Vorschlag gibt es nicht mehr.');
     }
     await this.dataSource.manager
       .createQueryBuilder()

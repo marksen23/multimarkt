@@ -46,7 +46,7 @@ describe('DomainExceptionFilter', () => {
     expect(status).toHaveBeenCalledWith(404);
     expect(json).toHaveBeenCalledWith({
       error_code: 'ERR_NOT_FOUND',
-      message: 'The requested resource was not found.',
+      message: 'Das gibt es nicht mehr.',
       details: {},
     });
   });
@@ -60,7 +60,7 @@ describe('DomainExceptionFilter', () => {
     expect(status).toHaveBeenCalledWith(500);
     expect(json).toHaveBeenCalledWith({
       error_code: 'ERR_UNKNOWN',
-      message: 'An unexpected error occurred.',
+      message: 'Der Server hat gerade ein Problem. Versuch es gleich noch einmal.',
       details: {},
     });
   });

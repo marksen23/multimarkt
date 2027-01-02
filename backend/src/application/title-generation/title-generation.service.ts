@@ -34,7 +34,7 @@ export class TitleGenerationService {
 
   async generateTitle(itemId: string, channel: ListingChannel): Promise<TitleSuggestion> {
     const item = await this.dataSource.manager.findOneBy(ItemEntity, { id: itemId });
-    if (!item) throw new NotFoundException(`Item ${itemId} not found`);
+    if (!item) throw new NotFoundException('Den Artikel gibt es nicht mehr.');
 
     const attributes = await this.dataSource.manager.find(ItemAttributeEntity, { where: { itemId } });
     const comparableListings = await this.fetchComparableListings(itemId);

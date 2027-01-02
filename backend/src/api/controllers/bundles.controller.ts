@@ -131,7 +131,7 @@ export class BundlesController {
     const bundle = await this.dataSource.manager.findOneBy(BundleEntity, {
       id,
     });
-    if (!bundle) throw new NotFoundException(`Bundle ${id} not found`);
+    if (!bundle) throw new NotFoundException('Das Bundle gibt es nicht mehr.');
 
     const memberships = await this.dataSource.manager.find(BundleItemEntity, {
       where: { bundleId: id },

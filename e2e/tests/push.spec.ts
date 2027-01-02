@@ -42,7 +42,7 @@ test.describe('Mitteilungen', () => {
 
     await signIn(page);
     await page.goto('/mehr');
-    await page.getByRole('link', { name: /Mitteilungen/ }).click();
+    await page.getByRole('navigation', { name: 'Mehr' }).getByRole('link', { name: /Mitteilungen/ }).click();
     const saved = page.waitForResponse((response) => response.url().endsWith('/api/push/subscriptions'));
     await page.getByRole('button', { name: 'Einschalten' }).click();
     expect((await saved).status()).toBe(200);

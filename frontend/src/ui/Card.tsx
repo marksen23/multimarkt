@@ -1,4 +1,6 @@
 import type { HTMLAttributes, ReactNode } from 'react';
+import { usePageTitle } from '../lib/page-title';
+import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
@@ -28,6 +30,7 @@ export function PageHeader({
   subtitle?: ReactNode;
   action?: ReactNode;
 }) {
+  usePageTitle(title);
   return (
     <header className="flex items-start justify-between gap-3">
       <div className="min-w-0">
@@ -83,5 +86,19 @@ export function Notice({
       <Icon name={icon} size={15} className="mt-px" />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
+  );
+}
+
+/** Fehler beim Laden, mit dem Weg weiter: noch einmal versuchen. */
+export function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <Notice tone="danger">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <span>{message}</span>
+        <Button variant="secondary" size="sm" icon="refresh" onClick={onRetry}>
+          Erneut versuchen
+        </Button>
+      </div>
+    </Notice>
   );
 }
